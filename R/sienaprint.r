@@ -251,234 +251,194 @@ print.sienaDependent <- function(x, ...)
 }
 
 ##@print.sienaFit Methods
-print.sienaFit <- function(x, tstat=TRUE, ...)
+
+print.sienaFit <- function(x, tstat=TRUE, ...) 
 {
-	objectName <- deparse(substitute(x))
-	if (!inherits(x, "sienaFit"))
-	{
-        stop("not a legitimate Siena model fit")
-	}
-	if (!x$OK)
-	{
-		message("Error end of estimation algorithm\n")
-	}
-	else if (x$termination == "UserInterrupt")
-	{
-		message("User interrupted run, object possibly incomplete\n")
-	}
-	else
-	{
-		if (is.null(x$thetaFromFile))
-		{
-			x$thetaFromFile <- FALSE
-		}
-		if(x$x$simOnly)
-		{
-		cat("Parameter values used for simulations\n\n")
-		}
-		else
-		{
-			if (gmm(x))
-			{
-				cat("Estimated by Generalized Method of Moments\n\n")
-			}
-			if (x$maxlike)
-			{
-				cat("Estimated by Maximum Likelihood\n\n")
-			}
-		cat("Estimates, standard errors and convergence t-ratios\n\n")
-		}
-		tmp <- sienaFitThetaTable(x, tstat=tstat)
-		mydf <- tmp$mydf
-		mymat <- as.matrix(mydf)
-		mymat[, 'value'] <- format(round(mydf$value, digits=4))
-		if(x$x$simOnly)
-		{
-			mymat[, 'tstat'] <- ' '
-		}
-		else
-		{
-			mymat[, 'tstat'] <- paste(" ", format(round(mydf$tstat, digits=4)))
-			mymat[is.na(mydf$tstat), 'tstat'] <- ' '
-		}
-		mymat[, 'se'] <- format(round(mydf$se, digits=4))
-		mymat[, 'type'] <- format(mymat[, 'type'])
-		mymat[, 'text'] <- format(mymat[, 'text'])
-		mymat[mydf$row < 1, 'row'] <-
-			format(mydf[mydf$row < 1, 'row'])
-		mymat[mydf[,'row'] >= 1, 'row'] <-
-			paste(format(mydf[mydf$row >= 1, 'row']), '.', sep='')
-		if(x$x$simOnly)
-		{
-			if (x$thetaFromFile)
-			{
-				mymat <- rbind(c(rep("", 4), "Mean", "", "Standard", "",
-						 ""),
-					   c(rep("", 4), "  value", "", "Deviation", rep("", 2)), mymat)
-			}
-			else
-			{
-				mymat <- rbind(c(rep("", 4), "Parameter", "", "Standard", "",
-						 ""),
-					   c(rep("", 4), "  value", "", "Deviation", rep("", 2)), mymat)
-			}
-		}
-		else
-		{
-			mymat <- rbind(c(rep("", 4), "Estimate", "", "Standard", "",
-						 "Convergence"),
-					   c(rep("", 6),  "  Error", "", "  t-ratio"), mymat)
-		}
-		mymat <- apply(mymat, 2, format)
-		tmp1 <- apply(mymat, 1, function(x) paste(x, collapse=" "))
-		addtorow <- tmp$addtorow
-		for (i in 1:length(tmp1))
-		{
-			if (length(addtorow$command) > 0)
-			{
-				for (j in 1:length(addtorow$command))
-				{
-					ii <- match(i-1, addtorow$pos[[j]])
-					if (!is.na(ii))
-						if (i == 2 | addtorow$command[j] == 'Network Dynamics')
-							cat( addtorow$command[j], '\n')
-						else
-							cat('\n', addtorow$command[j], '\n', sep='')
-				}
-			}
-			cat(tmp1[i], '\n')
-		}
-
-		if(x$x$simOnly)
-		{
-			cat('\nSimulated means and standard deviations')
-			if (x$thetaFromFile)
-			{
-				cat('\n')
-			}
-			else
-			{
-				cat(', standard errors of the mean \n')
-			}
-			if (x$x$maxlike)
-			{
-				cat('Note: statistics for ML simulations are score functions.\n')
-			}
-			dmsf <- diag(x$msf)
-			mean.stats <- colMeans(x$sf) + x$targets
-#  cov.dev may be dropped
-#			cov.dev <- x$msf
-			sem <- sqrt(dmsf/dim(x$sf)[1])
-			if ((x$x$dolby) & (!x$thetaFromFile))
-			{
-				scores <- apply(x$ssc, c(1,3), sum)	 # x$nit by x$qq matrix
-				mean.scores <- colMeans(scores)
-				mean.stats <- mean.stats - (x$regrCoef * mean.scores)
-				sem <- sem*sqrt(1 - (x$regrCor)^2)
-			}
-# mean.stats is exactly the same as x$estMeans
-			if (gmm(x))
-			{
-				selection <- which(x$requestedEffects$type=='gmm' |
-								x$requestedEffects$type=='rate')
-			}
-			else
-			{
-				selection <- 1:nrow(x$requestedEffects)
-			}
-			mymess1 <- paste(format(1:x$qq,width=3), '. ',
-					format(x$requestedEffects$functionName[selection], width = 56),
-					format(round(mean.stats, 3), width=8, nsmall=3), ' ',
-				format(round(sqrt(dmsf), 3) ,width=8, nsmall=3), ' ', sep='')
-			if (x$thetaFromFile)
-			{
-				mymess1 <- paste(mymess1, rep('\n',x$qq), sep='')
-			}
-			else
-			{
-				mymess1 <- paste(mymess1,
-					format(round(sem, 4) ,width=8, nsmall=4),
-					rep('\n',x$qq), sep='')
-			}
-			cat(as.matrix(mymess1),'\n', sep='')
-			cat("\nSimulated statistics are in ", objectName,'$sf',sep="")
-			if (x$returnDeps)
-			{
-				cat("\nand simulated dependent variables in ", objectName,
-					'$sims, where ', objectName,' is the created object.\n',sep="")
-			}
-			else
-			{
-				cat(", where", objectName, "is the created object.\n")
-			}
-		}
-		else
-		{
-			cat(c("\nOverall maximum convergence ratio: ",
-					sprintf("%8.4f", x$tconv.max), "\n\n"))
-		}
-		if (sum(x$test) > 0)
-		{
-			sc.t <- score.Test(x)
-			letter <- ifelse(sc.t$df == 1, '', 's')
-			cat('\nScore test for ', sc.t$df, ' parameter', letter, ':\n',
-			    'chi-squared = ', round(sc.t$chisquare,2),
-				', p = ', sprintf("%6.4f", sc.t$pvalue),'.\n', sep='')
-		}
-
-		if (any(x$x$MaxDegree > 0)) {
-			cat('\nDegrees constrained to maximum values:\n')
-			for (i in 1:length(x$x$MaxDegree)){
-					cat(names(x$x$MaxDegree)[i],':',x$x$MaxDegree[i],'\n')}
-			cat('\n')
-		}
-		if (any(x$x$UniversalOffset > 0))
-		{
-	cat(' Offsets for symmetric networks, and for settings model (if any): \n')
-			for (i in 1:length(x$x$UniversalOffset))
-			{
-				cat(names(x$x$UniversalOffset)[i],':',x$x$UniversalOffset[i],'\n')
-			}
-		}
-		if (any(x$x$modelType != 1))
-			{
-			cat('\n Model Type:\n')
-				for (i in 1:length(x$x$modelType))
-				{
-					cat(names(x$x$modelType)[i],':',
-							ModelTypeStrings(x$x$modelType[i]),'\n')
-				}
-			cat('\n')
-		}
-		if (any(x$x$behModelType != 1))
-			{
-			cat('\n Behavioral Model Type:\n')
-				for (i in 1:length(x$x$behModelType))
-				{
-					cat(names(x$x$behModelType)[i],':',
-						BehaviorModelTypeStrings(x$x$behModelType[i]),'\n')
-				}
-			cat('\n')
-		}
-
-		try(if (x$errorMessage.cov > '')
-				{warning('\nWarning:', x$errorMessage.cov, '\n')}, silent=TRUE)
-			# "Try" for compatibility with previous versions
-		cat("\nTotal of", x$n, "iteration steps.\n\n")
-
-		if ((x$x$dolby) & (x$x$simOnly) & (!x$thetaFromFile))
-		{
-			cat('(Standard errors of the mean are less than s.d./',
-						sqrt(x$n),' \n', sep='')
-		cat('because of regression on scores (Dolby option).) \n')
-		}
-		if (x$termination == "UserInterrupt")
-		{
-			warning(" \n*** Warning ***",
-				"Estimation terminated early at user request.\n")
-	}
-	}
-	invisible(x)
+  objectName <- deparse(substitute(x))
+  if (!inherits(x, "sienaFit")) {
+    stop("not a legitimate Siena model fit")
+  }
+  if (!x$OK) {
+    message("Error end of estimation algorithm\n")
+  }  else if (x$termination == "UserInterrupt") {
+    message("User interrupted run, object possibly incomplete\n")
+  } else {
+    if (is.null(x$thetaFromFile)) {
+      x$thetaFromFile <- FALSE
+    }
+    if(x$x$simOnly)  {
+      cat("Parameter values used for simulations\n\n")
+    } else {
+      if (gmm(x))
+      {
+        cat("Estimated by Generalized Method of Moments\n\n")
+      }
+      if (x$maxlike) {
+        cat("Estimated by Maximum Likelihood\n\n")
+      }
+      cat("Estimates, standard errors and convergence t-ratios\n\n")
+    }
+    tmp <- sienaFitThetaTable(x, tstat=tstat)
+    mydf <- tmp$mydf
+    mymat <- as.matrix(mydf)
+    mymat[, 'value'] <- format(round(mydf$value, digits=4))
+    if(x$x$simOnly) {
+      mymat[, 'tstat'] <- ' '
+    } else {
+      mymat[, 'tstat'] <- paste(" ", format(round(mydf$tstat, digits=4)))
+      mymat[is.na(mydf$tstat), 'tstat'] <- ' '
+    }
+    mymat[, 'se'] <- format(round(mydf$se, digits = 4))
+    mymat[, 'Z'] <- format(round(mydf$Z, digits = 2))
+    mymat[, 'P(|Z|)'] <- format(mydf$`P(|Z|)`)
+    mymat[, 'type'] <- format(mymat[, 'type'])
+    mymat[, 'text'] <- format(mymat[, 'text'])
+    mymat[mydf$row < 1, 'row'] <-
+      format(mydf[mydf$row < 1, 'row'])
+    mymat[mydf[,'row'] >= 1, 'row'] <-
+      paste(format(mydf[mydf$row >= 1, 'row']), '.', sep='')
+    if(x$x$simOnly) {
+      if (x$thetaFromFile) {
+        mymat <- rbind(c(rep("", 4), "Mean", "", "Standard", "", 
+                         ""),
+                       c(rep("", 4), "  value", "", "Deviation", rep("", 2)), mymat)
+      } else {
+        mymat <- rbind(c(rep("", 4), "Parameter", "", "Standard", "",
+                         ""),
+                       c(rep("", 4), "  value", "", "Deviation", rep("", 2)), mymat)
+      }
+    } else {
+      mymat <- rbind(c(rep("", 4), "Estimate", "", "Standard", "",
+                       paste0(paste0(rep(" ",max(nchar(mymat[,'Z'])) - 2), 
+                                     collapse = ""),"Z"),
+                       "P(|Z|)",
+                       "Convergence"),
+                     c(rep("", 6),  "  Error", rep("",3), "  t-ratio"), mymat)
+    }
+    mymat <- apply(mymat, 2, format)
+    tmp1 <- apply(mymat, 1, function(x) paste(x, collapse=" "))
+    addtorow <- tmp$addtorow
+    for (i in 1:length(tmp1)) {
+      if (length(addtorow$command) > 0) {
+        for (j in 1:length(addtorow$command)) {
+          ii <- match(i-1, addtorow$pos[[j]])
+          if (!is.na(ii))
+            if (i == 2 | addtorow$command[j] == 'Network Dynamics')
+              cat( addtorow$command[j], '\n')
+          else
+            cat('\n', addtorow$command[j], '\n', sep='')
+        }
+      }
+      cat(tmp1[i], '\n')
+    }
+    
+    if(x$x$simOnly) {
+      cat('\nSimulated means and standard deviations')
+      if (x$thetaFromFile) {
+        cat('\n')
+      } else
+      {
+        cat(', standard errors of the mean \n')
+      }
+      if (x$x$maxlike)
+      {
+        cat('Note: statistics for ML simulations are score functions.\n')
+      }
+      dmsf <- diag(x$msf)
+      mean.stats <- colMeans(x$sf) + x$targets
+      #  cov.dev may be dropped
+      #			cov.dev <- x$msf
+      sem <- sqrt(dmsf/dim(x$sf)[1])
+      if ((x$x$dolby) & (!x$thetaFromFile)) {
+        scores <- apply(x$ssc, c(1,3), sum)	 # x$nit by x$qq matrix
+        mean.scores <- colMeans(scores)
+        mean.stats <- mean.stats - (x$regrCoef * mean.scores)
+        sem <- sem*sqrt(1 - (x$regrCor)^2)
+      }
+      # mean.stats is exactly the same as x$estMeans
+      if (gmm(x)) {
+        selection <- which(x$requestedEffects$type == 'gmm' |
+                             x$requestedEffects$type == 'rate')
+      } else {
+        selection <- 1:nrow(x$requestedEffects)
+      }
+      mymess1 <- paste(format(1:x$qq,width=3), '. ',
+                       format(x$requestedEffects$functionName[selection], width = 56),
+                       format(round(mean.stats, 3), width = 8, nsmall = 3), ' ',
+                       format(round(sqrt(dmsf), 3) ,width = 8, nsmall = 3), ' ', sep = '')
+      if (x$thetaFromFile) {
+        mymess1 <- paste(mymess1, rep('\n',x$qq), sep = '')
+      } else {
+        mymess1 <- paste(mymess1,
+                         format(round(sem, 4) ,width=8, nsmall=4),
+                         rep('\n',x$qq), sep='')
+      }
+      cat(as.matrix(mymess1),'\n', sep='')
+      cat("\nSimulated statistics are in ", objectName,'$sf',sep="")
+      if (x$returnDeps) {
+        cat("\nand simulated dependent variables in ", objectName,
+            '$sims, where ', objectName,' is the created object.\n',sep="")
+      } else {
+        cat(", where", objectName, "is the created object.\n")
+      }
+    } else {
+      cat(c("\nOverall maximum convergence ratio: ",
+            sprintf("%8.4f", x$tconv.max), "\n\n"))
+    }
+    if (sum(x$test) > 0) {
+      sc.t <- score.Test(x)
+      letter <- ifelse(sc.t$df == 1, '', 's')
+      cat('\nScore test for ', sc.t$df, ' parameter', letter, ':\n',
+          'chi-squared = ', round(sc.t$chisquare,2),
+          ', p = ', sprintf("%6.4f", sc.t$pvalue),'.\n', sep='')
+    }
+    
+    if (any(x$x$MaxDegree > 0)) {
+      cat('\nDegrees constrained to maximum values:\n')
+      for (i in 1:length(x$x$MaxDegree)){
+        cat(names(x$x$MaxDegree)[i],':',x$x$MaxDegree[i],'\n')}
+      cat('\n')
+    }
+    if (any(x$x$UniversalOffset > 0)) {
+      cat(' Offsets for symmetric networks, and for settings model (if any): \n')
+      for (i in 1:length(x$x$UniversalOffset))
+      {
+        cat(names(x$x$UniversalOffset)[i],':',x$x$UniversalOffset[i],'\n')
+      }
+    }
+    if (any(x$x$modelType != 1)) {
+      cat('\n Model Type:\n')
+      for (i in 1:length(x$x$modelType)) {
+        cat(names(x$x$modelType)[i],':',
+            ModelTypeStrings(x$x$modelType[i]),'\n')
+      }
+      cat('\n')
+    }
+    if (any(x$x$behModelType != 1)) {
+      cat('\n Behavioral Model Type:\n')
+      for (i in 1:length(x$x$behModelType)) {
+        cat(names(x$x$behModelType)[i],':',
+            BehaviorModelTypeStrings(x$x$behModelType[i]),'\n')
+      }
+      cat('\n')
+    }
+    
+    try(if (x$errorMessage.cov > '')
+    {warning('\nWarning:', x$errorMessage.cov, '\n')}, silent=TRUE)
+    # "Try" for compatibility with previous versions
+    cat("\nTotal of", x$n, "iteration steps.\n\n")
+    
+    if ((x$x$dolby) & (x$x$simOnly) & (!x$thetaFromFile)) {
+      cat('(Standard errors of the mean are less than s.d./',
+          sqrt(x$n),' \n', sep='')
+      cat('because of regression on scores (Dolby option).) \n')
+    }
+    if (x$termination == "UserInterrupt") {
+      warning(" \n*** Warning ***",
+              "Estimation terminated early at user request.\n")
+    }
+  }
+  invisible(x)
 }
 
 ##@summary.sienaFit Methods
@@ -938,273 +898,248 @@ credValues <- function(z, theProbs = c(0.025,0.975), tested = 0,
 }
 
 ##@sienaFitThetaTable Miscellaneous
-sienaFitThetaTable <- function(x, fromBayes=FALSE, tstat=FALSE, groupOnly=0, nfirst)
+sienaFitThetaTable <- function(x, 
+                               fromBayes = FALSE, 
+                               tstat = FALSE, 
+                               groupOnly = 0, 
+                               nfirst) 
 {
-	if (fromBayes)
-	{
-	    theEffects <- x$initialResults$requestedEffects
-	}
-	else
-	{
-		theEffects <- x$requestedEffects
-    	theEffects <- theEffects[which(theEffects$type!='gmm'),]
-	}
-	pp <- dim(theEffects)[1]
-	if (is.null(x$thetaFromFile))
-	{
-		x$thetaFromFile <- FALSE
-	}
-    if (x$cconditional)
-    {
-        nrates <- length(x$rate)
-    }
-    else
-    {
-        nrates <- 0
-    }
-	if (!gmm(x))
-	{
-	  xp <- pp
-	  pp <- pp + nrates
-	}
-	else
-	{
-	  pp <- sum(x$requestedEffects$include==TRUE)
-	  xp <- pp - sum(x$requestedEffects$type=="gmm")
-	  pp <- xp + nrates
-	}
-    ## mydf stores the data before formatting
-	if (fromBayes)
-	{
-		mydf <- data.frame(dummy=rep(" ", pp),
-                       row=rep(0, pp),
-                       type=rep("", pp),
-                       text=rep(" ", pp),
+  if (fromBayes) {
+    theEffects <- x$initialResults$requestedEffects
+  } else {
+    theEffects <- x$requestedEffects
+    theEffects <- theEffects[which(theEffects$type != 'gmm'),]
+  }
+  pp <- dim(theEffects)[1]
+  if (is.null(x$thetaFromFile)) {
+    x$thetaFromFile <- FALSE
+  }
+  if (x$cconditional) {
+    nrates <- length(x$rate)
+  } else {
+    nrates <- 0
+  }
+  if (!gmm(x)) {
+    xp <- pp
+    pp <- pp + nrates
+  } else {
+    pp <- sum(x$requestedEffects$include == TRUE)
+    xp <- pp - sum(x$requestedEffects$type == "gmm")
+    pp <- xp + nrates
+  }
+  ## mydf stores the data before formatting
+  if (fromBayes) {
+    mydf <- data.frame(dummy = rep(" ", pp),
+                       row = rep(0, pp),
+                       type = rep("", pp),
+                       text = rep(" ", pp),
                        value = rep(0, pp),
                        lParenthesis = rep("(", pp),
                        se = rep(0, pp),
                        rParenthesis = rep(")", pp),
-                       tstat=rep(NA, pp),
-                       cFrom=rep(NA, pp),
-                       cTo=rep(NA, pp),
-                       p=rep(NA, pp),
-					   random=rep("", pp),
-                       stringsAsFactors =FALSE)
-		if (groupOnly == 0)
-		{
-			mydf <- cbind(mydf, data.frame(postSd=rep("", pp),
-					   cSdFrom=rep("", pp),
-					   cSdTo=rep("", pp),
-                       stringsAsFactors =FALSE))
-		}
-	}
-	else
-	{
-		mydf <- data.frame(dummy=rep(" ", pp),
-                       row=rep(0, pp),
-                       type=rep("", pp),
-                       text=rep(" ", pp),
+                       tstat = rep(NA, pp),
+                       cFrom = rep(NA, pp),
+                       cTo = rep(NA, pp),
+                       p = rep(NA, pp),
+                       random = rep("", pp),
+                       stringsAsFactors = FALSE)
+    if (groupOnly == 0) {
+      mydf <- cbind(mydf, data.frame(postSd = rep("", pp),
+                                     cSdFrom = rep("", pp),
+                                     cSdTo = rep("", pp),
+                                     stringsAsFactors = FALSE))
+    }
+  } else {
+    mydf <- data.frame(dummy = rep(" ", pp),
+                       row = rep(0, pp),
+                       type = rep("", pp),
+                       text = rep(" ", pp),
                        value = rep(0, pp),
                        lParenthesis = rep("(", pp),
                        se = rep(0, pp),
                        rParenthesis = rep(")", pp),
-                       tstat=rep(NA, pp),
-                       stringsAsFactors =FALSE)
-	}
-
-    ## add to row is the extra lines to put in to table if you wish
-    addtorow <- list()
-    addtorow$pos <- list()
-    addsub <- 1
-    if (nrates > 0) ## conditional
-    {
-        addtorow$command[addsub] <-
-            'Rate parameters: '
-        addtorow$pos[[addsub]] <- 2
-        addsub <- addsub + 1
-        if (length(x$rate) == 1)
-        {
-            mydf[1, 'row'] <- 0
-            if (length(attr(x$f,'netnames')) == 1)
-            {
-                mydf[1, 'text'] <- 'Rate parameter'
-            }
-            else
-            {
-                mydf[1, 'text'] <- 'Rate parameter of conditioning variable'
-            }
-			if (x$x$simOnly)
-			{
-				mydf[1, 'se'] <- NA
-				mydf[1, 'value'] <- NA
-			}
-			else
-			{
-				mydf[1, 'value'] <- x$rate[1]
-				mydf[1, 'se'] <- x$vrate[1]
-			}
-            addtorow$command[addsub] <- 'Other parameters: '
-            addtorow$pos[[addsub]] <- 3
-            addsub <- addsub + 1
+                       Z = rep(NA, pp),
+                       P = rep(NA, pp),
+                       tstat = rep(NA, pp),
+                       stringsAsFactors = FALSE)
+    names(mydf)[10] <- 'P(|Z|)'
+    
+  }
+  
+  ## add to row is the extra lines to put in to table if you wish
+  addtorow <- list()
+  addtorow$pos <- list()
+  addsub <- 1
+  if (nrates > 0) {## conditional
+    addtorow$command[addsub] <- 'Rate parameters: '
+    addtorow$pos[[addsub]] <- 2
+    addsub <- addsub + 1
+    if (length(x$rate) == 1) {
+      mydf[1, 'row'] <- 0
+      if (length(attr(x$f,'netnames')) == 1) {
+        mydf[1, 'text'] <- 'Rate parameter'
+      } else {
+        mydf[1, 'text'] <- 'Rate parameter of conditioning variable'
+      }
+      if (x$x$simOnly) {
+        mydf[1, 'se'] <- NA
+        mydf[1, 'value'] <- NA
+        mydf[1, 'Z'] <- NA
+        mydf[1, 'P(|Z|)'] <- NA
+        
+      } else {
+        mydf[1, 'value'] <- x$rate[1]
+        mydf[1, 'se'] <- x$vrate[1]
+        mydf[1, 'Z'] <-  mydf[1, 'value']/mydf[1, 'se']
+        mydf[1, 'P(|Z|)'] <- pmin(pnorm(mydf[1, 'Z']),
+                                  pnorm(mydf[1, 'Z'], lower.tail = FALSE)) / 2
+      }
+      addtorow$command[addsub] <- 'Other parameters: '
+      addtorow$pos[[addsub]] <- 3
+      addsub <- addsub + 1
+    } else {## observations > 2
+      nn <- length(x$rate)
+      nnstr <- as.numeric(paste('0.', as.character(1:nn), sep = ""))
+      mydf[1:nn, 'row'] <- nnstr
+      if (x$x$simOnly) {
+        mydf[1:nn, 'se'] <- rep(NA, nn)
+        mydf[1:nn, 'value'] <- rep(NA, nn)
+        mydf[1:nn, 'Z'] <- rep(NA, nn)
+        mydf[1:nn, 'P(|Z|)'] <- rep(NA, nn)
+      } else {
+        mydf[1:nn, 'value'] <- x$rate
+        mydf[1:nn, 'se'] <- x$vrate
+        mydf[1:nn, 'Z'] <-  mydf[1:nn, 'value']/mydf[1:nn, 'se']
+        mydf[1:nn, 'P(|Z|)'] <- pmin(pnorm(mydf[1:nn, 'Z']),
+                                  pnorm(mydf[1:nn, 'Z'], 
+                                        lower.tail = FALSE)) / 2
+      }
+      if (length(x$f$types) == 1) {
+        mydf[1:nn, 'text'] <- paste('Rate parameter period', 1:nn)
+      } else {
+        mydf[1:nn, 'text'] <-
+          paste('Rate parameter cond. variable period', 1:nn)
+      }
+      addtorow$command[addsub] <- 'Other parameters: '
+      addtorow$pos[[addsub]] <- nn + 2
+      addsub <- addsub + 1
+    }
+  }
+  nBehavs <- sum(x$f$types == "behavior")
+  nConts <- sum(x$f$types == "continuous")
+  nNetworks <- length(x$f$types) - nBehavs - nConts
+  if ((nConts > 0 || nBehavs > 0) && nNetworks > 0) {
+    addtorow$command[addsub] <- "Network Dynamics"
+    addtorow$pos[[addsub]] <- nrates + 2
+    addsub <- addsub + 1
+  }
+  if (!is.null(x$covtheta)) {
+    if (!gmm(x)) {
+      ses <- sqrt(diag(x$covtheta))
+      ses[x$fixed] <- NA
+    } else {
+      ses <- sqrt(diag(x$covtheta))
+      ses[x$fixed[-which(x$requestedEffects$type == "gmm")]] <- NA
+    }
+  }
+  if (fromBayes) {
+    atl <- averageTheta.last(x, groupOnly, nfirst = nfirst)
+    theta <- atl[[1]]
+    postSd <- sqrt(atl[[2]])
+  } else {
+    if (gmm(x)) {
+      theta <- x$theta[-which(x$requestedEffects$type == "gmm")]
+    } else {
+      theta <- x$theta
+    }
+    if (!is.null(x$covtheta)) {
+      theta[diag(x$covtheta) < 0.0] <- NA
+    }
+  }
+  
+  if (nBehavs > 0) {
+    behEffects <- theEffects[theEffects$netType == 'behavior',]
+    behNames <- unique(behEffects$name)
+  }
+  if (nBehavs > 1) {
+    behEffects$effectName <- paste('<',
+                                   (1:nBehavs)[match(behEffects$name,
+                                                     behNames)],
+                                   '> ', behEffects$effectName,
+                                   sep='')
+    theEffects$effectName[theEffects$netType == 'behavior'] <-
+      behEffects$effectName
+  }
+  if (nConts > 0) {
+    contEffects <- theEffects[theEffects$netType == 'continuous',]
+    contNames <- unique(contEffects$name)
+  }
+  if (nConts > 1) {
+    contEffects$effectName <- paste('<',
+                                    (1:nConts)[match(contEffects$name,
+                                                     contNames)],
+                                    '> ', contEffects$effectName,
+                                    sep = '')
+    theEffects$effectName[theEffects$netType == 'continuous'] <-
+      contEffects$effectName
+  }
+  mydf[nrates + (1:xp), 'row'] <-  1:xp
+  mydf[nrates + (1:xp), 'type' ] <- ifelse(theEffects$type == "creation",
+                                           "creat", theEffects$type)
+  mydf[nrates + (1:xp), 'text' ] <- theEffects$effectName
+  mydf[nrates + (1:xp), 'value' ] <- theta
+  
+  if (fromBayes) {# then nrates=0
+    mydf[nrates + (1:xp), 'se' ] <- sdTheta.last(x, groupOnly, nfirst = nfirst)
+    mydf[nrates + (1:xp), 'random' ] <- NA
+    credVal <- credValues(x, groupOnly = groupOnly, nfirst = nfirst)
+    mydf[nrates + (1:xp), 'cFrom' ] <- credVal[,1]
+    mydf[nrates + (1:xp), 'cTo' ] <- credVal[,2]
+    mydf[nrates + (1:xp), 'p' ] <- credVal[,3]
+    if (groupOnly == 0) {
+      mydf[nrates + (1:xp), 'postSd' ] <- postSd
+      mydf[nrates + (1:xp), 'cSdFrom' ] <- sqrt(credVal[,4])
+      mydf[nrates + (1:xp), 'cSdTo' ] <- sqrt(credVal[,5])
+      mydf[1:nrates, 'cFrom'] <- credVal[1:nrates,1]
+      mydf[1:nrates, 'cTo'] <- credVal[1:nrates,2]
+    }
+  } else {
+    if (exists("ses")) {
+      mydf[nrates + (1:xp), 'se' ] <- ses
+      mydf[nrates + (1:xp), 'Z' ] <-  mydf[nrates + (1:xp), 'value'] / 
+        mydf[nrates + (1:xp), 'se' ]
+      mydf[nrates + (1:xp), 'P(|Z|)' ] <- pmin(pnorm(mydf[nrates + (1:xp), 'Z']),
+                                               pnorm(mydf[nrates + (1:xp), 'Z'], 
+                                                     lower.tail = FALSE)) / 2
+      for (p in 1:xp) {
+        if (mydf[nrates + p, 'P(|Z|)' ] < 0.01) {
+          mydf[nrates + p, 'P(|Z|)' ] <- round(mydf[nrates + p, 'P(|Z|)' ],3) 
+        } else {
+          mydf[nrates + p, 'P(|Z|)' ] <- round(mydf[nrates + p, 'P(|Z|)' ],2) 
         }
-        else ## observations > 2
-        {
-            nn <- length(x$rate)
-            nnstr <- as.numeric(paste('0.', as.character(1:nn), sep=""))
-            mydf[1:nn, 'row'] <- nnstr
-			if (x$x$simOnly)
-			{
-				mydf[1:nn, 'se'] <- rep(NA, nn)
-				mydf[1:nn, 'value'] <- rep(NA, nn)
-			}
-			else
-			{
-				mydf[1:nn, 'value'] <- x$rate
-				mydf[1:nn, 'se'] <- x$vrate
-			}
-            if (length(x$f$types) == 1)
-            {
-                mydf[1:nn, 'text'] <- paste('Rate parameter period', 1:nn)
-            }
-            else
-            {
-                mydf[1:nn, 'text'] <-
-                    paste('Rate parameter cond. variable period', 1:nn)
-            }
-            addtorow$command[addsub] <- 'Other parameters: '
-            addtorow$pos[[addsub]] <- nn + 2
-            addsub <- addsub + 1
-        }
+      }
     }
-    nBehavs <- sum(x$f$types == "behavior")
-	nConts <- sum(x$f$types == "continuous")
-    nNetworks <- length(x$f$types) - nBehavs - nConts
-    if ((nConts > 0 || nBehavs > 0) && nNetworks > 0)
-    {
-        addtorow$command[addsub] <- "Network Dynamics"
-        addtorow$pos[[addsub]] <- nrates + 2
-        addsub <- addsub + 1
-    }
-	if (!is.null(x$covtheta))
-	{
-	  if (!gmm(x))
-	  {
-	    ses <- sqrt(diag(x$covtheta))
-	    ses[x$fixed] <- NA
-	  }
-	  else
-	  {
-	    ses <- sqrt(diag(x$covtheta))
-	    ses[x$fixed[-which(x$requestedEffects$type=="gmm")]] <- NA
-	  }
-	}
-	if (fromBayes)
-	{
-		atl <- averageTheta.last(x, groupOnly, nfirst = nfirst)
-		theta <- atl[[1]]
-		postSd <- sqrt(atl[[2]])
-	}
-	else
-	{
-		if (gmm(x))
-		{
-		theta <- x$theta[-which(x$requestedEffects$type=="gmm")]
-		}
-		else
-		{
-			theta <- x$theta
-		}
-		if (!is.null(x$covtheta))
-		{
-			theta[diag(x$covtheta) < 0.0] <- NA
-		}
-	}
-
-	if (nBehavs > 0)
-	{
-		behEffects <- theEffects[theEffects$netType == 'behavior',]
-		behNames <- unique(behEffects$name)
-	}
-	if (nBehavs > 1)
-	{
-		behEffects$effectName <- paste('<',
-			(1:nBehavs)[match(behEffects$name,
-				behNames)],
-			'> ', behEffects$effectName,
-			sep='')
-		theEffects$effectName[theEffects$netType=='behavior'] <-
-			behEffects$effectName
-	}
-    if (nConts > 0)
-    {
-        contEffects <- theEffects[theEffects$netType == 'continuous',]
-        contNames <- unique(contEffects$name)
-    }
-    if (nConts > 1)
-    {
-        contEffects$effectName <- paste('<',
-            (1:nConts)[match(contEffects$name,
-                contNames)],
-            '> ', contEffects$effectName,
-            sep='')
-        theEffects$effectName[theEffects$netType=='continuous'] <-
-            contEffects$effectName
-    }
-      mydf[nrates + (1:xp), 'row'] <-  1:xp
-      mydf[nrates + (1:xp), 'type' ] <- ifelse(theEffects$type == "creation",
-                                               "creat", theEffects$type)
-      mydf[nrates + (1:xp), 'text' ] <- theEffects$effectName
-      mydf[nrates + (1:xp), 'value' ] <- theta
-
-	if (fromBayes) # then nrates=0
-	{
-		mydf[nrates + (1:xp), 'se' ] <- sdTheta.last(x, groupOnly, nfirst=nfirst)
-		mydf[nrates + (1:xp), 'random' ] <- NA
-		credVal <- credValues(x, groupOnly = groupOnly, nfirst = nfirst)
-		mydf[nrates + (1:xp), 'cFrom' ] <- credVal[,1]
-		mydf[nrates + (1:xp), 'cTo' ] <- credVal[,2]
-		mydf[nrates + (1:xp), 'p' ] <- credVal[,3]
-		if (groupOnly == 0)
-		{
-		mydf[nrates + (1:xp), 'postSd' ] <- postSd
-		mydf[nrates + (1:xp), 'cSdFrom' ] <- sqrt(credVal[,4])
-		mydf[nrates + (1:xp), 'cSdTo' ] <- sqrt(credVal[,5])
-			mydf[1:nrates, 'cFrom'] <- credVal[1:nrates,1]
-			mydf[1:nrates, 'cTo'] <- credVal[1:nrates,2]
-		}
-	}
-	else
-	{
-		if (exists("ses"))
-		{
-			mydf[nrates + (1:xp), 'se' ] <- ses
-		}
-	}
-	if (!is.null(x$tstat))
-	{
-		mydf[1:nrates, "tstat"] <- NA
-		mydf[nrates + (1:xp), 'tstat' ] <- x$tstat
-	}
-
-	if (nBehavs > 0 && nNetworks > 0)
-	{
-		nNetworkEff <- nrow(theEffects) - nrow(behEffects) -
-            sum(theEffects$netType %in% c('continuous', 'sde'))
-		addtorow$command[addsub] <-
-			'Behavior Dynamics'
-		addtorow$pos[[addsub]] <- nrates + 2 + nNetworkEff
-		addsub <- addsub + 1
-	}
-    if (nConts > 0 && nNetworks > 0)
-    {
-        nNetworkAndBehEff <- nrow(theEffects) -
-            sum(theEffects$netType %in% c('continuous', 'sde'))
-        addtorow$command[addsub] <-
-            'Continuous Behavior Dynamics'
-        addtorow$pos[[addsub]] <- nrates + 2 + nNetworkAndBehEff
-        addsub <- addsub + 1
-    }
-	return(list(mydf=mydf, addtorow=addtorow))
+  }
+  if (!is.null(x$tstat)) {
+    mydf[1:nrates, "tstat"] <- NA
+    mydf[nrates + (1:xp), 'tstat' ] <- x$tstat
+  }
+  
+  if (nBehavs > 0 && nNetworks > 0) {
+    nNetworkEff <- nrow(theEffects) - nrow(behEffects) -
+      sum(theEffects$netType %in% c('continuous', 'sde'))
+    addtorow$command[addsub] <- 'Behavior Dynamics'
+    addtorow$pos[[addsub]] <- nrates + 2 + nNetworkEff
+    addsub <- addsub + 1
+  }
+  if (nConts > 0 && nNetworks > 0) {
+    nNetworkAndBehEff <- nrow(theEffects) -
+      sum(theEffects$netType %in% c('continuous', 'sde'))
+    addtorow$command[addsub] <- 'Continuous Behavior Dynamics'
+    addtorow$pos[[addsub]] <- nrates + 2 + nNetworkAndBehEff
+    addsub <- addsub + 1
+  }
+  return(list(mydf = mydf, addtorow = addtorow))
 } # end sienaFitThetaTable
 
 ##@sienaFitCovarianceCorrelation Miscellaneous
