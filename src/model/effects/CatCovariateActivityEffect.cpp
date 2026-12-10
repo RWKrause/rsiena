@@ -32,7 +32,7 @@ CatCovariateActivityEffect::CatCovariateActivityEffect(
 	this->lpNumberTieValues = 0;
 	this->lsqrtTable = SqrtTable::instance();
 	this->lroot = ((int(round(pEffectInfo->internalEffectParameter())) == 2)||
-				(int(round(pEffectInfo->internalEffectParameter() == 4))));
+				(int(round(pEffectInfo->internalEffectParameter())) == 4));
 	this->laverage = (int(round(pEffectInfo->internalEffectParameter())) >= 3);
 }
 
@@ -146,7 +146,7 @@ double CatCovariateActivityEffect::calculateContribution(int alter) const
 		contribution = this->lpNumberTieValues[altervalue];
 		if (this->outTieExists(alter))
 		{
-			contribution -=2;
+			contribution -= 1; // n counts this tie: change n^2 - (n-1)^2
 		}
 		contribution = changeStat(contribution, this->lroot);
 		if (this->laverage)

@@ -194,6 +194,8 @@ double MaxAlterEffect::egoEndowmentStatistic(int ego,
 						}
 					}
 				}
+			thisStatistic *= currentValues[ego];
+			prevStatistic *= (currentValues[ego] + difference[ego]);
 			statistic = thisStatistic - prevStatistic;
 		}
 	}

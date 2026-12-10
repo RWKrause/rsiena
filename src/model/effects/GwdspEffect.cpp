@@ -127,6 +127,11 @@ double GwdspEffect::calculateContribution(int alter) const
 double GwdspEffect::egoStatistic(int ego,
 	const Network * pNetwork)
 {
+	if (pNetwork != this->pNetwork())
+	{
+		// endowment or creation: pNetwork holds the lost (gained) ties
+		return this->summedChangeStatistic(ego, pNetwork);
+	}
 	double statistic = 0;
 
 	for (int h = 0; h < this->pNetwork()->n(); h++) // was m() until and including 1.3.11.

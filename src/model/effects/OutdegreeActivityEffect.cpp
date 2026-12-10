@@ -103,7 +103,8 @@ double OutdegreeActivityEffect::endowmentStatistic(Network * pLostTieNetwork)
 	int n = pStart->n();
 	for (int i = 0; i < n; i++)
 	{
-		int outdeg = (pStart->outDegree(i) - this->lcentering);
+		// double: with centering (outAct.c) the value is not an integer
+		double outdeg = pStart->outDegree(i) - this->lcentering;
 		statistic += outdeg * pLostTieNetwork->outDegree(i);
 	}
 	return statistic;

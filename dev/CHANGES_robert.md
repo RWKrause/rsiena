@@ -982,6 +982,10 @@ simulation uses for a change, s_i the effect as the manual defines it. The
 numbers are kept stable (`bugs_repro.R` and `dev/STATE_robert.md` use
 them); the bugs that were fixed are in sections 4, 6.3 and 7.6.
 
+Branch `1.7.2` corrects A.1 to A.3 and A.5 (and further effects found in a
+later review; see the 1.7.2 section of `NEWS.md`). Branch `robert` (1.7.1)
+does not.
+
 ### A. Clear bugs (the code does not do what its statistic and the manual say)
 
 1. **totSim, totSimPopAlt: centring constant in the change contribution**

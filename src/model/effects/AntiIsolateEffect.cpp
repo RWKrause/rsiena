@@ -80,6 +80,11 @@ double AntiIsolateEffect::calculateContribution(int alter) const
  */
 double AntiIsolateEffect::egoStatistic(int ego, const Network * pNetwork)
 {
+	if (pNetwork != this->pNetwork())
+	{
+		// endowment or creation: pNetwork holds the lost (gained) ties
+		return this->summedChangeStatistic(ego, pNetwork);
+	}
 	double statistic = 0;
 
 	// This is a sum over the alters; since it also applies to two-mode networks,

@@ -95,7 +95,8 @@ double AltersDist2CovariateAverageEffect::calculateChangeContribution(int actor,
 	{
 		if (this->ldivide1)
 		{
-			contribution = this->covariateMean();
+			// no alters: the average is replaced by the covariate mean
+			contribution = difference * this->covariateMean();
 		}
 	}
 
@@ -160,7 +161,7 @@ double AltersDist2CovariateAverageEffect::egoStatistic(int ego, double * current
 	{
 		if (this->ldivide1)
 		{
-			statistic = this->covariateMean();
+			statistic = currentValues[ego] * this->covariateMean();
 		}
 	}
 

@@ -60,7 +60,6 @@ double AverageAlterEffect::calculateChangeContribution(int actor,
 	double contribution = 0;
 	const Network * pNetwork = this->pNetwork();
 
-	contribution = totalAlterValue(actor);
 	if (pNetwork->outDegree(actor) > 0)
 	{
 		// The formula for the effect:
@@ -79,6 +78,7 @@ double AverageAlterEffect::calculateChangeContribution(int actor,
 				int j = iter.actor();
 				contribution += (this->centeredValue(j)) * (pNetwork->inDegree(j));
 			}
+			contribution *= difference;
 		}
 		else
 		{

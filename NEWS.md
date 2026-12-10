@@ -1,3 +1,98 @@
+# RSiena 1.7.2 (2026-12-11)
+
+Branch `1.7.2`: version 1.7.1 plus corrections of effects that change
+results, kept apart so that they can be checked separately.
+
+## Bug corrections
+
+  * `reciAct` with parameter 2 (x_i+ sqrt(r_i)): for an existing tie that
+    is not reciprocated, the change statistic used r_i - 1 instead of r_i.
+    Test in `tests/reci_act.R`.
+  * `quad_cc`: the change statistic was (2 z_i - m + d) d instead of
+    (2 (z_i - m) + d) d, with m the contemporaneous mean: an extra linear
+    term m d. Test in `tests/quad_cc.R`.
+  * Endowment and creation statistics of effects that are not sums over
+    ties (`outTrunc`, `outTrunc2`, `outMore`, `outMore2`, `outMore3`,
+    `outIso`, `outThreshold`, `outThreshold2`, `outInv`, `outSqInv`,
+    `outXMore`, `antiIso`, `antiInIso`, `antiInIso2`, `in2Plus`, `in3Plus`,
+    `gwdspFF`, `gwdspFB`, `gwdspFFX`, `gwdspFBX` and their `_nc` versions)
+    were the evaluation statistic summed over all actors, also without
+    lost or gained ties. They are now the sums of the change statistics
+    over the lost ties (start network) or gained ties (end network).
+    `degAbsDiffX`, `degPosDiffX`, `degNegDiffX` stopped with an error for
+    endowment and creation; they now work in the same way. `outXMore` had
+    default internal effect parameter 0, which it refuses; now 1. Test in
+    `tests/endow_change_statistic.R`.
+  * Behavior effects `totSim` and `totSimPopAlt` (and interactions built
+    on `totSim`): since RSiena 1.2.34 the change statistic subtracted
+    x_i+ times the mean similarity for every step up or down, although
+    the centering of the statistic does not depend on z_i. This changes
+    estimates of models with these effects. For `totSimPopAlt` and
+    `avSimPopAlt`, alters with the same value as ego were counted as
+    alters with a higher value for a step up. Test in
+    `tests/sim_pop_alt.R`.
+  * Endowment statistics of `maxAlt` and `minAlt` lacked the factor z_i
+    of the actor's own behavior (as in `avAlt`). Test in
+    `tests/max_alter_endow.R`.
+  * Endowment statistics of `avAltW`, `totAltW`, `avInAltW`, `totInAltW`:
+    the difference s_i(z) - s_i(z + d) was multiplied by z_i once more,
+    and the in-versions required an outgoing tie. Test in
+    `tests/dyadic_av_alt_endow.R`.
+  * `crossXOutAct`: the change statistics did not belong to the statistic
+    (S D, S sqrt(D) or D sqrt(S), with S and D the numbers of ties to
+    alters with the same and a different covariate value): for p = 1 a
+    tie to an alter with the same value got (2 S + 1) D instead of D;
+    similarly for the other cases and parameters. Test in
+    `tests/cross_x_out_act.R` (all ties, p = 1, 2, 3).
+  * `homXOutAct2`: the change statistic of an existing tie was computed
+    with the count of ties to the alter's category reduced by 2 instead
+    of 1 (2 n - 3 instead of 2 n - 1 for parameter 1; similarly for the
+    other parameters). Also, parameter 4 was recognized only if exactly
+    4 (misplaced parenthesis). Test in `tests/hom_x_out_act2.R`.
+  * `avDeg` as endowment or creation effect: the tie statistic T / n - c
+    (T the total out-degree) was computed with T from the network of lost
+    (gained) ties instead of the start (end) network (for `s501`, `s502`:
+    endowment target 49.28 instead of -14.56). Now as for `outAct`: the
+    sum over the lost (gained) ties of the tie statistic of the start
+    (end) network. Test in `tests/average_degree_endow.R`.
+  * `avAltPop`, `totAltPop`: the change contribution was the sum of the
+    alters' behavior plus the sum weighted by their indegrees, without the
+    factor of the step (a step down counted as a step up). Now
+    d * sum_j x_ij x_+j z_j (divided by x_i+ for `avAltPop`), as the
+    statistic. Test in `tests/alter_pop_behavior.R`.
+  * `avXInAlt`, `totXInAlt`, `avSameXInAlt`, `totSameXInAlt`: the change
+    contribution was 0 for actors with incoming but no outgoing ties (the
+    out-degree was checked). Test in `tests/alters_covariate_in.R`.
+  * `avXAltDist2`, `avTXAltDist2`, `avXInAltDist2`, `avTXInAltDist2` for an
+    actor without outgoing ties and a non-centered covariate: the change
+    contribution was the covariate mean for steps up and down; now
+    d * mean, and the statistic z_i * mean (for centered covariates both
+    are 0, as before). Test in `tests/alters_dist2_isolates.R`.
+  * `transTrip.EE`, `WWX.EE`, `WXX.ER` and `XWX.ER`: the first step
+    "either" (i - h in either direction) was computed as "reciprocated",
+    so these effects counted the wrong two-paths (for `transTrip.EE` on
+    the `s50` data the statistic was 78 instead of 134). Results of models
+    with these effects change. Test in `tests/mixed_two_step.R` (all nine
+    direction variants against R). The manual now defines these effects.
+  * `outAct.c` as an endowment effect: the statistic cut the centered
+    out-degree to an integer (-19 instead of -39.76 for s501 to s502), so
+    estimates of this parameter differ from earlier versions. `outAct`
+    (not centered) was not affected.
+  * `settingSizeActInv`: the statistic was `log(size)` (the version was
+    chosen by the effect parameter, 0, before the inverse was considered),
+    and the inverse itself was computed in integer arithmetic (0). Now the
+    sum of `1/(size + 1)`, as in the contributions (test
+    `setting_size_inv.R`).
+
+## Messages
+
+  * `inAct.c` with internal effect parameter 0 or -1 now stops with the
+    error that it needs parameter at least 1; the check tested the
+    centering value, which is 0 in the constructor, so it never stopped.
+    The same check is added for `outPop.c`, which ignored the centering
+    for these parameters.
+    Test in `tests/in_act_centered.R`.
+
 # RSiena 1.7.1 (2026-12-08)
 
 Branch `robert`; details in `dev/CHANGES_robert.md`, sections 14 to 25.

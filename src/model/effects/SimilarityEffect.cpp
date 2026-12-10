@@ -149,16 +149,11 @@ double SimilarityEffect::calculateChangeContribution(int actor,
 
 		contribution = ((double) totalChange) / this->range();
 
+		// The centering constant does not depend on the value of the actor,
+		// so it does not enter the change.
 		if (this->laverage)
 		{
 			contribution /= pNetwork->outDegree(actor);
-		}
-		else
-		{
-			if (this->lhi && this->llo && this->lcenter)
-			{
-				contribution -= (pNetwork->outDegree(actor) * this->similarityMean());
-			}
 		}
 
 		if (this->legoPopularity)

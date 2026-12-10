@@ -66,7 +66,9 @@ void AltersCovariateAverageEffect::preprocessEgo(int ego)
 		iter = pNetwork->inTies(ego);		
 	}
 
-	if (pNetwork->outDegree(ego) > 0)
+	int degree = this->loutgoing ? pNetwork->outDegree(ego) :
+		pNetwork->inDegree(ego);
+	if (degree > 0)
 	{
 		double covEgo = this->covariateValue(ego);
 		for ( ; iter.valid(); iter.next())

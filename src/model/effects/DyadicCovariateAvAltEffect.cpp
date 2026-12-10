@@ -37,7 +37,7 @@ DyadicCovariateAvAltEffect::DyadicCovariateAvAltEffect(
 	this->lpar2 = (pEffectInfo->internalEffectParameter() >= 2);
 	// specifies type of denominator
 	this->loutgoing = outgoing;
-	// Indicates wether in or outgoing ties should be used
+	// Indicates whether in or outgoing ties should be used
 	if (!lasWeight) {lpar2 = false;}
 }
 
@@ -193,7 +193,9 @@ double DyadicCovariateAvAltEffect::egoEndowmentStatistic(int ego,
 		iter = pNetwork->inTies(ego);		
 	}
 	
-	if (difference[ego] > 0 && (pNetwork->outDegree(ego) > 0)) // otherwise, nothing to calculate...
+	int degree = this->loutgoing ? pNetwork->outDegree(ego) :
+		pNetwork->inDegree(ego);
+	if (difference[ego] > 0 && (degree > 0)) // otherwise, nothing to calculate...
 	{
 		double thisStatistic = 0;
 		double previousStatistic = 0;
@@ -220,7 +222,7 @@ double DyadicCovariateAvAltEffect::egoEndowmentStatistic(int ego,
 			}
 			thisStatistic *= currentValues[ego];
 			previousStatistic *= (currentValues[ego] + difference[ego]);
-			statistic = (thisStatistic - previousStatistic) * currentValues[ego];
+			statistic = thisStatistic - previousStatistic; // was multiplied by z_ego again
 			if ((this->ldivide) && (fabs(totalWeightValue) > 1e-15))// normally, comparison between 0 and >= 1
 			{
 				statistic /= totalWeightValue;

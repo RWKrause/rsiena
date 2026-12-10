@@ -54,7 +54,9 @@ double RecipdegreeActivityEffect::calculateContribution(int alter) const
 
 	if (this->lroot)
 	{
-		if (this->outTieExists(alter))
+		// the reciprocal degree without the tie; it was also decreased for
+		// a tie that is not reciprocated
+		if (this->outTieExists(alter) && this->inTieExists(alter))
 		{
 			rdegree --;
 		}

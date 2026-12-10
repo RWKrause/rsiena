@@ -334,6 +334,26 @@ double NetworkEffect::egoStatistic(int ego,
 
 
 /**
+ * The sum over the ties of ego in pSummationTieNetwork (lost or gained
+ * ties) of the change statistic in this->pNetwork() (the start or end
+ * network, which contains these ties). It is assumed that
+ * preprocessEgo(ego) has been called before.
+ */
+double NetworkEffect::summedChangeStatistic(int ego,
+	const Network * pSummationTieNetwork) const
+{
+	double statistic = 0;
+	for (IncidentTieIterator iter = pSummationTieNetwork->outTies(ego);
+		iter.valid();
+		iter.next())
+	{
+		statistic += this->calculateContribution(iter.actor());
+	}
+	return statistic;
+}
+
+
+/**
  * The contribution of the tie from the implicit ego to the given alter
  * to the statistic. It is assumed that preprocessEgo(ego) has been
  * called before.

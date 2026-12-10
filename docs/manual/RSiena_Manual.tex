@@ -9835,6 +9835,25 @@ and for maintaining existing ties.
 \vfill
 \end{minipage}\\
 
+ \item {\em transitive triplets with directions}
+  \texttt{(transTrip.FR, transTrip.FE, transTrip.EE)},
+  variants of the transitive triplets effect in which the two steps
+  $i - h - j$ of the two-path may have other directions:
+  F (forward) is $x_{ih}$, E (either) is
+  $\max(x_{ih}, x_{hi})$, and R (reciprocated) is $x_{ih}\,x_{hi}$;
+  the first letter is the step from $i$ to $h$, the second the step
+  from $h$ to $j$. For example, \texttt{transTrip.EE} is\\
+  $s^{\rm net}_{i\vit}(x) = \sum_{j, h} x_{ij}\,
+  \max(x_{ih}, x_{hi})\, \max(x_{hj}, x_{jh})\,$.\\
+  The effects \texttt{WWX.EE, WWX.FR, WXX.FE, WXX.ER, XWX.ER, XWX.FE}
+  are defined in the same way for a second network $w$, the letters
+  referring to the first and second steps, in the networks given by the
+  name of the effect: for example, \texttt{XWX.ER} is\\
+  $s^{\rm net}_{i\vit}(x) = \sum_{j, h} x_{ij}\,
+  \max(x_{ih}, x_{hi})\, w_{hj}\, w_{jh}\,$.\\
+  Before RSiena 1.7.2 the first step `either' was computed as
+  `reciprocated' for \texttt{transTrip.EE, WWX.EE, WXX.ER, XWX.ER}.
+
 
  \begin{minipage}[t]{.75\textwidth}
  \item {\em transitive mediated triplets effect} \texttt{(transMedTrip)},
@@ -10552,6 +10571,15 @@ which means they can be used in interactions  and in endowment and creation func
  creates a link, if the previous outdegree of $i$ is less than $p$.
  For $p=1$, this means a change statistic of +1 for the creation of the
  first outgoing tie of $i$, and of --1 for the termination of the last outgoing tie.
+ For effects that are not sums over ties, such as \texttt{outTrunc},
+ \texttt{outMore}, \texttt{outIso}, \texttt{outThreshold}, \texttt{outInv},
+ \texttt{outSqInv}, \texttt{outXMore}, \texttt{degPosDiffX},
+ \texttt{antiIso} and \texttt{gwdspFF}, the statistics of the endowment
+ and creation functions are the sums of the change statistics over the
+ ties lost (in the network at the start of the period) or gained (in the
+ network at the end of the period).
+ Before RSiena 1.7.2 they were the sums of the evaluation statistics,
+ and the \texttt{degPosDiffX} effects had no endowment function.
 
  \item {\em out-isolate} (\texttt{outIso}), defined by \\
  $s^{\rm net}_{i\vit}(x) = I\{x_{i+} \,=\,  0\}$;\\

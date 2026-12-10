@@ -63,7 +63,7 @@ void MixedTwoPathTable::calculate()
 		const OneModeNetwork * pOneModeFirstNetwork =
 			dynamic_cast<const OneModeNetwork *>(this->pFirstNetwork());
 		this->performFirstStep(
-				pOneModeFirstNetwork->reciprocatedTies(this->ego()));
+				pOneModeFirstNetwork->eitherTies(this->ego()));
 	}
 	// Final case refers to RECIPROCAL
 	else if (this->lfirstStepDirection == RECIPROCAL)

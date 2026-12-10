@@ -106,17 +106,20 @@ double SettingSizeEffect::egoStatistic(int ego, const Network * pNetwork)
 	}
 	if (size > 0)
 	{
-		if (this->levalLog)
+		// The inverse version first: it was reached only for a parameter
+		// other than 0 and 2 (its default 0 gave log(size)), and then gave 0
+		// (integer division).
+		if (this->linv)
+		{
+			statistic = 1.0 / (size + 1);
+		}
+		else if (this->levalLog)
 		{
 			statistic = log(size);
 		}
 		else if (this->levalSqrt)
 		{
 			statistic = sqrt(size);
-		}
-		else if (this->linv)
-		{
-			statistic = 1/(size+1);
 		}
 		else
 		{

@@ -49,16 +49,20 @@ bool CrossCovariateActivityEffect::lcondition1(int theAlter, double theOwnValue)
 			(!lrecip || (this->inTieExists(theAlter))));
 }
 
+// The increment f(d + 1) - f(d) of the factor of the degree that changes,
+// f = sqrt or the identity; the statistic is a product of a degree and a
+// function of the other degree, not d * f(d) (which gave 2d + 1 and
+// (d + 1)^1.5 - d^1.5).
 double CrossCovariateActivityEffect::changeStat(double d, bool diffSqrt) const
 {
 	if (diffSqrt)
 	{
-		return(((d+1)*this->lsqrtTable->sqrt(d+1)) - (d * this->lsqrtTable->sqrt(d)));
+		return this->lsqrtTable->sqrt(d + 1) - this->lsqrtTable->sqrt(d);
 	}
 	else
 	{
-		return((2*d) + 1);
-	}	
+		return 1;
+	}
 }
 
 /**
@@ -199,7 +203,7 @@ bool CrossCovariateActivityEffect::egoEffect() const
 double CrossCovariateActivityEffect::endowmentStatistic(Network * pLostTieNetwork)
 {
 	throw std::logic_error(
-		"outdegree activity differen-same covariate effect: Endowment effect not supported.");
+		"outdegree activity different-same covariate effect: Endowment effect not supported.");
 }
 
 /**

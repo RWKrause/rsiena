@@ -79,13 +79,18 @@ double AverageDegreeEffect::calculateContribution(int alter) const
  */
 double AverageDegreeEffect::egoStatistic(int ego, const Network * pNetwork)
 {
+	// s_i = sum_j x_ij (T / n - c), with T the total out-degree. For
+	// endowment and creation, pNetwork holds the lost (gained) ties and
+	// the tie statistic T / n - c is that of the start (end) network,
+	// this->pNetwork(), as for outAct; T was taken from pNetwork.
+	const Network * pCurrent = this->pNetwork();
 	double totDegree = 0;
-	for (int j = 0; j < pNetwork->n(); j++)
+	for (int j = 0; j < pCurrent->n(); j++)
 	{
-		totDegree = totDegree + pNetwork->outDegree(j);
+		totDegree = totDegree + pCurrent->outDegree(j);
 	}
-	return pNetwork->outDegree(this->ego())*
-			((totDegree/pNetwork->n()) - this->lcentering);
+	return pNetwork->outDegree(ego) *
+			((totDegree / pCurrent->n()) - this->lcentering);
 }
 
 /**

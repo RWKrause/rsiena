@@ -88,6 +88,11 @@ double TruncatedOutXEffect::calculateContribution(int alter) const
 double TruncatedOutXEffect::egoStatistic(int ego,
 	const Network * pSummationTieNetwork)
 {
+	if (pSummationTieNetwork != this->pNetwork())
+	{
+		// endowment or creation: the lost (gained) ties
+		return this->summedChangeStatistic(ego, pSummationTieNetwork);
+	}
 	double statistic = 0.0;
 	const Network * pNetwork = this->pNetwork();
 	int outd = -this->lc;

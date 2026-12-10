@@ -96,7 +96,8 @@ double AltersInDist2CovariateAverageEffect::calculateChangeContribution(int acto
 	{
 		if (this->ldivide1)
 		{
-			contribution = this->covariateMean();
+			// no alters: the average is replaced by the covariate mean
+			contribution = difference * this->covariateMean();
 		}
 	}
 	return contribution;
@@ -155,7 +156,7 @@ double AltersInDist2CovariateAverageEffect::egoStatistic(int ego, double * curre
 	{
 		if (this->ldivide1)
 		{
-			statistic = this->covariateMean();
+			statistic = currentValues[ego] * this->covariateMean();
 		}
 	}
 	return statistic;

@@ -39,7 +39,8 @@ double QuadraticShapeCcEffect::calculateChangeContribution(int actor,
 	}
 	currentMean /= this->n();
 
-	return (2 * this->value(actor) - currentMean + difference) * difference;
+	// change of (z - m)^2 with m held fixed; it was (2 z - m + d) d
+	return (2 * (this->value(actor) - currentMean) + difference) * difference;
 }
 
 

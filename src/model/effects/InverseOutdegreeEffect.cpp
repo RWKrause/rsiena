@@ -59,12 +59,17 @@ double InverseOutdegreeEffect::calculateContribution(int alter) const
 
 /**
  * Calculates the statistic corresponding to the given ego. The parameter
- * pNetwork is always the current network as there are no endowment effects
+ * pNetwork is the current network, or the lost (gained) ties for endowment (creation)
  * of this kind.
  */
 double InverseOutdegreeEffect::egoStatistic(int ego,
     const Network * pNetwork)
 {
+	if (pNetwork != this->pNetwork())
+	{
+		// endowment or creation: pNetwork holds the lost (gained) ties
+		return this->summedChangeStatistic(ego, pNetwork);
+	}
     return 1.0 / (pNetwork->outDegree(ego) + this->lc);
 }
 

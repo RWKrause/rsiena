@@ -384,7 +384,7 @@ void NetworkDependentBehaviorEffect::computeOutRow(int i) const
 				else
 				{
 					lnumberAlterEqual[i]++;
-					lnumberAlterHigherPop[i] += pNetwork->inDegree(j);
+					lnumberAlterEqualPop[i] += pNetwork->inDegree(j);
 				}
 			}
 		}

@@ -127,6 +127,11 @@ double CovariateGwdspEffect::calculateContribution(int alter) const
 double CovariateGwdspEffect::egoStatistic(int ego,
 	const Network * pSummationTieNetwork)
 {
+	if (pSummationTieNetwork != this->pNetwork())
+	{
+		// endowment or creation: pSummationTieNetwork holds the lost (gained) ties
+		return this->summedChangeStatistic(ego, pSummationTieNetwork);
+	}
 	double statistic = 0;
 
 	for (int h = 0; h < this->pNetwork()->n(); h++)

@@ -57,6 +57,10 @@ throw logic_error("effects outPopMore, outPopSqrtMore, and outPopThreshold need 
 	}
 	this->luseStart = (int(round(this->lp)) == 0);
 	this->luseBoth = (int(round(this->lp)) <= 0);
+	if ((this->lcentered) && (this->luseBoth))
+	{
+		throw logic_error("effect outPop.c needs an internal effect parameter at least 1");
+	}
 	this->lvariableName = pEffectInfo->variableName();
 // centering and root cannot occur simultaneously
 // truncation and (useStart or useBoth) cannot occur simultaneously

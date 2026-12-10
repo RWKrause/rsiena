@@ -125,6 +125,11 @@ protected:
 	virtual double egoStatistic(int ego,
 		const Network * pSummationTieNetwork);
 	virtual double tieStatistic(int alter);
+	// For effects without a tie statistic: the endowment (creation)
+	// statistic as the sum over the lost (gained) ties of the change
+	// statistic in the start (end) network, where these ties are present.
+	double summedChangeStatistic(int ego,
+		const Network * pSummationTieNetwork) const;
 	virtual void cleanupStatisticCalculation();
 	inline int settingsStepType() const;
 

@@ -23,7 +23,7 @@ checks is in section 5.
 | # | Topic | Kind | Changes estimates? |
 |---|---|---|---|
 | 1.1 | `outAct.c` endowment statistic cut to an integer | **bug, fixed** in branch 1.7.2 | yes, for this effect |
-| 1.2 | `degAbsDiffX`, `degPosDiffX`, `degNegDiffX` offered as endowment effects, refused by C++ | **bug** (effects table) | no; `siena()` stops |
+| 1.2 | `degAbsDiffX`, `degPosDiffX`, `degNegDiffX` offered as endowment effects, refused by C++ | **bug, fixed in 1.7.2** (section 15, 1) | no; `siena()` stopped |
 | 1.3 | `cycle4`: description, manual formula and C++ describe three different statistics | definition | no; the meaning of the parameter |
 | 1.4 | `cycle4` endowment statistic divided by 4 (TODO 22) | definition | no |
 | 1.5 | `transTies` for non-directed networks not divided by 2 (TODO 23) | definition | no |
@@ -52,6 +52,8 @@ checks is in section 5.
 | 14.3 | Endowment/creation targets of nonlinear effects: tie statistic or change statistic | new effect question | for these effects |
 | 14.4 | `avXAlt` family listed for symmetric networks, always fails | data question | remove the rows? |
 | 14.5 | `cycle4` p=2: statistic sum of sqrt per tie, change statistic of sqrt of total | new effect question | which one? |
+| 14.6 | Primary setting effects: statistic of another kind than the change statistic | definition | which one? |
+| 15 | Numbered list of the corrections of effects in branch 1.7.2 | **bugs, fixed in 1.7.2** | yes, for these effects |
 
 ## 1. Effect definitions: description, manual and C++ code
 
@@ -1090,3 +1092,97 @@ The manual and `FourCyclesEffect::tieStatistic` define the statistic as
 j. `calculateContribution` gives the change of sqrt(C_i), with C_i the
 number of four-cycles of i. These are different functions, so the
 estimation targets do not match the model. Question: which one is meant?
+
+### 14.6 Primary setting effects: statistic and change statistic
+
+`primCompress` and `nonPCompress` (`PrimaryCompressionEffect.cpp`) have
+change statistics -log((PD - x_i+) / p) and -log((n - 1 - PD) / p) per
+tie inside (outside) the primary setting, but statistics that only count
+these ties (-1 each); the `primDegAct*` effects
+(`PrimarySettingEffect.cpp`) take the primary setting of the start network
+for the statistic and that of the current network for the change. As for
+the setting size effects (13.1), the statistic is of another kind than the
+contributions. The factory also has a `nonPrimary` effect that is not in
+`allEffects.csv` (and whose change statistic would be 0). Question: are
+these definitions intended?
+## 15. Corrections of effects in branch 1.7.2
+
+Branch `1.7.2` is branch `robert` (1.7.1) plus these corrections. Each
+changes results of models with the effects named; each has a test that
+fails on 1.7.1 and passes on 1.7.2. Endowment targets: the negated sum
+over the lost ties (start network), creation: the sum over the gained ties
+(end network); the change statistic is s_i with the tie minus s_i without.
+
+1. **Endowment and creation of effects without a tie statistic.**
+   `outTrunc`, `outTrunc2`, `outMore`, `outMore2`, `outMore3`, `outIso`,
+   `outThreshold`, `outThreshold2`, `outInv`, `outSqInv`, `outXMore`,
+   `antiIso`, `antiInIso`, `antiInIso2`, `in2Plus`, `in3Plus`, `gwdspFF`,
+   `gwdspFB`, `gwdspFFX`, `gwdspFBX` (and `_nc`). Their `egoStatistic`
+   ignored the network of lost (gained) ties and summed the evaluation
+   statistic over all actors, also when no tie was lost or gained. Now the
+   sum over the lost (gained) ties of the change statistic, through the new
+   `NetworkEffect::summedChangeStatistic`. `degAbsDiffX`, `degPosDiffX`,
+   `degNegDiffX` stopped with an error for endowment and creation; they now
+   work the same way (this answers 1.2). `outXMore` had default parameter 0,
+   which its constructor refuses; now 1 (`allEffects.csv`). Test
+   `tests/endow_change_statistic.R` (brute force in R, directed and
+   non-directed).
+2. **`totSim`, `totSimPopAlt`: centering in the change statistic**
+   (`SimilarityEffect.cpp`). Since 1.2.34 every step up or down got an
+   extra -x_i+ times the mean similarity, which does not depend on z_i.
+   Also affects interactions built on `totSim`. Test `tests/sim_pop_alt.R`.
+3. **`avSimPopAlt`, `totSimPopAlt`: equal alters counted as higher**
+   (`NetworkDependentBehaviorEffect::computeOutRow`): the in-degree of an
+   alter with ego's value went to the "higher" count, so a step up had the
+   wrong sign for these alters. Test `tests/sim_pop_alt.R`.
+4. **`maxAlt`, `minAlt` endowment** (`MaxAlterEffect.cpp`): the factor z_i
+   of the actor's own behavior was missing (`avAlt` has it). Test
+   `tests/max_alter_endow.R`.
+5. **`avAltW`, `totAltW`, `avInAltW`, `totInAltW` endowment**
+   (`DyadicCovariateAvAltEffect.cpp`): the difference was multiplied by z_i
+   a second time, and the in-versions required an outgoing tie. Test
+   `tests/dyadic_av_alt_endow.R`.
+6. **`crossXOutAct` change statistic** (`CrossCovariateActivityEffect.cpp`):
+   `changeStat` returned the increment of d f(d) instead of f(d), so the
+   change statistics did not belong to S D, S sqrt(D) or D sqrt(S). Test
+   `tests/cross_x_out_act.R`.
+7. **`homXOutAct2`** (`CatCovariateActivityEffect.cpp`): the change
+   statistic of an existing tie subtracted 2 instead of 1; parameter 4 was
+   recognized only by a misplaced parenthesis. Test `tests/hom_x_out_act2.R`.
+8. **`avDeg` endowment and creation** (`AverageDegreeEffect.cpp`): T (the
+   total out-degree) was taken from the network of lost (gained) ties. Now
+   the tie statistic of the start (end) network, as `outAct` (see 14.3).
+   Test `tests/average_degree_endow.R`.
+9. **`avAltPop`, `totAltPop` change statistic** (`AverageAlterEffect.cpp`):
+   started from the sum of the alters' values and was not multiplied by the
+   step, so a step down counted as a step up. Test
+   `tests/alter_pop_behavior.R`.
+10. **`avXInAlt`, `totXInAlt`, `avSameXInAlt`, `totSameXInAlt`**
+    (`AltersCovariateAverageEffect.cpp`): the out-degree was checked, so
+    actors with in-ties but no out-ties got 0. Test
+    `tests/alters_covariate_in.R`.
+11. **`avXAltDist2` family for actors without ties, non-centered
+    covariate** (`AltersDist2CovariateAverageEffect.cpp`,
+    `AltersInDist2CovariateAverageEffect.cpp`): the change was the covariate
+    mean for steps up and down; now the step times the mean, and the
+    statistic z_i times the mean. Test `tests/alters_dist2_isolates.R`.
+12. **`transTrip.EE`, `WWX.EE`, `WXX.ER`, `XWX.ER`**
+    (`MixedTwoPathTable.cpp`): the first step "either" was computed as
+    "reciprocated". Test `tests/mixed_two_step.R`.
+13. **`outAct.c` endowment** (`OutdegreeActivityEffect.cpp`): the centered
+    out-degree was cut to an integer (see 1.1). Test `tests/endowment.R`.
+14. **`settingSizeActInv`** (`SettingSizeEffect.cpp`): the statistic was
+    log(size), and the inverse was computed in integer arithmetic (see
+    13.1). Test `tests/setting_size_inv.R`.
+15. **`inAct.c`, `outPop.c` with parameter 0 or -1** (messages only): the
+    check of `inAct.c` tested the centering value, which is still 0 in the
+    constructor, so it never stopped; `outPop.c` had no check and ignored
+    the centering for these parameters. Both now stop. Test
+    `tests/in_act_centered.R`.
+16. **`quad_cc` change statistic** (`QuadraticShapeCcEffect.cpp`): it was
+    (2 z_i - m + d) d instead of (2 (z_i - m) + d) d, with m the
+    contemporaneous mean, so it added the linear term m d. Test
+    `tests/quad_cc.R`.
+17. **`reciAct` with parameter 2** (`RecipdegreeActivityEffect.cpp`): for an
+    existing tie that is not reciprocated, the reciprocal degree without the
+    tie was taken as r_i - 1 instead of r_i. Test `tests/reci_act.R`.

@@ -27,7 +27,6 @@ public:
 					const bool plus, const bool minus);
 
 	virtual double calculateContribution(int alter) const;
-	virtual double endowmentStatistic(Network * pLostTieNetwork);
 	virtual bool egoEffect() const;
 
 protected:
