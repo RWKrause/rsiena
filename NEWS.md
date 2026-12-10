@@ -5,6 +5,11 @@ results, kept apart so that they can be checked separately.
 
 ## Bug corrections
 
+  * Maximum likelihood with missing behavior values at the start of a period:
+    the Metropolis-Hastings step that inserts a missing-data ministep used
+    proposal probability 0.5 for the direction of the change also when the
+    other direction was impossible (out of range or not allowed), where it
+    is 1, as the reverse step assumes.
   * `threshold` (and `threshold2` to `threshold4`) endowment statistic:
     it counted the decreases that ended at or above the threshold, instead
     of minus the decreases that crossed it. Test in `tests/threshold_endow.R`.

@@ -1106,6 +1106,7 @@ the setting size effects (13.1), the statistic is of another kind than the
 contributions. The factory also has a `nonPrimary` effect that is not in
 `allEffects.csv` (and whose change statistic would be 0). Question: are
 these definitions intended?
+
 ### 14.7 `transRecTrip2`: change statistic half the change of the statistic
 
 The manual and the tie statistic define s_i = sum_{j,h} x_ij x_ih x_hj x_jh,
@@ -1224,6 +1225,17 @@ over the lost ties (start network), creation: the sum over the gained ties
     s_i(end) - s_i(start), i.e. -1 for a decrease that crosses p, as the
     change statistic and the other shape effects. Test
     `tests/threshold_endow.R`.
+24. **ML, `insertMissing` for behavior** (`MLSimulation.cpp`): the
+    probability pr1 of the chosen direction d0 was 1 only when the first
+    draw was reversed; when the draw was valid but -d0 impossible (out of
+    range, or invalid under constraints) it stayed 0.5, while the true
+    probability is 1 and `deleteMissing` uses 1 for the reverse step. So
+    such inserts were accepted twice as often as detailed balance allows.
+    **No test that fails on the old code**: the error is only in the
+    stationary distribution of the sampler; ML runs with missing behavior
+    values (s50a, 8 missing at the start) give estimates within Monte Carlo
+    error on both builds. Question: is a check against an exact small case
+    wanted?
 
 Items 6, 7 and 18-21 were listed in `dev/CHANGES_robert.md` section 12
 (B.6, B.7) as possibly by design; the manual defines these effects as

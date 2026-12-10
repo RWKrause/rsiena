@@ -2389,10 +2389,20 @@ bool MLSimulation::insertMissing()
 		//double newValue = initialValue + d0;
 		double newValue = initialValue - d0;
 
+		double otherValue = initialValue + d0;
 		if (newValue < pBehaviorData->min() || newValue > pBehaviorData->max())
 		{
 			pr1 = 1;
 			d0 = -d0;
+			reversed = true;
+		}
+		else if (otherValue < pBehaviorData->min() ||
+			otherValue > pBehaviorData->max())
+		{
+			// the other direction would have been reversed to this one, so
+			// this d0 is proposed with probability 1, as deleteMissing
+			// assumes for the reverse step (was 0.5)
+			pr1 = 1;
 			reversed = true;
 		}
 	}
@@ -2439,6 +2449,12 @@ bool MLSimulation::insertMissing()
 					return false;
 				}
 			}
+		}
+		else if (pVariable->behaviorVariable() && !reversed &&
+			!this->validInsertMissingStep(pOption, -d0, pMiniStepA))
+		{
+			// as above: -d0 would have been reversed to d0 (was 0.5)
+			pr1 = 1;
 		}
 	}
 
