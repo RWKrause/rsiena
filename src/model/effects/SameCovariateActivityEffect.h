@@ -50,6 +50,8 @@ private:
 	bool lcondition1(int theAlter, double theOwnValue) const;
 	bool lcondition2(int theAlter, double theOwnValue) const;
 	double changeStat(double d) const;
+	double contributionFromCount(int alter, double myvalue,
+		double egoCount) const;
 	// Lookup table for fast square root calculations
 	SqrtTable * lsqrtTable;
 };

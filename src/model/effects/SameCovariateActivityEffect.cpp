@@ -75,47 +75,54 @@ double SameCovariateActivityEffect::changeStat(double d) const
 double SameCovariateActivityEffect::calculateContribution(int alter) const
 {
 	double myvalue = this->value(this->ego());
-	double contribution = 0;
+	double egoCount = 0;
 	const Network * pNetwork = this->pNetwork();
-
-	if ((lsame) && (lrecip | (fabs(this->value(alter) - myvalue) < EPSILON)))	// fabs(this->value(alter) - myvalue) < EPSILON))
+	for (IncidentTieIterator iter = pNetwork->outTies(this->ego());
+		iter.valid();
+		iter.next())
 	{
-		for (IncidentTieIterator iter = pNetwork->outTies(this->ego());
-			iter.valid();
-			iter.next())
+		int h = iter.actor();
+		if (lsame ? lcondition1(h, myvalue) : lcondition2(h, myvalue))
 		{
-			// Get the receiver of the outgoing tie.
-			int h = iter.actor();
-			if (lcondition1(h, myvalue)) // (fabs(this->value(h) - myvalue) < EPSILON)
-			{
-				contribution++;
-			}
-		}
-		if (this->outTieExists(alter))
-		{
-			contribution--;
+			egoCount++;
 		}
 	}
+	return this->contributionFromCount(alter, myvalue, egoCount);
+}
 
-	if ((!lsame) && (lrecip | (fabs(this->value(alter) - myvalue) >= EPSILON)))  //  fabs(this->value(alter) - myvalue) >= EPSILON))
+/**
+ * The change statistic of the tie to alter, given egoCount, the number of
+ * ego's current out-ties that count (same or different value; for the
+ * ReciAct effects also reciprocated).
+ * OutAct: s_i = S f(S), the change f-increment of S without the tie, and 0
+ * for a tie that does not count (since 1.3.23 such ties got changeStat(0)).
+ * ReciAct: s_i = x_i+ f(R) (manual); with d0 and R0 the out-degree and the
+ * count without the tie and delta = 1 if the tie counts, the change is
+ * (d0 + 1) f(R0 + delta) - d0 f(R0) (it was the change of R f(R)).
+ */
+double SameCovariateActivityEffect::contributionFromCount(int alter,
+	double myvalue, double egoCount) const
+{
+	bool counts = lsame ? lcondition1(alter, myvalue) :
+		lcondition2(alter, myvalue);
+	bool exists = this->outTieExists(alter);
+	if (!lrecip)
 	{
-		for (IncidentTieIterator iter = pNetwork->outTies(this->ego());
-			iter.valid();
-			iter.next())
+		if (!counts)
 		{
-			// Get the receiver of the outgoing tie.
-			int h = iter.actor();
-			if (lcondition2(h, myvalue)) // (fabs(this->value(h) - myvalue) >= EPSILON)
-			{
-				contribution++;
-			}
+			return 0;
 		}
-		if (this->outTieExists(alter))
-		{
-			contribution--;
-		}
+		return changeStat(exists ? egoCount - 1 : egoCount);
 	}
-	return changeStat(contribution);
+	int delta = counts ? 1 : 0;
+	int d0 = this->pNetwork()->outDegree(this->ego()) - (exists ? 1 : 0);
+	int r0 = int(egoCount) - ((exists && counts) ? 1 : 0);
+	if (this->lsqrt)
+	{
+		return (d0 + 1) * this->lsqrtTable->sqrt(r0 + delta) -
+			d0 * this->lsqrtTable->sqrt(r0);
+	}
+	return r0 + delta * (d0 + 1);
 }
 
 
@@ -207,25 +214,7 @@ void SameCovariateActivityEffect::calculateContributions(const int * alters,
 	}
 	for (int k = 0; k < count; k++)
 	{
-		int alter = alters[k];
-		double contribution = 0;
-		if ((lsame) && (lrecip | (fabs(this->value(alter) - myvalue) < EPSILON)))
-		{
-			contribution = egoCount;
-			if (this->outTieExists(alter))
-			{
-				contribution--;
-			}
-		}
-		if ((!lsame) && (lrecip | (fabs(this->value(alter) - myvalue) >= EPSILON)))
-		{
-			contribution = egoCount;
-			if (this->outTieExists(alter))
-			{
-				contribution--;
-			}
-		}
-		out[k] = changeStat(contribution);
+		out[k] = this->contributionFromCount(alters[k], myvalue, egoCount);
 	}
 }
 

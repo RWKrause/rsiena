@@ -58,7 +58,7 @@ double SimilarityTransitiveTripletsEffect::calculateContribution(int alter) cons
 	{
 		// Get the receiver of the outgoing tie.
 		int h = iter.actor();
-		if (pNetwork->tieValue(h, alter) >= 1)
+		if (pNetwork->tieValue(alter, h) >= 1) // out-star i -> h <- alter (was h -> alter)
 		{
 			contribution1 = contribution1 + this->actor_similarity(this->ego(), h) ;
 		}
@@ -106,7 +106,7 @@ void SimilarityTransitiveTripletsEffect::calculateContributions(
 		this->lacc[alter] = this->actor_similarity(this->ego(), alter)
 			* this->pTwoPathTable()->get(alter);
 	}
-	addTwoStepPaths(pNetwork->outTies(this->ego()), pNetwork, true,
+	addTwoStepPaths(pNetwork->outTies(this->ego()), pNetwork, false,
 		[](int, int) { return true; },
 		[&](int h) { return this->actor_similarity(this->ego(), h); },
 		this->lacc);

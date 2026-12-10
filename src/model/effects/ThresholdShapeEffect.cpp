@@ -71,11 +71,18 @@ double ThresholdShapeEffect::egoStatistic(int ego, double * currentValues)
 double ThresholdShapeEffect::egoEndowmentStatistic(int ego,
 	const int * difference, double * currentValues)
 {
+	// s_i(end) - s_i(start) for a decrease, as for the other shape effects
+	// (was I{z_i(end) >= p} for any decrease); difference = start - end.
 	double statistic = 0;
-	if ((std::round(currentValues[ego] + this->overallCenterMean()) >= this-> lpar) 
-						&& (difference[ego] > 0))
-	{		
-		statistic = 1;
+	if (difference[ego] > 0)
+	{
+		double endValue = std::round(currentValues[ego] +
+			this->overallCenterMean());
+		if ((endValue < this->lpar) &&
+			(endValue + difference[ego] >= this->lpar))
+		{
+			statistic = -1;
+		}
 	}
 	return statistic;
 }

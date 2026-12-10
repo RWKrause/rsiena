@@ -76,7 +76,7 @@ double SameCovariateTransitiveReciprocatedTripletsEffect::calculateContribution(
 		int j = iter.actor();
 		if ((j != alter) &&
 				this->inequalityCondition(this->value(j) - this->value(this->ego()))
-					&& (pNetwork->tieValue(j, alter) >= 1))
+					&& (pNetwork->tieValue(alter, j) >= 1)) // ego -> alter -> j (was j -> alter)
 		{
 			contribution1++;
 		}
@@ -128,7 +128,8 @@ void SameCovariateTransitiveReciprocatedTripletsEffect::calculateContributions(
 		int j = iter.actor();
 		if (this->inequalityCondition(this->value(j) - this->value(this->ego())))
 		{
-			for (IncidentTieIterator iterJ = pNetwork->outTies(j);
+			// the alters h with h -> j (two-path ego -> h -> j; was j -> h)
+			for (IncidentTieIterator iterJ = pNetwork->inTies(j);
 				iterJ.valid();
 				iterJ.next())
 			{

@@ -53,6 +53,7 @@ checks is in section 5.
 | 14.4 | `avXAlt` family listed for symmetric networks, always fails | data question | remove the rows? |
 | 14.5 | `cycle4` p=2: statistic sum of sqrt per tie, change statistic of sqrt of total | new effect question | which one? |
 | 14.6 | Primary setting effects: statistic of another kind than the change statistic | definition | which one? |
+| 14.7 | `transRecTrip2`: change statistic is half the change of the statistic | definition | parameter scale |
 | 15 | Numbered list of the corrections of effects in branch 1.7.2 | **bugs, fixed in 1.7.2** | yes, for these effects |
 
 ## 1. Effect definitions: description, manual and C++ code
@@ -1105,6 +1106,15 @@ the setting size effects (13.1), the statistic is of another kind than the
 contributions. The factory also has a `nonPrimary` effect that is not in
 `allEffects.csv` (and whose change statistic would be 0). Question: are
 these definitions intended?
+### 14.7 `transRecTrip2`: change statistic half the change of the statistic
+
+The manual and the tie statistic define s_i = sum_{j,h} x_ij x_ih x_hj x_jh,
+which is symmetric in j and h, so a tie i -> a changes it by
+2 sum_h x_ih x_ha x_ah. `calculateContribution` gives FR(a), half of that
+(checked for all 134 changing ties of s501: ratio 0.5). The model is the
+same with the parameter doubled, so estimates of this parameter are twice
+what the manual's statistic implies. Question: halve the statistic (or the
+manual's formula), or double the change statistic?
 ## 15. Corrections of effects in branch 1.7.2
 
 Branch `1.7.2` is branch `robert` (1.7.1) plus these corrections. Each
@@ -1186,3 +1196,38 @@ over the lost ties (start network), creation: the sum over the gained ties
 17. **`reciAct` with parameter 2** (`RecipdegreeActivityEffect.cpp`): for an
     existing tie that is not reciprocated, the reciprocal degree without the
     tie was taken as r_i - 1 instead of r_i. Test `tests/reci_act.R`.
+18. **`reciPop`, `reciPopSqrt`** (`RecipdegreePopularityEffect.cpp`): for an
+    existing reciprocated tie the alter's reciprocal degree was increased by
+    1, although the tie was already counted. Test `tests/reci_act.R`.
+19. **`sameXOutAct`, `diffXOutAct`, `sameXReciAct`, `diffXReciAct`**
+    (`SameCovariateActivityEffect.cpp`): since 1.3.23 (`changeStat` moved
+    outside the `if`) a tie that does not count got change statistic 1
+    instead of 0. The ReciAct versions used the change of R_i^2 (or
+    R_i sqrt(R_i)) for every tie, while the manual and the statistic define
+    x_i+ R_i (x_i+ sqrt(R_i)). Test `tests/same_x_reci_act.R` (brute force,
+    p = 1, 2).
+20. **`sameXTransRecTrip`, `diffXTransRecTrip`**
+    (`SameCovariateTransitiveReciprocatedTripletsEffect.cpp`, single and
+    batched): for a tie i -> h, the change statistic counted the
+    reciprocated alters j of i with j -> h instead of h -> j. `transRecTrip`
+    itself (RB table) was right. Test `tests/same_x_trans_rec_trip.R`.
+21. **`simXTransTrip`** (`SimilarityTransitiveTripletsEffect.cpp`, single and
+    batched): for a tie i -> h, the change statistic counted the alters j
+    of i with j -> h instead of h -> j. Test `tests/sim_x_trans_trip.R`.
+
+22. **`varAlt` endowment** (`VarianceAlterEffect.cpp`,
+    `egoEndowmentStatistic`): d_i times the overall variance was added for
+    every actor with alters, also when the behavior increased; now only for
+    decreases. Test `tests/var_alt_endow.R`.
+23. **`threshold`, `threshold2`-`4` endowment** (`ThresholdShapeEffect.cpp`,
+    `egoEndowmentStatistic`): was I{z_i(end) >= p} for each decrease; now
+    s_i(end) - s_i(start), i.e. -1 for a decrease that crosses p, as the
+    change statistic and the other shape effects. Test
+    `tests/threshold_endow.R`.
+
+Items 6, 7 and 18-21 were listed in `dev/CHANGES_robert.md` section 12
+(B.6, B.7) as possibly by design; the manual defines these effects as
+evaluation statistics (s^net, unlike the elementary `transTrip1`), and the
+code tries to count the whole change, so they are treated as bugs. The
+batched and single-alter change statistics of items 17-21 were compared
+in simulations (no differences).

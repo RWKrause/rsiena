@@ -155,7 +155,8 @@ namespace siena
             statistic = thisStatistic - previousStatistic;
         }
         
-        if (neighborCount > 0)
+        // only for decreases, as the other part (was for any change)
+        if (difference[ego] > 0 && neighborCount > 0)
         {
             statistic += (difference[ego] * this->variance());
         }

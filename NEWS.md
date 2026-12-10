@@ -5,6 +5,29 @@ results, kept apart so that they can be checked separately.
 
 ## Bug corrections
 
+  * `threshold` (and `threshold2` to `threshold4`) endowment statistic:
+    it counted the decreases that ended at or above the threshold, instead
+    of minus the decreases that crossed it. Test in `tests/threshold_endow.R`.
+  * `varAlt` endowment statistic: the term with the overall variance was
+    also added for actors whose behavior increased. Test in
+    `tests/var_alt_endow.R`.
+  * `simXTransTrip`: for a tie i -> h, the change statistic counted the
+    alters j of i with j -> h instead of h -> j (the two-path i -> h -> j of
+    the manual's definition). Test in `tests/sim_x_trans_trip.R`.
+  * `sameXTransRecTrip`, `diffXTransRecTrip`: for a tie i -> h, the change
+    statistic counted the reciprocated alters j of i with j -> h instead of
+    h -> j (the two-path i -> h -> j of the manual's definition). Test in
+    `tests/same_x_trans_rec_trip.R`.
+  * `sameXOutAct`, `diffXOutAct`: since RSiena 1.3.23 a tie to an alter
+    that does not count (other value for `sameXOutAct`, same value for
+    `diffXOutAct`) had change statistic 1 instead of 0. `sameXReciAct`,
+    `diffXReciAct`: the change statistic was that of R_i^2 (or
+    R_i sqrt(R_i)), also for ties that do not count, instead of that of
+    x_i+ R_i (x_i+ sqrt(R_i)) as in the manual and the statistic. Test in
+    `tests/same_x_reci_act.R`.
+  * `reciPop`, `reciPopSqrt`: for an existing reciprocated tie the change
+    statistic used r_j + 1 instead of r_j (the tie was counted twice). Test
+    in `tests/reci_act.R`.
   * `reciAct` with parameter 2 (x_i+ sqrt(r_i)): for an existing tie that
     is not reciprocated, the change statistic used r_i - 1 instead of r_i.
     Test in `tests/reci_act.R`.

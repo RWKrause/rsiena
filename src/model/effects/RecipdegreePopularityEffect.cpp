@@ -50,9 +50,10 @@ double RecipdegreePopularityEffect::calculateContribution(int alter) const
 	int degree = pONetwork->reciprocalDegree(alter);
 //	int degree = this->pNetwork()->reciprocalDegree(alter);
 
-	if (this->inTieExists(alter))
+	if (this->inTieExists(alter) && !this->outTieExists(alter))
 	{
 		// The reciprocal degree will increase after introducing the tie
+		// (an existing tie is already counted; it was counted twice)
 		degree++;
 	}
 
