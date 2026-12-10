@@ -9842,14 +9842,17 @@ and for maintaining existing ties.
   F (forward) is $x_{ih}$, E (either) is
   $\max(x_{ih}, x_{hi})$, and R (reciprocated) is $x_{ih}\,x_{hi}$;
   the first letter is the step from $i$ to $h$, the second the step
-  from $h$ to $j$. For example, \texttt{transTrip.EE} is\\
-  $s^{\rm net}_{i\vit}(x) = \sum_{j, h} x_{ij}\,
+  from $h$ to $j$. Like \texttt{transTrip1}, these are elementary effects:
+  the contribution of the tie $i \rightarrow j$ is the number of such
+  two-paths from $i$ to $j$, without the change of the two-paths in which
+  this tie is the first step. For example, \texttt{transTrip.EE} is\\
+  $s^{\rm el}_{i\vit}(x) = x_{ij} \sum_{h}
   \max(x_{ih}, x_{hi})\, \max(x_{hj}, x_{jh})\,$.\\
   The effects \texttt{WWX.EE, WWX.FR, WXX.FE, WXX.ER, XWX.ER, XWX.FE}
   are defined in the same way for a second network $w$, the letters
   referring to the first and second steps, in the networks given by the
   name of the effect: for example, \texttt{XWX.ER} is\\
-  $s^{\rm net}_{i\vit}(x) = \sum_{j, h} x_{ij}\,
+  $s^{\rm el}_{i\vit}(x) = x_{ij} \sum_{h}
   \max(x_{ih}, x_{hi})\, w_{hj}\, w_{jh}\,$.\\
   Before RSiena 1.7.2 the first step `either' was computed as
   `reciprocated' for \texttt{transTrip.EE, WWX.EE, WXX.ER, XWX.ER}.
