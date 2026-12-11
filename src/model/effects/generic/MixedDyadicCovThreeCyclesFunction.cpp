@@ -27,6 +27,15 @@ using namespace std;
 namespace siena
 {
 
+namespace
+{
+// The square root of |x| with the sign of x: the weighted sums can be
+// negative (centered dyadic covariate), and sqrt gave NaN.
+double signedSqrt(double x)
+{
+	return (x < 0) ? -std::sqrt(-x) : std::sqrt(x);
+}
+}
 /**
  * Constructor.
  */
@@ -153,7 +162,7 @@ void MixedDyadicCovThreeCyclesFunction::preprocessEgo(int ego)
 			degs = 0;
 			for (int k = 0; k < this->ln; k++)
 			{
-				degs += sqrt(this->ltimesFound[k]);
+				degs += signedSqrt(this->ltimesFound[k]);
 			}
 		}
 		this->lsumDegs = degs;
@@ -200,7 +209,7 @@ double MixedDyadicCovThreeCyclesFunction::value(int alter) const
 			}			
 			if (this->lroot)
 			{
-				statistic += sqrt(contribution);
+				statistic += signedSqrt(contribution);
 			}
 			else
 			{

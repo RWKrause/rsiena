@@ -58,6 +58,7 @@ protected:
 
 private:
 	void countTies(int category, int * counts) const;
+	void countActors();
 
 	const Network * lpNetwork;
 	std::string lnetworkName {};
@@ -75,6 +76,7 @@ private:
 	bool lroot {}; // should the square root be taken?
 	bool laverage {}; // should the average be used?
 	int lSecondMax {};
+	int lfirstMax {};
 
 	// Counts of ties per category of the first covariate (rows) and value of
 	// the second covariate, kept for constant and changing covariates while

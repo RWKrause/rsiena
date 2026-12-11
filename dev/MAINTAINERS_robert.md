@@ -47,7 +47,9 @@ checks is in section 5.
 | 13.3 | `primarySetting()`, two-mode branches of `PrimaryLayer` | dead code | no |
 | 13.4 | `HigherFilter`: the symmetric case looks reversed (only reachable through `make_constraint()` on a mixed pair) | question | only then |
 | 13.5 | Small points: basic rate score divides by 0 with settings (unused); `susceptCovar` name in `DependentVariable` | information | no |
-| 14.1 | New effect `constraint_alter0`: change statistic is not the difference of its statistic | new effect question | for this effect |
+| 13.6 | Generic alter functions in the simulated state (GMoM): support everywhere or refuse? | question | no (no GMoM effect uses them) |
+| 13.7 | `IntAlterFunction::intValue` never called | dead code | no |
+| 13.8 | `homXTransTrip` mixed version does not check the ego for a missing value | question | possibly, with missing data || 14.1 | New effect `constraint_alter0`: change statistic is not the difference of its statistic | new effect question | for this effect |
 | 14.2 | New constraint effects: value for actors without contacts (now 0) | new effect question | for these effects |
 | 14.3 | Endowment/creation targets of nonlinear effects: tie statistic or change statistic | new effect question | for these effects |
 | 14.4 | `avXAlt` family listed for symmetric networks, always fails | data question | remove the rows? |
@@ -1028,6 +1030,34 @@ should `lsymm` be `net1 symmetric && net2 not symmetric` (as in
   effect `susceptCovar`, which is not in `allEffects.csv` (only
   `susceptAvCovar`, the only name `StatisticCalculator` knows).
 
+### 13.6 Generic alter functions in the simulated state (GMoM)
+
+`AlterFunction` has two `initialize` versions: one for the observed state
+and one that also gets the simulated state (used by the generalized
+method of moments). Only `NetworkAlterFunction`, `InStarFunction`,
+`OutTieFunction`, `MixedNetworkAlterFunction` and `MixedTwoStepFunction`
+override the simulated-state version. The composites (`ProductFunction`,
+`SumFunction`, `ConditionalFunction`, `EgoFunction`, ...) do not pass it on
+to their parts, and functions that set a table only in the observed-state
+version (`TwoPathFunction`, `GwespFunction`, ...) leave it unset. No GMoM
+effect uses them today, so nothing goes wrong. Done: the base
+simulated-state version now calls the observed-state version instead of
+doing nothing. Question: should every function, the composites included,
+support the simulated state, or should a GMoM effect built from an
+unsupported function be refused when it is created?
+
+### 13.7 `IntAlterFunction::intValue` is dead code
+
+It is never called. Thirteen classes inherit it (privately).
+`MixedTwoStepFunction::intValue` ignores the truncation parameter, so it
+would be wrong if it were ever used. Remove the interface?
+
+### 13.8 `homXTransTrip`, mixed version: missing value of the ego
+
+`HomCovariateMixedTwoPathFunction` with missing values excluded checks h
+and the alter for missing values, but not the ego; when the ego's value
+is missing, its imputed value is compared. The one-mode versions check
+the ego too. Should the mixed version also check the ego?
 ## 14. New Effect Questions
 
 Questions about effects added on this branch (the constraint and
@@ -1311,7 +1341,27 @@ over the lost ties (start network), creation: the sum over the gained ties
     build. `simEgoDist2`/`simEgoInDist2` (similarity, same change in
     `varOutAvSimilarity`/`varInAvSimilarity`) are not in the test because
     the similarity mean is set in R.
+29. **Category sizes for a behavior covariate** (`SameCovariateInTiesFunction.cpp`,
+    `DoubleCovariateCatFunction.cpp`): `sameXInPop`, `diffXInPop`,
+    `sameXInPopIntn`, `sameXInActIntn` and `sameXVInPop` with parameter 3
+    or 4 divide by the number of actors in a category; for a behavior
+    variable these numbers were counted at the start of the period and not
+    updated when the behavior changed. Now counted from the current values
+    (for each ego). Test `tests/category_sizes_behavior.R` (the end-of-period
+    statistic of `sameXInPop` against the definition) fails on the old
+    build.
+30. **`sameXV`** (`DoubleEqualCovariateFunction.cpp`): the ego's value of V
+    was rounded, the alter's value of U was not; now neither is (equality
+    within 1e-6, the tolerance of `sienaDataCreate()` for integers). Test
+    `tests/same_xv_rounding.R` (values that are integers up to 4e-7) fails
+    on the old build.
 
+31. **`sharedToU`, `avAltU.2M.tie`, parameters 4-6** (`MixedDyadicCovThreeCyclesFunction.cpp`):
+    the square root of a weighted sum that is negative for a dyadic
+    covariate with negative values (centered) gave NaN; now the signed
+    square root sign(v) sqrt(|v|) (decision of 2026-12-11). Test
+    `tests/shared_to_u_signed_sqrt.R` (brute force, parameter 4) fails on
+    the old build.
 Items 6, 7 and 18-21 were listed in `dev/CHANGES_robert.md` section 12
 (B.6, B.7) as possibly by design; the manual defines these effects as
 evaluation statistics (s^net, unlike the elementary `transTrip1`), and the

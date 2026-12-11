@@ -5,6 +5,18 @@ results, kept apart so that they can be checked separately.
 
 ## Bug corrections
 
+  * `sharedToU` and `avAltU.2M.tie` with parameter 4, 5 or 6: with a dyadic
+    covariate that has negative values the sum under the square root can
+    be negative, which gave NaN; the signed square root sign(v) sqrt(|v|)
+    is used now. Test in `tests/shared_to_u_signed_sqrt.R`.
+  * `sameXInPop`, `diffXInPop`, `sameXInPopIntn`, `sameXInActIntn`
+    (parameter 3 or 4) and `sameXVInPop` (parameter 3 or 4) with a behavior
+    variable as the covariate: the numbers of actors per category were
+    those at the start of the period and were not updated when the
+    behavior changed. Test in `tests/category_sizes_behavior.R`.
+  * `sameXV`: the ego's value was rounded to an integer and compared with
+    the alter's value without rounding; neither is rounded now. Test in
+    `tests/same_xv_rounding.R`.
   * `altDist2`, `totDist2` (parameter 2), `altInDist2`, `totInDist2`, their
     `W` variants, `totDist2_nc`, `totInDist2_nc`, `simEgoDist2`,
     `simEgoInDist2`, `gwdist2XFF_nc`, `gwdist2XFB_nc` with missing covariate
@@ -242,6 +254,23 @@ Branch `robert`; details in `dev/CHANGES_robert.md`, sections 14 to 25.
 
 ## Bug corrections
 
+  * `gwesp` and the `gwdsp` effects (`gwdspFF`, `gwdspFB`, the covariate
+    and total versions) for two-mode networks: a shared-partner count of
+    m (the number of second-mode nodes) read one place past the end of the
+    table of weights. The tables now have m + 1 entries. Results could
+    change only where they depended on the memory after the table.
+  * Categorical covariate effects with negative values: `sameXInPop`,
+    `diffXInPop`, `sameXInPopIntn`, `sameXInActIntn` (parameter 3 or 4),
+    `homXOutAct2` and `sameXVInPop` stopped with "minimum of covariate is
+    negative", also for `homXOutAct2` with a centered covariate (the
+    default of `coCovar()`). For `sameXInPop` and related effects all
+    integer values from -20 to 20 are categories (a maximum of 20 was
+    refused too); for `homXOutAct2`, `sameXV` and `sameXVInPop` only the
+    values from 1 on are categories, as defined in the manual, and
+    `homXOutAct2` uses the original values of a centered covariate.
+    `sameXV`, `sameXVInPop` and the other effects for two covariates are
+    now also offered for covariates with negative integer values. Test in
+    `tests/negative_categories.R`.
   * `multi_siena()` saved `PartialBayesResult.RData` in the working
     directory after phase 2 of the main iterations also for
     `saveFreq <= 1`, which according to the help page saves nothing. Test
@@ -719,9 +748,7 @@ Branch `robert`; details in `dev/CHANGES_robert.md`, sections 14 to 25.
     the tie count; `CovariateDegreeFunction`, `DoubleOutActFunction` and
     `MixedTwoStepFunction` share code instead of duplicating it; the
     unused "different value" branch of `SameCovariateOutTiesFunction` used
-    in-ties; dead members and commented-out code removed. The weight
-    tables of `gwesp` and the `gwdsp` effects have m + 1 entries: for
-    two-mode networks a shared-partner count of m was read past the end.
+    in-ties; dead members and commented-out code removed.
   * C++: `Data` did not delete the networks of the primary settings
     (`lsimVariableData`), a memory leak per estimation with settings; the
     covariate setup read the similarity means per network from

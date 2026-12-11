@@ -11,6 +11,7 @@
 
 #include "DoubleEqualCovariateFunction.h"
 #include <cmath>
+#include "utils/Utils.h"
 
 using namespace std;
 
@@ -59,9 +60,11 @@ double DoubleEqualCovariateFunction::value(int alter) const
 	if (!(this->lexcludeMissing && 
 				(this->firstMissing(this->ego()) || this->secondMissing(alter))))
 	{
-		if ((this->firstCovariateIntValue(this->ego()) ==
-					this->secondCovariateValue(alter)) && 
-							(this->secondCovariateIntValue(alter) >= 1))
+		// Neither value is rounded (the ego's value was rounded to an
+		// integer, the alter's was not).
+		double alterValue = this->secondCovariateValue(alter);
+		if ((std::fabs(this->firstCovariateValue(this->ego()) - alterValue) <
+				EPSILON) && (alterValue >= 1 - EPSILON))
 		{
 			statistic = 1;
 		}
