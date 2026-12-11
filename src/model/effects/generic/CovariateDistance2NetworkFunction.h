@@ -38,6 +38,9 @@ protected:
 	bool missingInDummy(int i) const;
 	double averageInAlterValue(int i) const;
 	double totalInAlterValue(int i) const;
+	int numberAlterValues(int i) const;
+	int numberInAlterValues(int i) const;
+	bool egoCounted() const;
 	double similarityAvAlt(int i, int j) const;
 	double varOutAvSimilarity(int i, int j) const;
 	double varInAvSimilarity(int i, int j) const;
@@ -57,6 +60,9 @@ private:
 	double * laverageInAlterValues {};
 	double * ltotalInAlterValues {};
 	bool * laverageInAlterMissing {};
+	// The number of (observed) alters in the totals and averages above.
+	int * lnumberAlterValues {};
+	int * lnumberInAlterValues {};
 
 	// The arrays above are kept for the network state (pointer,
 	// modificationCount) lpKeptNetwork / lkeptCount when the covariate is

@@ -5,6 +5,16 @@ results, kept apart so that they can be checked separately.
 
 ## Bug corrections
 
+  * `altDist2`, `totDist2` (parameter 2), `altInDist2`, `totInDist2`, their
+    `W` variants, `totDist2_nc`, `totInDist2_nc`, `simEgoDist2`,
+    `simEgoInDist2`, `gwdist2XFF_nc`, `gwdist2XFB_nc` with missing covariate
+    values: the statistic subtracted the ego's value from the alter's total
+    or average also when the ego's value was missing (and so not included),
+    and averaged over the degree instead of the number of observed alters.
+    Also `totDist2` with parameter 2 for a non-centered covariate gave the
+    covariate mean instead of 0 for an alter whose only out-tie was to the
+    ego. Test in `tests/dist2_missing.R`.
+
   * `nDist2ActIntn` for a one-mode network W: the actors h with a direct
     tie i -> h in W were not subtracted from the number at out-in distance
     2, as the manual defines (the loop reused an exhausted iterator). Test

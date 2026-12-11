@@ -52,7 +52,6 @@ CovariateDistance2AlterNetworkFunction(string networkName, string
  */
 double CovariateDistance2AlterNetworkFunction::value(int alter) const
 {
-//	Rprintf("cccc %d %d\n", this->ego(), alter);
 	double value = 0;
 	if (!(this->lexcludeMissing && this->missingDummy(alter)))
 	{
@@ -66,35 +65,27 @@ double CovariateDistance2AlterNetworkFunction::value(int alter) const
 		}
 		if (this->lparameter == 2)
 		{
-			int tieValue =  this->pNetwork()->tieValue(alter, this->ego());
-			if (tieValue == 1)
+			// remove the ego from the alters of alter, if it was counted
+			if ((this->pNetwork()->tieValue(alter, this->ego()) == 1) &&
+				this->egoCounted())
 			{
 				double egoVal = CovariateNetworkAlterFunction::resolvedCovvalue(this->ego(), this->nc());
-				int degree = this->pNetwork()->outDegree(alter);
-				//			Rprintf("before %d %f %d %f\n", degree, value,
-				//this->ego(), CovariateDistance2NetworkFunction::value(this->ego()) );
-				if (degree > 1)
+				int degree = this->numberAlterValues(alter);
+				if (ltotal)
 				{
-					if (ltotal)
-					{
-						value = (value - egoVal);
-					}
-					else
-					{
-						value = (degree * value - egoVal)/(degree - 1);
-					}
+					value = (value - egoVal);
+				}
+				else if (degree > 1)
+				{
+					value = (degree * value - egoVal)/(degree - 1);
 				}
 				else
 				{
 					value = this->nc() ? 0 : CovariateNetworkAlterFunction::covmean();
 				}
-				//Rprintf("stat after %d %f %d %f\n", degree, value,
-				//	this->ego(),
-				//	CovariateDistance2NetworkFunction::value(this->ego()) );
 			}
 		}
 	}
-//	Rprintf("stat r  %f f\n", value);
 
 	return value;
 }

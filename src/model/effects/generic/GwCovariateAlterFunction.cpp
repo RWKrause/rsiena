@@ -61,7 +61,7 @@ double GwCovariateAlterFunction::value(int alter) const
 	// totalAlterValue(alter) sums over alter's OUT-neighbors; ego is one of
 	// them only if a tie alter -> ego exists. Subtract ego's raw behavior in
 	// that case to get T_alter^{(-ego)}.
-	if (this->pNetwork()->tieValue(alter, this->ego()) == 1)
+	if ((this->pNetwork()->tieValue(alter, this->ego()) == 1) && this->egoCounted())
 	{
 		total -= CovariateNetworkAlterFunction::uncenteredCovvalue(this->ego());
 	}

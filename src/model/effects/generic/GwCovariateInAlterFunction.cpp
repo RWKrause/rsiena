@@ -60,7 +60,7 @@ double GwCovariateInAlterFunction::value(int alter) const
 
 	// If ego -> alter tie exists, the cache includes ego's raw behavior;
 	// subtract it to get T_alter^{(-ego)}.
-	if (this->pNetwork()->tieValue(this->ego(), alter) == 1)
+	if ((this->pNetwork()->tieValue(this->ego(), alter) == 1) && this->egoCounted())
 	{
 		total -= CovariateNetworkAlterFunction::uncenteredCovvalue(this->ego());
 	}

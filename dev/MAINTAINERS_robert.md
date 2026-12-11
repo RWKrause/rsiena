@@ -1288,6 +1288,22 @@ over the lost ties (start network), creation: the sum over the gained ties
     direct ties were not subtracted (second loop reused the exhausted
     iterator), contrary to the manual. Test `tests/n_dist2_act_intn.R`
     fails on the old build.
+28. **Distance-2 covariate functions with missing values**
+    (`CovariateDistance2NetworkFunction`, `...AlterNetworkFunction`,
+    `...InAlterNetworkFunction`, `GwCovariateAlterFunction`,
+    `GwCovariateInAlterFunction`): the statistic functions (missing values
+    excluded) removed the ego from the alter's total/average by subtracting
+    its value and dividing by degree - 1, also when the ego's value was
+    missing and so not counted, and used the degree instead of the number
+    of observed alters. Now the number of observed alters is stored per
+    actor and the ego is removed only if counted. Also `totDist2` with
+    p = 2: for an alter whose only out-tie is to the ego, the total
+    without the ego is 0; it returned `covmean()` (0 for centered, the mean
+    for non-centered covariates). Change statistics (missing values
+    imputed) are unchanged. Test `tests/dist2_missing.R` fails on the old
+    build. `simEgoDist2`/`simEgoInDist2` (similarity, same change in
+    `varOutAvSimilarity`/`varInAvSimilarity`) are not in the test because
+    the similarity mean is set in R.
 
 Items 6, 7 and 18-21 were listed in `dev/CHANGES_robert.md` section 12
 (B.6, B.7) as possibly by design; the manual defines these effects as

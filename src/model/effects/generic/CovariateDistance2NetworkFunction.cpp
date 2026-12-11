@@ -52,6 +52,8 @@ CovariateDistance2NetworkFunction::~CovariateDistance2NetworkFunction()
 	delete [] this->laverageInAlterValues;
 	delete [] this->ltotalInAlterValues;
 	delete [] this->laverageInAlterMissing;
+	delete [] this->lnumberAlterValues;
+	delete [] this->lnumberInAlterValues;
 }
 
 void CovariateDistance2NetworkFunction::initialize(const Data * pData,
@@ -93,6 +95,10 @@ void CovariateDistance2NetworkFunction::initialize(const Data * pData,
 	this->laverageInAlterValues = new double[this->pNetwork()->m()];
 	this->ltotalInAlterValues = new double[this->pNetwork()->m()];
 	this->laverageInAlterMissing = new bool[this->pNetwork()->m()];
+	delete [] this->lnumberAlterValues;
+	delete [] this->lnumberInAlterValues;
+	this->lnumberAlterValues = new int[this->pNetwork()->n()] {};
+	this->lnumberInAlterValues = new int[this->pNetwork()->m()] {};
 	this->lkeptValid = false;
 	this->lpKeptNetwork = 0;
 }
@@ -153,6 +159,33 @@ double CovariateDistance2NetworkFunction::totalInAlterValue(int alter) const
 bool CovariateDistance2NetworkFunction::missingInDummy(int alter) const
 {
 	return this->laverageInAlterMissing[alter];
+}
+
+/**
+ * Returns the number of alters (out-ties of i) in the total and average
+ * alter value of i: those with an observed value if missings are excluded.
+ */
+int CovariateDistance2NetworkFunction::numberAlterValues(int i) const
+{
+	return this->lnumberAlterValues[i];
+}
+
+/**
+ * Returns the number of in-alters of i in the total and average in-alter
+ * value of i: those with an observed value if missings are excluded.
+ */
+int CovariateDistance2NetworkFunction::numberInAlterValues(int i) const
+{
+	return this->lnumberInAlterValues[i];
+}
+
+/**
+ * Returns whether the ego is counted in the totals and averages of its
+ * alters (false if missings are excluded and the ego's value is missing).
+ */
+bool CovariateDistance2NetworkFunction::egoCounted() const
+{
+	return !(this->lexcludeMissing && this->missing(this->ego()));
 }
 
 /**
@@ -219,6 +252,7 @@ void CovariateDistance2NetworkFunction::computeOutActor(int i)
 	int numberUsed = 0;
 	this->laverageAlterMissing[i] = true;
 	this->ltotalAlterValues[i] = 0;
+	this->lnumberAlterValues[i] = 0;
 	if (pNetwork->outDegree(i) > 0)
 	{
 		for (IncidentTieIterator iter = pNetwork->outTies(i);
@@ -236,6 +270,7 @@ void CovariateDistance2NetworkFunction::computeOutActor(int i)
 			}
 		}
 
+		this->lnumberAlterValues[i] = numberUsed;
 		if (numberUsed > 0)
 		{
 			this->laverageAlterValues[i] =
@@ -264,6 +299,7 @@ void CovariateDistance2NetworkFunction::computeInActor(int i)
 	int numberUsed = 0;
 	this->laverageInAlterMissing[i] = true;
 	this->ltotalInAlterValues[i] = 0;
+	this->lnumberInAlterValues[i] = 0;
 	if (pNetwork->inDegree(i) > 0)
 	{
 		for (IncidentTieIterator iter = pNetwork->inTies(i);
@@ -280,6 +316,7 @@ void CovariateDistance2NetworkFunction::computeInActor(int i)
 				numberUsed++;
 			}
 		}
+		this->lnumberInAlterValues[i] = numberUsed;
 		if (numberUsed > 0)
 		{
 			this->laverageInAlterValues[i] =
@@ -340,8 +377,9 @@ double CovariateDistance2NetworkFunction::varOutAvSimilarity(int i, int j) const
 {
 	double similarity = 0;
 	double outAlter = this->totalAlterValue(j);
-	int degree = this->pNetwork()->outDegree(j);
-	if (this->pNetwork()->tieValue(j, i) >= 1)
+	// i is this->ego(); remove it from j's alters only if it was counted
+	int degree = this->numberAlterValues(j);
+	if (this->pNetwork()->tieValue(j, i) >= 1 && this->egoCounted())
 	{
 		outAlter = outAlter - CovariateNetworkAlterFunction::covvalue(i);
 		degree--;
@@ -384,8 +422,9 @@ double CovariateDistance2NetworkFunction::varInAvSimilarity(int i, int j) const
 {
 	double similarity = 0;
 	double inAlter = this->totalInAlterValue(j);
-	int degree = this->pNetwork()->inDegree(j);
-	if (this->pNetwork()->tieValue(i, j) >= 1)
+	// i is this->ego(); remove it from j's in-alters only if it was counted
+	int degree = this->numberInAlterValues(j);
+	if (this->pNetwork()->tieValue(i, j) >= 1 && this->egoCounted())
 	{
 		inAlter = inAlter - CovariateNetworkAlterFunction::covvalue(i);
 		degree--;

@@ -77,7 +77,9 @@ double CovariateDistance2InAlterNetworkFunction::value(int alter) const
 			value = this->averageInAlterValue(alter);
 		}
 		
-		if (this->pNetwork()->tieValue(this->ego(), alter) == 1)
+		// remove the ego from the in-alters of alter, if it was counted
+		if ((this->pNetwork()->tieValue(this->ego(), alter) == 1) &&
+			this->egoCounted())
 		{
 			double egoVal = CovariateNetworkAlterFunction::resolvedCovvalue(this->ego(), this->nc());
 			if (this->ltotal)
@@ -86,7 +88,7 @@ double CovariateDistance2InAlterNetworkFunction::value(int alter) const
 			}
 			else
 			{
-				int degree = this->pNetwork()->inDegree(alter);
+				int degree = this->numberInAlterValues(alter);
 				if (degree > 1)
 				{
 					value = (degree * value - egoVal) / (degree - 1);
