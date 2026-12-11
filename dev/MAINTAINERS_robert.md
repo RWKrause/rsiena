@@ -1268,6 +1268,26 @@ over the lost ties (start network), creation: the sum over the gained ties
     values (s50a, 8 missing at the start) give estimates within Monte Carlo
     error on both builds. Question: is a check against an exact small case
     wanted?
+25. **`allDifCovNetNet`, `allDifCovNetNetIn`** (`DifferentCovariateOutStarFunction.cpp`,
+    `EffectFactory.cpp`): the out-star function tested the tie alter -> h
+    instead of h -> alter (in value() and the batched version), and the
+    change function used the if-branch for v_i = v_j while the statistic is
+    0 there; `allDifCovNetNetIn` also used bothDifferent = false. Now both
+    use `ConditionalFunction(EqualCovariatePredicate, 0, ...(net, cov, false,
+    true))`. Test `tests/cov_net_net.R` (brute force for all 8 covNetNet
+    variants) fails on the old build.
+26. **`covariateN()` for a behavior variable** (`CovariateNetworkAlterFunction.cpp`,
+    `DoubleCovariateFunction.cpp`): returned `observationCount()` (number
+    of waves) instead of `n()`. Category sizes in `sameXInPop`,
+    `diffXInPop`, `sameXInPopIntn`, `sameXInActIntn` (parameter >= 3) and
+    `sameXVInPop` were counted over the first T actors (possible division
+    by 0). Test `tests/same_x_in_pop_behavior.R` fails on the old build.
+    Question: with a behavior variable the category sizes are counted at
+    the start of the period and not updated during the simulation; intended?
+27. **`nDist2ActIntn`** (`IndirectTiesFunction.cpp`): for one-mode W the
+    direct ties were not subtracted (second loop reused the exhausted
+    iterator), contrary to the manual. Test `tests/n_dist2_act_intn.R`
+    fails on the old build.
 
 Items 6, 7 and 18-21 were listed in `dev/CHANGES_robert.md` section 12
 (B.6, B.7) as possibly by design; the manual defines these effects as

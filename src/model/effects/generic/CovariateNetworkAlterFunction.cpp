@@ -274,7 +274,7 @@ int CovariateNetworkAlterFunction::covariateN() const
 	}
 	else
 	{
-		ncov = this->lpBehaviorData->observationCount();
+		ncov = this->lpBehaviorData->n(); // number of actors (was the number of waves)
 	}
 	
 	return ncov;

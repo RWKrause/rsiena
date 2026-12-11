@@ -74,7 +74,7 @@ double DifferentCovariateOutStarFunction::value(int alter) const
 			{
 				// Get the sender of the incoming tie.
 				int h = iter.actor();
-				// in-2-stars:
+				// out-2-stars:
 				if (!(this->lexcludeMissing && this->missing(h)))
 					{
 					if ((fabs(this->CovariateNetworkAlterFunction::covvalue(h)
@@ -83,7 +83,7 @@ double DifferentCovariateOutStarFunction::value(int alter) const
 						((lnotBothDifferent) || (fabs(this->CovariateNetworkAlterFunction::covvalue(h)
 				- this->CovariateNetworkAlterFunction::covvalue(alter))
 									> EPSILON)) &&
-					(pNetwork->tieValue(alter, h) >= 1))
+					(pNetwork->tieValue(h, alter) >= 1)) // out-star h -> ego, h -> alter (was alter -> h)
 						{
 							statistic++ ;
 						}
@@ -117,7 +117,7 @@ void DifferentCovariateOutStarFunction::values(const int * alters, int count, do
 	int size = pNetwork->n() > pNetwork->m() ? pNetwork->n() : pNetwork->m();
 	this->lcount.assign(size, 0);
 	double egoValue = this->CovariateNetworkAlterFunction::covvalue(this->ego());
-	addTwoStepPaths(pNetwork->inTies(this->ego()), pNetwork, false,
+	addTwoStepPaths(pNetwork->inTies(this->ego()), pNetwork, true,
 		[&](int h, int) {
 			return !(this->lexcludeMissing && this->missing(h)) &&
 				fabs(this->CovariateNetworkAlterFunction::covvalue(h) - egoValue)

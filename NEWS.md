@@ -5,6 +5,21 @@ results, kept apart so that they can be checked separately.
 
 ## Bug corrections
 
+  * `nDist2ActIntn` for a one-mode network W: the actors h with a direct
+    tie i -> h in W were not subtracted from the number at out-in distance
+    2, as the manual defines (the loop reused an exhausted iterator). Test
+    in `tests/n_dist2_act_intn.R`.
+  * `sameXInPop`, `diffXInPop`, `sameXInPopIntn`, `sameXInActIntn` with
+    parameter 3 or 4, and `sameXVInPop`, when the covariate is a dependent
+    behavior variable: the category sizes were counted over the first T
+    actors only (T the number of waves) instead of all actors. Test in
+    `tests/same_x_in_pop_behavior.R`.
+  * `allDifCovNetNet` and `allDifCovNetNetIn`: the change statistic used the
+    in-star or out-star count of the wrong direction, and the alter function
+    of `allDifCovNetNetIn` did not require h to differ from both i and j;
+    now both are 0 for v_i = v_j, as the statistic. Test in
+    `tests/cov_net_net.R`.
+
   * Maximum likelihood with missing behavior values at the start of a period:
     the Metropolis-Hastings step that inserts a missing-data ministep used
     proposal probability 0.5 for the direction of the change also when the

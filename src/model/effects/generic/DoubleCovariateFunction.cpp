@@ -171,7 +171,7 @@ int DoubleCovariateFunction::firstCovariateN() const
 	}
 	else
 	{
-		ncov = this->lpFirstBehaviorData->observationCount();
+		ncov = this->lpFirstBehaviorData->n(); // number of actors (was the number of waves)
 	}
 	return ncov;
 }
@@ -193,7 +193,7 @@ int DoubleCovariateFunction::secondCovariateN() const
 	}
 	else
 	{
-		ncov = this->lpSecondBehaviorData->observationCount();
+		ncov = this->lpSecondBehaviorData->n(); // number of actors (was the number of waves)
 	}
 	return ncov;
 }

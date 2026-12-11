@@ -1839,17 +1839,17 @@ Effect * EffectFactory::createEffect(const EffectInfo * pEffectInfo) const
 		string covariateName = pEffectInfo->interactionName2();
 		pEffect = new GenericNetworkEffect(pEffectInfo,
 			new ConditionalFunction(new EqualCovariatePredicate(covariateName),
+				0,
 				new DifferentCovariateInStarFunction(networkName,
-										covariateName, false, true),
-				0),
+										covariateName, false, true)),
 			new ConditionalFunction(
 				new MissingCovariatePredicate(covariateName),
 				0,
 				new ConditionalFunction(
 					new EqualCovariatePredicate(covariateName),
+					0,
 					new DifferentCovariateInStarFunction(networkName,
-										covariateName, true, true),
-					0)));
+										covariateName, true, true))));
 	}
 	else if (effectName == "jumpSharedIn")
 	{
@@ -1925,17 +1925,17 @@ Effect * EffectFactory::createEffect(const EffectInfo * pEffectInfo) const
 		string covariateName = pEffectInfo->interactionName2();
 		pEffect = new GenericNetworkEffect(pEffectInfo,
 			new ConditionalFunction(new EqualCovariatePredicate(covariateName),
+				0,
 				new DifferentCovariateOutStarFunction(networkName,
-										covariateName, false, false),
-				0),
+										covariateName, false, true)),
 			new ConditionalFunction(
 				new MissingCovariatePredicate(covariateName),
 				0,
 				new ConditionalFunction(
 					new EqualCovariatePredicate(covariateName),
+					0,
 					new DifferentCovariateOutStarFunction(networkName,
-										covariateName, true, false),
-					0)));
+										covariateName, true, true))));
 	}
 	else if (effectName == "sameWXClosure")
 	{

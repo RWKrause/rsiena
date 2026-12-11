@@ -144,8 +144,10 @@ void IndirectTiesFunction::preprocessEgo(int ego)
 	
 	if (pNetwork->isOneMode())
 	{
-// the direct ties have to be subtracted
-		for ( ;	iterI.valid(); iterI.next())
+// the direct ties have to be subtracted;
+// iterI is exhausted by the loop above, so start a new iterator
+// (before 1.7.2 the old one was reused and nothing was subtracted)
+		for (iterI = pNetwork->outTies(ego); iterI.valid(); iterI.next())
 		{
 			if (this->lmark[iterI.actor()])
 			{
