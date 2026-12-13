@@ -8,7 +8,7 @@ such a decision is fixed in the branch (see `NEWS.md` and
 `dev/CHANGES_robert.md`).
 
 Corrections of effects that change results are kept apart: branch `robert`
-(version 1.7.1) does not have them; branch `1.7.2` is 1.7.1 plus one commit
+(version 1.7.0) does not have them; branch `1.7.2` is 1.7.0 plus one commit
 with these corrections, their tests and their NEWS entries, so that they can
 be checked separately.
 
@@ -1159,7 +1159,7 @@ manual's formula), or double the change statistic?
 `dev/check_change_statistics.R` compares, for all 275 one-mode network
 evaluation effects (s50, two covariates, a dyadic covariate), the change
 contribution of each tie toggle with the change of the ego's own
-statistic. On branch 1.7.2, 53 effects differ (on 1.7.1 also the effects
+statistic. On branch 1.7.2, 53 effects differ (on 1.7.0 also the effects
 corrected in 1.7.2). Classified:
 - by design, documented: the elementary effects (`transTrip1`,
   `transTrip2`, `XWX1`, `XWX2`, `gwesp*`, the `_ego` effects, `inPop_dya`,
@@ -1186,9 +1186,9 @@ Question: should these be documented as elementary (and `XXW`'s statistic
 corrected), or should the code count the whole change?
 ## 15. Corrections of effects in branch 1.7.2
 
-Branch `1.7.2` is branch `robert` (1.7.1) plus these corrections. Each
+Branch `1.7.2` is branch `robert` (1.7.0) plus these corrections. Each
 changes results of models with the effects named; each has a test that
-fails on 1.7.1 and passes on 1.7.2. Endowment targets: the negated sum
+fails on 1.7.0 and passes on 1.7.2. Endowment targets: the negated sum
 over the lost ties (start network), creation: the sum over the gained ties
 (end network); the change statistic is s_i with the tie minus s_i without.
 
