@@ -12163,7 +12163,7 @@ where $\bar v$ is (again) the global mean of $V$.
                         \,=\ \sum_j x_{ij} \sum_{h \neq i} x_{hj}\,v_h  \ .
 \]
     For a non-centered binary variable $V$ with values $v_j$ = 0 or~1,
-    this is a $V$-restricted version of indegree popularity; for 
+    this is a $V$-restricted version of indegree popularity; for
     using this without centering a behavior variable $z$, use
      \texttt{totInDist2\_nc} instead.
 
@@ -15245,7 +15245,7 @@ with the behavioral variable itself.
  \item \texttt{..\_noEgo}: ego is excluded from the group of actors $h$ that the statistic is
  computed over, e.g.\ for \texttt{avGroup\_noEgo}. Ego's behavior is compared to
  the rest of the group, not including ego's own value. This does not make much of
- a difference if the (network) group size is relatively large. By default (no suffix), 
+ a difference if the (network) group size is relatively large. By default (no suffix),
  ego is  included among the actors $h$, as in the formulas given below.
  \item \texttt{..\_nc}: the non-centered values of $Z$ are used in place of the values
  centered around $m_Z$. Unlike the \texttt{\_nc} suffix elsewhere in this manual (e.g.\
@@ -15441,7 +15441,7 @@ The list of these effects is the following.
  $s^{\rm beh}_{i\vit}(x, z) =   z_i\,x_{i+}^{-1} \, \sum_j x_{ij} x_{+j}  $;\\
  (and 0 if $x_{i+} = 0$) ;\\
  this effect may be useful, e.g., as a control effect for the average
- similarity $\times$ popularity alter effect; 
+ similarity $\times$ popularity alter effect;
  for using no centering, work with the effect
  \texttt{(popAlt\_nc)} instead;
 
@@ -15467,9 +15467,9 @@ The list of these effects is the following.
  \item two \emph{total GWDSP (geometrically weighted dyadwise shared partners)} effects:
     {\em total GWDSPFF} \texttt{(totGwdspFF)} and
     {\em total GWDSPFB} \texttt{(totGwdspFB)}.
-   They are defined by the geometrically weighted 
-   number of shared partners (two-paths $i \rightarrow j \rightarrow h$ for FF, 
-   shared in-partners $i \rightarrow j \leftarrow h$ for FB) linking $i$ to the other 
+   They are defined by the geometrically weighted
+   number of shared partners (two-paths $i \rightarrow j \rightarrow h$ for FF,
+   shared in-partners $i \rightarrow j \leftarrow h$ for FB) linking $i$ to the other
    actors $h$,
       \begin{equation}
       s^{\rm beh}_{i\vit}(x, z, \alpha) \,=\,
@@ -15489,10 +15489,10 @@ The list of these effects is the following.
             \, \ ;
       \end{equation}
    These can be useful structural controls for the corresponding indirect influence
-   effects \texttt{totGwdspFFAlt} / \texttt{totGwdspFBAlt} below. Ego's behaviour 
+   effects \texttt{totGwdspFFAlt} / \texttt{totGwdspFBAlt} below. Ego's behaviour
    weighted can depend on how structurally embedded ego is with diminishing returns
-   for a large number of paths two an indirect alter. For using no 
-   centering of $z_i$, work with the effect \texttt{(totGwdspFF\_nc)} 
+   for a large number of paths two an indirect alter. For using no
+   centering of $z_i$, work with the effect \texttt{(totGwdspFF\_nc)}
    respectively \texttt{(totGwdspFB\_nc)} instead;
 
  \item
@@ -15773,10 +15773,10 @@ where $\widehat{{\rm var}^z}$ is the variance of the observed behavior values in
                         \sum_{j=1} x_{ij}x_{hj} }  \Big\}
             \, \ ;
       \end{equation}
-in contrast to the next effect, this weighting scheme dampens structural path 
+in contrast to the next effect, this weighting scheme dampens structural path
 redundancy to a single actor. For $\alpha \to 0$, it converges towards a pure
 social circle effect, where the number of two-paths
-connecting $i$ to his distance 2 alters  (dyadwise shared partners) is ignored 
+connecting $i$ to his distance 2 alters  (dyadwise shared partners) is ignored
 while each distance 2 alters behavior is counted once fully.
 for using no centering, work with the effect
 \texttt{(totGwdspFFAlt\_nc)} respectively
@@ -15786,8 +15786,8 @@ for using no centering, work with the effect
    \emph{GWDIST2 (geometrically weighted distance 2) alter} effects:
     {\em total GWDIST2 alter FF} \texttt{(totGwdist2FFAlt\_nc)} and
     {\em total GWDIST2 alter FB} \texttt{(totGwdist2FBAlt\_nc)}.
-   In contrast to the GWDSP variants, these geometric weightings apply directly to the 
-   distance 2 neighborhood itself, penalizing the accumulation of additional distance 2 
+   In contrast to the GWDSP variants, these geometric weightings apply directly to the
+   distance 2 neighborhood itself, penalizing the accumulation of additional distance 2
    alters' behavior exposed through the same direct intermediary. They are defined by
       \begin{equation}
       s^{\rm beh}_{i\vit}(x, z, \alpha) \,=\,
@@ -15806,18 +15806,18 @@ for using no centering, work with the effect
                         \sum_{h=1;\; h \neq i} x_{hj} z_{h}}   \Big\}
             \, \;
       \end{equation}
-while GWDSP dampens multiple paths to the same source, GWDIST2 models exposure 
-saturation via a single gateway. With strong weighting ($\alpha \to 0$), this effect 
-converges to a pure similarity effect, as only the presence of a behaviorally 
-active distance 2 alter via a direct neighbor matters, while the total volume 
-of such alters reached through that neighbor is discounted. These specific statistics 
-have their most natural count-like interpretation for binary behavior variables. 
-For non-negative valued behavior, the statistic remains coherent, but its interpretation 
-shifts from counting configuration multiplicity to aggregating behavioral intensity with 
-geometric decay. In symmetric networks, the FF variant \texttt{(totGwdist2FFAlt\_nc)} 
-represents a geometrically weighted structural equivalence influence effect. There is no 
-centered version of these GWDIST2 effects, as the weighting scheme requires non-negative 
-values for the behavior kernel $\sum_{h=1;\; h \neq i} x_{jh} z_{h}$ (or its incoming 
+while GWDSP dampens multiple paths to the same source, GWDIST2 models exposure
+saturation via a single gateway. With strong weighting ($\alpha \to 0$), this effect
+converges to a pure similarity effect, as only the presence of a behaviorally
+active distance 2 alter via a direct neighbor matters, while the total volume
+of such alters reached through that neighbor is discounted. These specific statistics
+have their most natural count-like interpretation for binary behavior variables.
+For non-negative valued behavior, the statistic remains coherent, but its interpretation
+shifts from counting configuration multiplicity to aggregating behavioral intensity with
+geometric decay. In symmetric networks, the FF variant \texttt{(totGwdist2FFAlt\_nc)}
+represents a geometrically weighted structural equivalence influence effect. There is no
+centered version of these GWDIST2 effects, as the weighting scheme requires non-negative
+values for the behavior kernel $\sum_{h=1;\; h \neq i} x_{jh} z_{h}$ (or its incoming
 equivalent).
 
  \item {\em average in-similarity effect at distance 2} \texttt{(avInSimDist2)},
@@ -15915,9 +15915,9 @@ in all but the final wave; \\
  together with the average similarity $\times$ popularity alter effect;
 
  \medskip
- \noindent \emph{Ego exclusion and non-centered variants.} The following four 
+ \noindent \emph{Ego exclusion and non-centered variants.} The following four
  effects are weighted versions of the group effects. The note about
- alternative effect versions \texttt{\_noEgo} and \texttt{\_nc} (p.~\pageref{avGroupNote}) 
+ alternative effect versions \texttt{\_noEgo} and \texttt{\_nc} (p.~\pageref{avGroupNote})
  applies here as well.
 
  \item {\em indegree-weighted group average} \texttt{(indegAvGroup)}, defined
@@ -16349,7 +16349,7 @@ denoted $v_j$), there are the following effects.
  this is similar to \texttt{avInAltDist2}, but now for covariate $V$
  instead of the behavior $Z$;
 
- \item {\em alter's distance-two incoming covariate total} effect on behavior $z$ 
+ \item {\em alter's distance-two incoming covariate total} effect on behavior $z$
  \texttt{(totXInAltDist2)}, defined by  $i$'s
  behavior multiplied by the total of the incoming alter-totals on $V$ of his alters,
  excluding the contribution from a tie $i \rightarrow j$ (if any),\\
@@ -16358,7 +16358,7 @@ denoted $v_j$), there are the following effects.
  this is similar to \texttt{totInAltDist2}, but now for covariate $V$
  instead of the behavior $Z$;
 
- \item {\em average total incoming covariate alter effect at distance 2} 
+ \item {\em average total incoming covariate alter effect at distance 2}
  \texttt{(avTXInAltDist2)}, defined by  $i$'s
  behavior multiplied by the average of the incoming alter-totals on $V$ of his alters,
  excluding the contribution from a tie $i \rightarrow j$ (if any),\\[0.3ex]
@@ -16368,7 +16368,7 @@ denoted $v_j$), there are the following effects.
  this is similar to \texttt{avTInAltDist2}, but now for covariate $V$
  instead of the behavior $Z$;
 
- \item {\em total average incoming covariate alter effect at distance 2} 
+ \item {\em total average incoming covariate alter effect at distance 2}
  \texttt{(totAXInAltDist2)}, defined by  $i$'s
  behavior multiplied by the total of the incoming alter-averages on $V$ of his alters,
  excluding the contribution from a tie $i \rightarrow j$ (if any), \\[0.3ex]
@@ -16796,7 +16796,7 @@ This effect counts, for each alter $j$ connected to $i$, whether there is at
 least one other actor $h$ (with $z_h>0$) also connected to $j$. This is a
 version of penalizing many indirect alters.
 
-\item two \emph{GWDSP (geometrically weighted dyadwise shared partners) exposure 
+\item two \emph{GWDSP (geometrically weighted dyadwise shared partners) exposure
       at Distance 2} effects,
 {\em GWDSPFB exposure} (\verb|gwdspFBExposure|)  and
 {\em GWDSPFF exposure} (\verb|gwdspFFExposure|) :
@@ -18986,7 +18986,7 @@ Changes in RSiena:
   \item The multi-group option (\sfn{make\_group\_rsiena}) is now available
     for models with continuous behavior variables, with parameter starting values
     based on one fit to all groups.
-  \item The option \texttt{splitDepvars} in \sfn{set\_algorithm\_saom}, 
+  \item The option \texttt{splitDepvars} in \sfn{set\_algorithm\_saom},
     introduced in version 1.6.3,
     was rolled back and does not exist any more.
     \end{itemize}
