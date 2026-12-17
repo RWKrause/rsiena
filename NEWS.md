@@ -94,6 +94,14 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
 
 ## Functionality
 
+  * `sienaGOF()` and `test_gof()` work for results of `multi_siena()`
+    (`sienaBayesFit` objects). They simulate the data from parameters drawn at
+    random from the posterior sample: `nsim[1]` draws (default 1000), each
+    simulated `nsim[2]` times (default 1), for all groups with the same draws.
+    New arguments `nsim = c(1000, 1)` and `data` (the data set of
+    `multi_siena`). Simulation of one group is in the new internal function
+    `bayesSimulateGroup()`, also used by `simulate.sienaBayesFit()`. Test in
+    `tests/gof_multi_siena.R`.
   * `interpret_size(..., getChangeStats=TRUE)`: the change statistics and
     toggle probabilities are given also for the last observation (with the
     observed values there and the covariates of the last period); the

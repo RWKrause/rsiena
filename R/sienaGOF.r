@@ -21,14 +21,80 @@ sienaGOF <- function(
 		period=NULL, verbose=FALSE, join=TRUE, twoTailed=FALSE,
 		cluster=NULL, robust=FALSE,
 		groupName="Data1", varName, tested=FALSE, iterations=NULL,
-		giveNAWarning=TRUE, ...)
+		giveNAWarning=TRUE, nsim=c(1000, 1), data=NULL, ...)
 	{
 	## require(MASS)
 	## require(Matrix)
+	# This should be captured for possible later use
+	# (when it will have been used the name is no longer available):
+	## one string also for a function written out in the call (deparse gave
+	## several lines, and if() then stopped)
+	auxfu <- deparse1(substitute(auxiliaryFunction))
+	fitName <- deparse1(substitute(object))
 	##	Check input
 	# fitList indicates whether the object is a list of
 	# sienaFit objects, or a single such object.
 	fitList <- FALSE
+	# bayesFit: object is a sienaBayesFit (multi_siena); it is replaced by
+	# the list of sienaFit objects with the simulations of its groups.
+	bayesFit <- inherits(object, "sienaBayesFit")
+	if (bayesFit)
+	{
+		if (missing(varName))
+		{
+			stop("You need to supply the parameter <<varName>>.")
+		}
+		if (missing(auxiliaryFunction))
+		{
+			stop("You need to supply the parameter <<auxiliaryFunction>>.")
+		}
+		if (is.null(data))
+		{
+			stop("For a multi_siena result, give the data set used in ",
+				"multi_siena as <<data>>.")
+		}
+		if (!is.numeric(nsim) || !(length(nsim) %in% 1:2) || anyNA(nsim) ||
+			any(nsim < 1) || any(nsim != round(nsim)))
+		{
+			stop("nsim must be one or two positive integers: the number of ",
+				"posterior draws and the number of simulations per draw.")
+		}
+		if (length(nsim) == 1)
+		{
+			nsim <- c(nsim, 1)
+		}
+		if (!isFALSE(tested) && any(tested))
+		{
+			warning("tested is not used for a multi_siena result: ",
+				"score-type tests need a sienaFit object.")
+		}
+		if (!is.null(iterations))
+		{
+			warning("iterations is not used for a multi_siena result; ",
+				"use nsim.")
+		}
+		bayesGroupNames <- object$f$groupNames
+		if (missing(groupName))
+		{
+			bayesGroups <- seq_along(bayesGroupNames)
+		}
+		else
+		{
+			bayesGroups <- match(groupName, bayesGroupNames)
+			if (anyNA(bayesGroups))
+			{
+				stop("groupName ", paste(groupName[is.na(bayesGroups)],
+					collapse=", "), " is not a group of object; the groups are ",
+					paste(bayesGroupNames, collapse=", "), ".")
+			}
+		}
+		bayesPeriod <- period
+		object <- bayesGofSimulate(object, data, bayesGroups, nsim, verbose)
+		# the simulations are for a single group each
+		groupName <- "Data1"
+		tested <- FALSE
+		iterations <- NULL
+	}
 	if (inherits(object, "sienaFit"))
 	{
 		sFO <- object
@@ -46,10 +112,12 @@ sienaGOF <- function(
 			{
 				stop("The first parameter of sienaGOF must be a sienaFit object or a list of such objects")
 			}
-			if (length(period) > 1)
+			if (length(period) > 1 && !bayesFit)
 			{
 				stop("For operating on a list of sienaFit objects, only a single period can be used.")
 			}
+			# the simulations of a sienaBayesFit are treated below
+			fitList <- !bayesFit
 		}
 	}
 
@@ -89,19 +157,13 @@ sienaGOF <- function(
 	{
 		stop("You need to supply the parameter <<auxiliaryFunction>>.")
 	}
-# This should be captured for possible later use
-# (when it will have been used the name is no longer available):
-	## one string also for a function written out in the call (deparse gave
-	## several lines, and if() then stopped)
-	auxfu <- deparse1(substitute(auxiliaryFunction))
-	fitName <- deparse1(substitute(object))
 # There might be more than one varName:
 	if (is.null(sFO$f[[groupName]]$depvars[[varName[1]]]))
 	{
 		stop("There is a mismatch between the object and the groupName or varName.")
 	}
 
-	groups <- length(sFO$f$groupNames)
+	groups <- if (bayesFit) length(object) else length(sFO$f$groupNames)
 	if (fitList)
 	{
 		tested <- FALSE
@@ -142,7 +204,34 @@ sienaGOF <- function(
 		}
 	}
 
-	if (fitList)
+	periodNames <- NULL
+	if (bayesFit)
+	{
+		# One unit for each period of each group: the sienaFit object
+		# (unitFit) and the period in it (unitPeriod). period (if given)
+		# gives the periods within the groups.
+		groupPeriods <- lapply(object, function(x)
+			seq_len(attr(x$f[[1]]$depvars[[1]], "netdims")[3] - 1))
+		if (!is.null(bayesPeriod))
+		{
+			groupPeriods <- lapply(groupPeriods, intersect, bayesPeriod)
+		}
+		unitFit <- rep(seq_along(object), lengths(groupPeriods))
+		unitPeriod <- unlist(groupPeriods)
+		if (length(unitFit) == 0)
+		{
+			stop("None of the groups has the periods given in <<period>>.")
+		}
+		auxFunction <- function(i, object, j, groupName, varName, ...){
+			auxiliaryFunction(i, object[[unitFit[j]]]$f,
+						object[[unitFit[j]]]$sims, unitPeriod[j],
+						groupName, varName, ...)}
+		periodNames <- paste(bayesGroupNames[bayesGroups][unitFit],
+			"period", unitPeriod)
+		period <- seq_along(unitFit)
+		# from now on, period will denote the rank number of the unit.
+	}
+	else if (fitList)
 	{
 		if (is.null(period) )
 		{
@@ -181,7 +270,8 @@ sienaGOF <- function(
 	else
 	{
 		obsStats <- obsStatsByPeriod
-		names(obsStats) <- paste("Period", period)
+		names(obsStats) <- if (bayesFit) periodNames else
+			paste("Period", period)
 	}
 	obsAux <- auxiliaryFunction(NULL, sFO$f, sFO$sims, 1, groupName, varName,
 		...)
@@ -278,7 +368,7 @@ sienaGOF <- function(
 	else
 	{
 		simStats <- simStatsByPeriod
-		names(simStats) <- paste("Period",period)
+		names(simStats) <- names(obsStats)
 	}
 	class(simStats) <- "simulatedAuxiliaryStatistics"
 	attr(simStats,"auxiliaryStatisticName") <- auxfu
@@ -549,6 +639,11 @@ sienaGOF <- function(
 	attr(res, "joined") <- join
 	attr(res, "nmissings") <- nmissings
 	attr(res, "EgoAlter") <- EA
+	if (bayesFit)
+	{
+		attr(res, "nsim") <- nsim
+		attr(res, "posteriorRows") <- attr(object, "rows")
+	}
 	res
 }
 
@@ -564,6 +659,9 @@ checkAuxLengths <- function(stats, auxfu)
 
 ##@test_gof.sienaFit gof method for sienaFit
 test_gof.sienaFit <- sienaGOF
+
+##@test_gof.sienaBayesFit gof method for sienaBayesFit (multi_siena)
+test_gof.sienaBayesFit <- sienaGOF
 
 ##@print.sienaGOF siena07 Print method for sienaGOF
 print.sienaGOF <- function (x, ...) {
