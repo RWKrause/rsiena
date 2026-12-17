@@ -1,6 +1,7 @@
 \name{test_gof}
 \alias{test_gof}
 \alias{test_gof.sienaFit}
+\alias{test_gof.sienaBayesFit}
 \alias{sienaGOF}
 \alias{plot.sienaGOF}
 \alias{descriptives.sienaGOF}
@@ -27,18 +28,30 @@
   \code{test_gof} and \code{sienaGOF}
   perform the same estimation. The first of these is preferred,
   the other is kept for backward compatibility.
+
+  For a \code{\link{sienaBayesFit}} object made by \code{\link{multi_siena}},
+  the simulations are made by \code{sienaGOF} itself, from parameters
+  drawn from the posterior distribution (see \code{nsim}).
  }
 
 \usage{
 \method{test_gof}{sienaFit}(object, auxiliaryFunction,
     period=NULL, verbose=FALSE, join=TRUE, twoTailed=FALSE,
     cluster=NULL, robust=FALSE, groupName="Data1",
-    varName, tested=FALSE, iterations=NULL, giveNAWarning=TRUE, \dots)
+    varName, tested=FALSE, iterations=NULL, giveNAWarning=TRUE,
+    nsim=c(1000, 1), data=NULL, \dots)
+
+\method{test_gof}{sienaBayesFit}(object, auxiliaryFunction,
+    period=NULL, verbose=FALSE, join=TRUE, twoTailed=FALSE,
+    cluster=NULL, robust=FALSE, groupName="Data1",
+    varName, tested=FALSE, iterations=NULL, giveNAWarning=TRUE,
+    nsim=c(1000, 1), data=NULL, \dots)
 
 sienaGOF(object, auxiliaryFunction,
     period=NULL, verbose=FALSE, join=TRUE, twoTailed=FALSE,
     cluster=NULL, robust=FALSE, groupName="Data1",
-    varName, tested=FALSE, iterations=NULL, giveNAWarning=TRUE, \dots)
+    varName, tested=FALSE, iterations=NULL, giveNAWarning=TRUE,
+    nsim=c(1000, 1), data=NULL, \dots)
 \method{plot}{sienaGOF}(x, center=FALSE, scale=FALSE, violin=TRUE, key=NULL,
     perc=.05, period=1, showAll=FALSE, position=4, fontsize=12, \dots)
 \method{descriptives}{sienaGOF}(x, center=FALSE, scale=FALSE, perc=.05, key=NULL,
@@ -52,7 +65,9 @@ sienaGOF(object, auxiliaryFunction,
     of each \code{\link{sienaFit}} object will be used.\cr
     If this is a list of \code{\link{sienaFit}} objects,
     where \code{object} is mentioned below, it refers to the first
-    element of this list.}
+    element of this list.\cr
+    Or an object of class \code{\link{sienaBayesFit}},
+    produced by \code{\link{multi_siena}}; see Details.}
   \item{auxiliaryFunction}{Function to be used to calculate
     the auxiliary statistics;
     this can be a user-defined function, e.g. depending on the \code{sna}
@@ -95,6 +110,16 @@ sienaGOF(object, auxiliaryFunction,
         \code{object}.  }
   \item{giveNAWarning}{If \code{TRUE}, a warning is given if any simulated
         values are missing.}
+  \item{nsim}{Only for a \code{\link{sienaBayesFit}} object:
+        one or two positive integers, the number of parameter vectors
+        drawn from the posterior distribution, and the number of
+        simulations for each of these. The default \code{c(1000, 1)}
+        gives 1000 draws with one simulation each;
+        \code{nsim=c(100, 10)} gives 100 draws with 10 simulations each.
+        One number \code{n} is \code{c(n, 1)}.}
+  \item{data}{Only for a \code{\link{sienaBayesFit}} object, and then
+        required: the data set used in \code{\link{multi_siena}}
+        (made by \code{\link{make_group_rsiena}}).}
   \item{x}{ Result from a call to sienaGOF. }
   \item{center}{ Whether to center the statistics by median during plotting.}
   \item{scale}{ Whether to scale the statistics by range during plotting.
@@ -134,6 +159,39 @@ sienaGOF(object, auxiliaryFunction,
  To save computation time, \code{iterations} can be set to a lower number
  than what is available in \code{object}; this will yield
  a less precise result.
+
+ \emph{Results of \code{\link{multi_siena}}.}
+ For a \code{\link{sienaBayesFit}} object, \code{sienaGOF} first
+ simulates the data. It draws \code{nsim[1]} parameter vectors at random
+ from the posterior sample in \code{object}
+ (the iterations after the warming phase; with replacement only if
+ \code{nsim[1]} is larger than the number of these iterations).
+ Each draw contains the group-specific parameters of all groups, and
+ every group is simulated \code{nsim[2]} times with its own
+ parameters of that draw, by \code{\link{siena}} with only Phase 3
+ (Method of Moments simulations; as in
+ \code{\link{simulate.sienaBayesFit}}). The draws are the same for all
+ groups, so that simulation \eqn{i} of every group comes from one draw of
+ the joint posterior distribution. This gives \code{nsim[1]*nsim[2]}
+ simulations of the posterior predictive distribution.
+ Use \code{set.seed} before the call to make the result reproducible.\cr
+ The observed and simulated auxiliary statistics are then computed for
+ every period of every group. With \code{join=TRUE} they are summed over
+ all these periods, as for a \code{sienaFit} object;
+ with \code{join=FALSE} each period of each group is tested separately,
+ with names such as \code{"Data2 period 1"}.
+ \code{period}, if given, selects the periods within each group;
+ \code{groupName}, if given, selects the groups (the names are in
+ \code{object$f$groupNames}; all groups if it is not given).
+ \code{varName}, \code{auxiliaryFunction}, \code{join}, \code{twoTailed},
+ \code{robust}, \code{cluster}, \code{verbose}, \code{giveNAWarning} and
+ \code{\dots} are used as for a \code{sienaFit} object;
+ \code{tested} and \code{iterations} are not used.
+ The result has the attributes \code{"nsim"} and \code{"posteriorRows"}
+ (the rows of \code{object$ThinParameters} used, one for each
+ simulation).
+ This works with the same restrictions as
+ \code{\link{simulate.sienaBayesFit}}.
 
  The function does not work properly for data sets that include a
  \code{\link{sienaCompositionChange}} object. If you wish to test the

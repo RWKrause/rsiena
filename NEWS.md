@@ -3,6 +3,17 @@
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change
 results, kept apart so that they can be checked separately.
 
+## Functionality
+
+  * `sienaGOF()` and `test_gof()` work for results of `multi_siena()`
+    (`sienaBayesFit` objects). They simulate the data from parameters drawn at
+    random from the posterior sample: `nsim[1]` draws (default 1000), each
+    simulated `nsim[2]` times (default 1), for all groups with the same draws.
+    New arguments `nsim = c(1000, 1)` and `data` (the data set of
+    `multi_siena`). Simulation of one group is in the new internal function
+    `bayesSimulateGroup()`, also used by `simulate.sienaBayesFit()`. Test in
+    `tests/gof_multi_siena.R`.
+
 ## Bug corrections
 
   * `sharedToU` and `avAltU.2M.tie` with parameter 4, 5 or 6: with a dyadic
