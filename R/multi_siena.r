@@ -20,6 +20,7 @@ multi_siena <- function(data, effects, control_algo = NULL, control_model = NULL
     priorMu=NULL, priorSigma=NULL, priorDf=NULL, priorKappa=0,
 	priorMeanEta=NULL, priorSigEta=NULL,
     priorRatesFromData=2,
+    priorSigmaFromPrewarm=FALSE,
     reductionFactor=0.5,
     saveFreq=100,
     storeScores = FALSE,
@@ -1113,6 +1114,56 @@ multi_siena <- function(data, effects, control_algo = NULL, control_model = NULL
 			round(z$ThinPosteriorEta[ii,],3), "\nSigma = \n")
 		sienaPrint(round(z$SigmaTemp,digits))
 	}
+	##@setPriorSigmaFromPrewarm internal multi_siena; priorSigma from the
+	## pre-warming phase: the average over its cycles of the covariance
+	## matrix between the groups of the varying parameters, times
+	## reductionFactor (as for the rates; the draws of the groups also vary
+	## by their posterior uncertainty), plus 0.01 on the diagonal. With
+	## priorRatesFromData 1 or 2 the rates keep their prior from the data.
+	setPriorSigmaFromPrewarm <- function(sumCov, n)
+	{
+		if ((n <= 0) || is.null(sumCov))
+		{
+			warning('priorSigmaFromPrewarm needs at least two groups, ',
+				'randomly varying parameters and a pre-warming phase ',
+				'(nprewarm >= 1); priorSigma is not changed.',
+				noBreaks. = TRUE)
+			return(invisible(NULL))
+		}
+		S <- reductionFactor * sumCov / n
+		diag(S) <- diag(S) + 0.01
+		replace <- rep(TRUE, z$p1)
+		if ((z$priorRatesFromData > 0) && !z$incidentalBasicRates)
+		{
+			replace <- z$objectiveInVarying
+		}
+		if (!any(replace))
+		{
+			return(invisible(NULL))
+		}
+		newSigma <- z$priorSigma
+		newSigma[replace, ] <- 0
+		newSigma[, replace] <- 0
+		newSigma[replace, replace] <- S[replace, replace]
+		if (inherits(try(chol(newSigma), silent=TRUE), "try-error"))
+		{
+			warning('The covariance matrix of the pre-warming phase is not ',
+				'positive definite; priorSigma is not changed.',
+				noBreaks. = TRUE)
+			return(invisible(NULL))
+		}
+		z$priorSigma <<- newSigma
+		z$priorSigmaFromPrewarm <<- TRUE
+		sienaMessage('priorSigma from the pre-warming phase (',
+			n, ' cycles); standard deviations:\n')
+		sds <- sqrt(diag(newSigma))
+		if (length(z$effectName) == length(varyingSelection()))
+		{
+			names(sds) <- z$effectName[varyingSelection()]
+		}
+		sienaPrint(round(sds, 3))
+	}
+
 	##@shiftPossible internal multi_siena; whether the joint shift of mu and
 	## the varying parameters of all groups is made
 	shiftPossible <- function()
@@ -1749,6 +1800,12 @@ covtrob <- function(x){
 		}
 		stop('What you used for prevAns is not a sienaFit object')
 	}
+	if (priorSigmaFromPrewarm && !is.null(priorSigma))
+	{
+		warning('priorSigma is given; priorSigmaFromPrewarm is not used.',
+			noBreaks. = TRUE)
+		priorSigmaFromPrewarm <- FALSE
+	}
 
 	if (is.null(prevBayes))
 	{
@@ -1848,11 +1905,23 @@ covtrob <- function(x){
 		# Pre-warming phase
 		bgain <- initfgain
 		accepts.earlier <- 10
-		for (ii in 1:nprewarm)
+		# (for priorSigmaFromPrewarm) sum of the covariance matrices between
+		# the groups of the varying parameters, at the end of each cycle
+		prewarmCov <- NULL
+		prewarmN <- 0
+		for (ii in seq_len(nprewarm))
 		{
 			MCMCcycle(nrunMH=nrunMHBatches, nSampVar=nSampVarying,
 								nSampCons=nSampConst, nSampRate=nSampRates,
 								bgain=bgain)
+			if (priorSigmaFromPrewarm && (z$nGroup >= 2) && (z$p1 > 0))
+			{
+				Thetas <- bayesGroupParameters(z)[, varyingSelection(),
+					drop=FALSE]
+				prewarmCov <- if (is.null(prewarmCov)) cov(Thetas) else
+					prewarmCov + cov(Thetas)
+				prewarmN <- prewarmN + 1
+			}
 			sienaMessage('Pre-warming step',ii,'(',nprewarm,')\n')
 			accepts <- sum(zm$BayesAcceptances)
 			sienaMessage("Accepts ",sum(accepts),"/",
@@ -1865,6 +1934,10 @@ covtrob <- function(x){
 			flush.console()
 		}
 		sienaMessage('end of pre-warming\n')
+		if (priorSigmaFromPrewarm)
+		{
+			setPriorSigmaFromPrewarm(prewarmCov, prewarmN)
+		}
 		ctime3p<- proc.time()
 		if ((ctime3p-ctime1)[3] > 10)
 		{

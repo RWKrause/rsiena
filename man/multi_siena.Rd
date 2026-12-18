@@ -21,6 +21,7 @@ multi_siena(data, effects,
     priorMu=NULL, priorSigma=NULL, priorDf=NULL, priorKappa=0,
     priorMeanEta=NULL, priorSigEta=NULL,
     priorRatesFromData=2,
+    priorSigmaFromPrewarm=FALSE,
     reductionFactor=0.5,
     saveFreq=100,
     storeScores = FALSE,
@@ -93,6 +94,15 @@ multi_glue(z1, z2, nwarm2=0)
         of estimated rate parameters from initialization phase;
         if the groups have different numbers of periods, 1 is used instead
         (with a warning).}
+  \item{priorSigmaFromPrewarm}{Boolean. If \code{TRUE} (and
+     \code{priorSigma} is \code{NULL}), the prior scale matrix
+     \code{priorSigma} is taken from the pre-warming phase:
+     the average over its iterations of the covariance matrix between the
+     groups of the varying parameters, multiplied by \code{reductionFactor},
+     plus 0.01 for the variances.
+     If \code{priorRatesFromData} is 1 or 2, the rate parameters keep the
+     prior from the data. Needs at least two groups and
+     \code{nprewarm >= 1}; the standard deviations are reported.}
   \item{reductionFactor}{Positive number.
    If \code{priorRatesFromData} = 1 or 2, the prior distribution for the rate
    parameters is the estimated covariance matrix of the estimated rate 

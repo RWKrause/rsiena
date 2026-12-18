@@ -38,8 +38,16 @@ results, kept apart so that they can be checked separately.
     scores (`storeScores = TRUE`, incidental basic rates). Not for settings
     or symmetric networks of model type B. Models with only basic rates
     give the same results as before. Test in `tests/ml_rate_effects.R`.
+  * `multi_siena(priorSigmaFromPrewarm=TRUE)`: the prior scale matrix
+    `priorSigma` from the covariance matrix between the groups of the
+    varying parameters in the pre-warming phase (times `reductionFactor`,
+    plus 0.01 for the variances; the rates keep their prior from the data
+    if `priorRatesFromData` is 1 or 2). Test in
+    `tests/multi_siena_prior_prewarm.R`.
 
 ## Bug corrections
+
+  * `multi_siena` with `nprewarm=0` made two pre-warming steps (`1:0`).
 
   * `sharedToU` and `avAltU.2M.tie` with parameter 4, 5 or 6: with a dyadic
     covariate that has negative values the sum under the square root can
