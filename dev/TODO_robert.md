@@ -12,6 +12,34 @@ equal to 2 decimals, nothing committed unless asked.
 
 ---
 
+## 0. `sienaGOF()` for `multi_siena` results: done 2026-12-17 (uncommitted, on 1.7.2)
+
+`nsim = c(1000, 1)` and `data` arguments; random posterior draws, same draws
+for all groups; `tests/gof_multi_siena.R`. Does not change existing results,
+so it goes on both branches: committed on `1.7.2` (abc22e0) and `robert`
+(0614433; NEWS there under 1.7.0 Functionality), tests pass.
+
+## 0b. Rate effects for ML and `multi_siena`: done 2026-12-17 (uncommitted, on 1.7.2)
+
+Complete-data scores and full rate Hessian for non-basic rate effects
+(eq. 21 of Snijders et al. 2010) in `MLSimulation::updateProbabilities`;
+`computeMLScores` gives per rate effect its row over all rate effects;
+`reformatDerivs` uses it. `tests/ml_rate_effects.R` checks scores and Hessian
+against numerical derivatives of the chain likelihood. Models without rate
+effects give bit-identical ML results. New functionality, not an effect fix:
+could also go to `robert`. Open: `move()` MH step still off for non-simple
+rates (mixing only); constant covariate rate effects could use the exact
+Poisson likelihood instead of the normal approximation.
+
+## 0c. Squared centered degree effects: done 2026-12-17 (uncommitted, on 1.7.2)
+
+Network `outAct2`, `inAct2`, `inPop2`, `outPop2`, `reciAct2`, `reciPop2`
+(tie statistic (degree - average)^2, `SquaredDegreeEffect`) and behavior
+`outdeg2`, `indeg2`, `recipDeg2` (`SquaredDegreeBehaviorEffect`); eval,
+endowment, creation; manual and NEWS updated; `tests/squared_degree_effects.R`
+checks targets and change contributions against R. New effects, no change of
+existing results: could also go to `robert`.
+
 ## 1. Bayesian estimation for a single group
 
 Now `multi_siena()` stops with "needs data for two or more groups" when the
@@ -445,5 +473,13 @@ simulation/ML batch). Decision points: `dev/QUESTIONS_robert.md`.
 
 - 2026-12-11: effect review finished (through XXWClosure). 1.7.2 fixes 20-23 (sameX/diffXTransRecTrip, simXTransTrip, varAlt endow, threshold endow) uncommitted with quad/reci fixes 18-19; question 14.7 transRecTrip2 for maintainers. Final checkpoint172 running.
 - 2026-12-11 (later): committed 1.7.2 f11c4a1, 74d43b8 (item 24 ML insertMissing pr1), 497ca70 (14.8, manual mixed transTrip elementary); robert 81f5095 (14.6/14.7), b6aa1fb (14.8). Worktree of robert in scratchpad wt_robert. MLSimulation permute/insert/delete/missing reviewed. Next: extend dev/check_change_statistics.R to behavior, symmetric and two-mode effects, endowment/creation; rest of MLSimulation (createEndStateDifferences, neighbourhoodChange).
+
+**2026-12-16 (branch robert, uncommitted in worktree wt_robert; moved from 1.7.2):** `interpret_size(getChangeStats=TRUE)`
+also for the last observation (C++: `StatisticCalculator` predictor
+observation, `getTargets(returnStaticChangeContributions = 2)`); `multi_siena`
+`set_algorithm_mcmc(initialEstimation = "global"/"groups"/"none")`, `prevAns`
+as list of group fits, `priorSigmaFromPrewarm`; `groupEstimates` in result.
+Tests `interpret_size_last_wave.R`, `multi_siena_initial.R`. Not in the
+manual (RSiena_Manual.tex) yet.
 
 **Questions round (2026-12-11):** all answered. 1.7.2 29f4e9a (negative categories, items 29-31: behavior category sizes, sameXV rounding, sharedToU signed sqrt); robert 1b0e2ef (negative categories). Speed vs 497ca70: MoM about equal or faster, ML +4% (noise). Not pushed.

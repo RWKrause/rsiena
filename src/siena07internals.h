@@ -292,12 +292,14 @@ void getScores(SEXP EFFECTSLIST, int period, int group,
 
 /**
  * One row of the effects list, as getScores needs it: a basic rate
- * ("Rate", with its 0-based group and period) or another effect, with the
+ * ("Rate", with its 0-based group and period), another rate effect
+ * (rate, not basicRate, with its EffectInfo) or another effect, with the
  * EffectInfos of the non-rate effects of its variable (for the derivatives).
  */
 struct MLScoreSpec
 {
 	bool rate = false;
+	bool basicRate = false;
 	std::string networkName;
 	int group = -1;
 	int period = -1;

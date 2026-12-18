@@ -56,7 +56,7 @@ reciprocity                  &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
 > (myeff <- set_effect(myeff, list(transTrip, cycle4)))
   effectNumber effectName          shortName include fix   test  initialValue
 1  20          transitive triplets transTrip TRUE    FALSE FALSE          0  
-2 230          4 cycles (#)        cycle4    TRUE    FALSE FALSE          0  
+2 248          4 cycles (#)        cycle4    TRUE    FALSE FALSE          0  
   parm
 1 0   
 2 1   
@@ -68,7 +68,7 @@ reciprocity                  &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
 5 4 cycles (#)                TRUE    FALSE FALSE    0.00000   1   
 > (myeff <- set_effect(myeff, cycle4, include=FALSE))
   effectNumber effectName   shortName include fix   test  initialValue parm
-1 230          4 cycles (1) cycle4    FALSE   FALSE FALSE          0   1   
+1 248          4 cycles (1) cycle4    FALSE   FALSE FALSE          0   1   
   effectName                  include fix   test  initialValue parm
 1 basic rate parameter mynet1 TRUE    FALSE FALSE    4.80941   0   
 2 outdegree (density)         TRUE    FALSE FALSE   -0.56039   0   
@@ -136,7 +136,7 @@ Total of 388 iteration steps.
 4 indegree - popularity       TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, outAct, fix=TRUE, test=TRUE))
   effectNumber effectName           shortName include fix  test initialValue
-1 114          outdegree - activity outAct    TRUE    TRUE TRUE          0  
+1 123          outdegree - activity outAct    TRUE    TRUE TRUE          0  
   parm
 1 0   
   effectName                  include fix   test  initialValue parm
@@ -149,7 +149,7 @@ Total of 388 iteration steps.
   effectNumber effectName                          shortName include fix  
 1  14          reciprocity                         recip     TRUE    FALSE
 2  77          indegree - popularity               inPop     TRUE    FALSE
-3 276          reciprocity x indegree - popularity unspInt   TRUE    TRUE 
+3 294          reciprocity x indegree - popularity unspInt   TRUE    TRUE 
   test  initialValue parm effect1 effect2
 1 FALSE          0   0     0       0     
 2 FALSE          0   0     0       0     
@@ -359,12 +359,12 @@ Total of 322 iteration steps.
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, linear, depvar="mynet2", initialValue=0.34699930338)
   effectNumber effectName          shortName include fix   test  initialValue
-1 577          mynet2 linear shape linear    TRUE    FALSE FALSE      0.347  
+1 595          mynet2 linear shape linear    TRUE    FALSE FALSE      0.347  
   parm
 1 0   
 > myeff <- set_effect(myeff, avAlt, depvar="mynet2", covar1="mynet1")
   effectNumber effectName           shortName include fix   test  initialValue
-1 729          mynet2 average alter avAlt     TRUE    FALSE FALSE          0  
+1 753          mynet2 average alter avAlt     TRUE    FALSE FALSE          0  
   parm
 1 0   
 > ##test10
@@ -452,7 +452,7 @@ Total of 340 iteration steps.
 1 0   
 > myeff <- set_effect(myeff, altInDist2, covar1="myvar1", parameter=1)
   effectNumber effectName             shortName  include fix   test 
-1 119          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
+1 125          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
   initialValue parm
 1          0   1   
 > alg_alg <- set_algorithm_saom(seed=1, n3=50, nsub=2)
@@ -531,12 +531,12 @@ Type "?test_time" for more information on this output.
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, altInDist2, covar1="myvar1", parameter=1)
   effectNumber effectName             shortName  include fix   test 
-1 118          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
+1 124          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
   initialValue parm
 1          0   1   
 > myeff <- set_effect(myeff, egoX, covar1="myvar1")
   effectNumber effectName shortName include fix   test  initialValue parm
-1 97           myvar1 ego egoX      TRUE    FALSE FALSE          0   0   
+1 103          myvar1 ego egoX      TRUE    FALSE FALSE          0   0   
 > alg_alg <- set_algorithm_saom(seed=1, n3=50, nsub=2)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
@@ -613,8 +613,8 @@ Total of 266 iteration steps.
 9 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, list(egoX, simX), covar1="mynet2"))
   effectNumber effectName        shortName include fix   test  initialValue
-1 296          mynet2 ego        egoX      TRUE    FALSE FALSE          0  
-2 345          mynet2 similarity simX      TRUE    FALSE FALSE          0  
+1 314          mynet2 ego        egoX      TRUE    FALSE FALSE          0  
+2 363          mynet2 similarity simX      TRUE    FALSE FALSE          0  
   parm
 1 0   
 2 0   
@@ -632,7 +632,7 @@ Total of 266 iteration steps.
 11 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, avSim, depvar="mynet2", covar1="mynet1"))
   effectNumber effectName                shortName include fix   test 
-1 628          mynet2 average similarity avSim     TRUE    FALSE FALSE
+1 646          mynet2 average similarity avSim     TRUE    FALSE FALSE
   initialValue parm
 1          0   0   
    name   effectName                      include fix   test  initialValue parm
@@ -830,7 +830,7 @@ uponly:  mybeh:    all periods
 > (myeff <- set_effect(myeff, avExposure, type="rate", depvar="mybeh",
 +          covar1="mynet", parameter=2))
   effectNumber effectName                            shortName  include fix  
-1 561          average exposure effect on rate mybeh avExposure TRUE    FALSE
+1 579          average exposure effect on rate mybeh avExposure TRUE    FALSE
   test  initialValue parm
 1 FALSE          0   2   
   name  effectName                            include fix   test  initialValue
@@ -878,7 +878,7 @@ Total of 290 iteration steps.
 > myeff <- make_specification(mygroup)
 > myeff <- set_effect(myeff, simX, covar1="cova")
   effectNumber effectName      shortName include fix   test  initialValue parm
-1 345          cova similarity simX      TRUE    FALSE FALSE          0   0   
+1 363          cova similarity simX      TRUE    FALSE FALSE          0   0   
 > alg_alg <- set_algorithm_saom(seed=1293, n3=10, nsub=1)
 > (ans  <- siena(data=mygroup, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
@@ -921,21 +921,21 @@ Total of 285 iteration steps.
 1          0   20  
 > myeff <- set_effect(myeff, outTrunc, parameter=2, include=FALSE)
   effectNumber effectName         shortName include fix   test  initialValue
-1 132          outdegree-trunc(2) outTrunc  FALSE   FALSE FALSE          0  
+1 150          outdegree-trunc(2) outTrunc  FALSE   FALSE FALSE          0  
   parm
 1 2   
 > myeff <- set_interaction(myeff, list(outTrunc, egoX, egoX), covar1=c("",
 +          "smoke", "alc"))
   effectNumber effectName                               shortName include fix  
-1 132          outdegree-trunc(2)                       outTrunc  FALSE   FALSE
-2 296          alc ego                                  egoX      FALSE   FALSE
-3 537          smoke ego                                egoX      FALSE   FALSE
-4 760          smoke ego x alc ego x outdegree-trunc(2) unspInt   TRUE    FALSE
+1 150          outdegree-trunc(2)                       outTrunc  FALSE   FALSE
+2 314          alc ego                                  egoX      FALSE   FALSE
+3 555          smoke ego                                egoX      FALSE   FALSE
+4 778          smoke ego x alc ego x outdegree-trunc(2) unspInt   TRUE    FALSE
   test  initialValue parm effect1 effect2 effect3
 1 FALSE          0   2      0       0       0    
 2 FALSE          0   0      0       0       0    
 3 FALSE          0   0      0       0       0    
-4 FALSE          0   0    132     537     296    
+4 FALSE          0   0    150     555     314    
 > alg_alg <- set_algorithm_saom(seed=1943, n3=20, nsub=1)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
@@ -967,10 +967,10 @@ Total of 297 iteration steps.
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, crprod, depvar="mynet2", covar1="mynet1")
   effectNumber effectName     shortName include fix   test  initialValue parm
-1 784          mynet2: mynet1 crprod    TRUE    FALSE FALSE          0   0   
+1 820          mynet2: mynet1 crprod    TRUE    FALSE FALSE          0   0   
 > myeff <- set_effect(myeff, from, depvar="mynet1", covar1="mynet2")
   effectNumber effectName                        shortName include fix   test 
-1 382          mynet1: from mynet2 agreement (0) from      TRUE    FALSE FALSE
+1 400          mynet1: from mynet2 agreement (0) from      TRUE    FALSE FALSE
   initialValue parm
 1          0   0   
 > (myeff <- includeGMoMStatistics(myeff, from_gmm, depvar='mynet1',
@@ -1690,7 +1690,7 @@ Period 2:
   effectNumber effectName            shortName include fix   test  initialValue
 1  14          reciprocity           recip     TRUE    FALSE FALSE          0  
 2  77          indegree - popularity inPop     TRUE    FALSE FALSE          0  
-3 114          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
+3 123          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
   parm
 1 0   
 2 0   
@@ -1743,7 +1743,7 @@ Effects documentation written to file effects.html .
 > mymodel <- set_effect(mymodel, list(outAct, inPop), depvar="mynet")
   effectNumber effectName            shortName include fix   test  initialValue
 1  77          indegree - popularity inPop     TRUE    FALSE FALSE          0  
-2 114          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
+2 123          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
   parm
 1 0   
 2 0   

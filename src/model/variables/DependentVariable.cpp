@@ -147,6 +147,7 @@ namespace siena
 			string interactionName = pEffectInfo->interactionName1();
 			string interactionName2 = pEffectInfo->interactionName2();
 			string rateType = pEffectInfo->rateType();
+			RateEffectTerm term;
 
 			if (rateType == "covariate")
 			{
@@ -172,6 +173,7 @@ namespace siena
 
 					this->lconstantCovariateParameters[pConstantCovariate] =
 						parameter;
+					term.pConstantCovariate = pConstantCovariate;
 					this->lconstantCovariateScores[pConstantCovariate] = 0;
 					this->lconstantCovariateSumTerm[pConstantCovariate] = 0;
 					this->lconstantCovariateModelBSumTerm[pConstantCovariate] = 0;
@@ -186,6 +188,7 @@ namespace siena
 
 					this->lchangingCovariateParameters[pChangingCovariate] =
 						parameter;
+					term.pChangingCovariate = pChangingCovariate;
 					this->lchangingCovariateScores[pChangingCovariate] = 0;
 					this->lchangingCovariateSumTerm[pChangingCovariate] = 0;
 					this->lchangingCovariateModelBSumTerm[pChangingCovariate] = 0;
@@ -199,6 +202,7 @@ namespace siena
 
 					this->lbehaviorVariableParameters[pBehaviorVariable] =
 						parameter;
+					term.pBehaviorVariable = pBehaviorVariable;
 					this->lbehaviorVariableScores[pBehaviorVariable] = 0;
 					this->lbehaviorVariableSumTerm[pBehaviorVariable] = 0;
 					this->lbehaviorVariableModelBSumTerm[pBehaviorVariable] = 0;
@@ -378,6 +382,7 @@ namespace siena
 				{
 					throw domain_error("Unexpected rate effect " + effectName);
 				}
+				term.pStructuralEffect = this->lstructuralRateEffects.back();
 			}
 			else if (rateType == "diffusion")
 			{
@@ -468,7 +473,9 @@ namespace siena
 						throw domain_error("Unexpected rate effect " + effectName);
 					}
 				}
+				term.pDiffusionEffect = this->ldiffusionRateEffects.back();
 			}
+			this->lrateEffectTerms.push_back(term);
 		}
 		// If there are no rate effects depending on changing covariates,
 		// or behavior variables then the covariate based rates can be calculated
@@ -1731,6 +1738,56 @@ namespace siena
 	double DependentVariable::basicRateDerivative() const
 	{
 		return this->lbasicRateDerivative;
+	}
+
+	/**
+	 * Returns the number of non-basic rate effects of this variable.
+	 */
+	unsigned DependentVariable::rateEffectCount() const
+	{
+		return this->lrateEffectTerms.size();
+	}
+
+	/**
+	 * Returns the statistic r_k(i) of the k-th non-basic rate effect (in the
+	 * order of the Model's rRateEffects for this variable) for actor i in the
+	 * current state. The rate of actor i is
+	 * basic rate * exp(sum_k parameter_k * r_k(i)),
+	 * so r_k(i) is the derivative of log rate(i) with respect to parameter_k.
+	 */
+	double DependentVariable::rateEffectStatistic(unsigned k, int i) const
+	{
+		const RateEffectTerm & term = this->lrateEffectTerms[k];
+		if (term.pConstantCovariate)
+		{
+			return term.pConstantCovariate->value(i);
+		}
+		if (term.pChangingCovariate)
+		{
+			return term.pChangingCovariate->value(i, this->period());
+		}
+		if (term.pBehaviorVariable)
+		{
+			return term.pBehaviorVariable->value(i);
+		}
+		if (term.pStructuralEffect)
+		{
+			return term.pStructuralEffect->statistic(i);
+		}
+		if (term.pDiffusionEffect)
+		{
+			return term.pDiffusionEffect->calculateContribution(i);
+		}
+		throw logic_error("Rate effect without a statistic for maximum "
+			"likelihood estimation");
+	}
+
+	/**
+	 * Returns if the rates of this variable may change within a period.
+	 */
+	bool DependentVariable::rateDependsOnState() const
+	{
+		return !this->constantRates();
 	}
 	double DependentVariable::settingRateScore(string setting) const
 	{

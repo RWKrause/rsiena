@@ -2468,6 +2468,11 @@ The default is to let \\
 may be changed by the user (not in the gui).
 In practice it will be changed only for the purposes of algorithm comparison.
 }
+\adda{In the code, \textit{SimpleRates} is FALSE if there is any rate effect
+other than the basic rates (also if these rates are constant within periods).
+Since version 1.7.2 the scores and derivatives of all rate parameters are then
+those of the complete-data likelihood with $\kappa$ given by (21);
+the formulas are in the document on the C++ score functions (simstats0c).}
 
 Ministeps are interpreted as changes in the chain (procedure \textit{ChangeStep}).
 These changes are made with certain probabilities, and the

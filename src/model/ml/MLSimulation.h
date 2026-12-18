@@ -31,6 +31,7 @@ class MiniStep;
 class Option;
 class DependentVariable;
 class NetworkVariable;
+class EffectInfo;
 
 /**
  * This class provides the functionality necessary for simulating an ML model
@@ -114,6 +115,16 @@ public:
 	// here (for simulations on worker threads sharing the Model).
 	void numberMLSteps(int steps) { this->lnumberMLSteps = steps; }
 
+	// Scores and second derivatives of the complete-data log likelihood
+	// with respect to the rate parameters, if not simpleRates (rate effects
+	// other than the basic rates): computed by updateProbabilities for the
+	// whole chain when scores or derivatives are needed. A rate parameter is
+	// given by the index of its variable and its rate effect, where 0 is the
+	// basic rate of the current period.
+	double rateScore(int variable, const EffectInfo * pEffectInfo) const;
+	double rateDerivative(int variable1, const EffectInfo * pEffectInfo1,
+		int variable2, const EffectInfo * pEffectInfo2) const;
+
 
 private:
 	void setStateBefore(MiniStep * pMiniStep);
@@ -155,6 +166,18 @@ private:
 
 	// A vector of options with missing values in the initial observation
 	std::vector<const Option *> linitialMissingOptions{};
+
+	// For rateScore and rateDerivative: the index of the basic rate of each
+	// variable among the rate parameters (its rate effects follow it), the
+	// number of rate parameters, and the scores and derivatives (row-major).
+	void setUpRateParameters();
+	int rateParameterIndex(int variable, const EffectInfo * pEffectInfo) const;
+	void rateTermsAtState(std::vector<double> * pG, std::vector<double> * pH,
+		bool second) const;
+	std::vector<int> lrateOffsets {};
+	int lrateParameterCount {};
+	std::vector<double> lrateScores {};
+	std::vector<double> lrateDerivatives {};
 };
 
 }

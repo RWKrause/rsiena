@@ -269,7 +269,12 @@ reformatDerivs <- function(z, f, derivList)
     ## current format is a list of vectors of the lower? triangle
     ## of the matrix. Need to be put into a symmetric matrix.
     ## Tricky part is getting the rates in the right place!
-    ## Note that we do not yet deal with rate effects other than the basic
+    ## Per variable the rate effects come first, then the others.
+    ## Without rate effects other than the basic rates (f$simpleRates), the
+    ## C++ code gives one value (the diagonal element) per rate effect.
+    ## Else it gives per rate effect its row of the rate block over all rate
+    ## effects of all variables (the rate parameters of different variables
+    ## are linked by the total rate), which is symmetric as it is.
     ## The sums are formed in base matrices (the S4 Matrix arithmetic per
     ## period and variable was slow) and converted at the end into the same
     ## symmetric Matrix objects as before, with the same values.
@@ -280,6 +285,10 @@ reformatDerivs <- function(z, f, derivList)
 	{
 		dff2[] <- list(dff)
 	}
+	simpleRates <- !isFALSE(f$simpleRates)
+	allRatePos <- which(unlist(lapply(f$myeffects, function(x) x$type)) ==
+		"rate")
+	nRatesAll <- length(allRatePos)
     for (period in 1:nPeriods)
     {
         dffraw <- derivList[[period]]
@@ -295,29 +304,44 @@ reformatDerivs <- function(z, f, derivList)
             ## rows is the number of effects for this variable
             rows <- nrow(f$myeffects[[i]])
             ## nRates is the number of rate effects for this variable
-            ## at present nRates will be the number of periods.
             nRates <- sum(f$myeffects[[i]]$type == 'rate')
             ## nonRates is the number of rows/cols in the objective function
             ## part of the derivative matrix dff.
             nonRates <- rows - nRates
-            ## first put the basic rate for this variable in the right place
-            dffPeriod[cbind(first_index:(first_index + nRates -1),
-                            first_index:(first_index + nRates - 1))] <-
-                                dffraw[rawsub:(rawsub + nRates - 1)]
+            ratePos <- first_index:(first_index + nRates - 1)
+            rateBlock <- NULL
+            if (simpleRates)
+            {
+                ## first put the basic rate for this variable in the right place
+                dffPeriod[cbind(ratePos, ratePos)] <-
+                    dffraw[rawsub:(rawsub + nRates - 1)]
+                rawsub <- rawsub + nRates
+            }
+            else
+            {
+                rateBlock <- matrix(dffraw[rawsub:(rawsub +
+                    nRates * nRatesAll - 1)], nrow=nRates, byrow=TRUE)
+                rawsub <- rawsub + nRates * nRatesAll
+            }
             ##
             ## now the matrix of objective function effects
             ##
             first_index <- first_index + nRates
             ##
-            rawsub <- rawsub + nRates
-            ##
-            dffPeriod[first_index : (first_index + nonRates - 1 ),
-                      first_index : (first_index + nonRates - 1)] <-
-                          dffraw[rawsub:(rawsub + nonRates * nonRates - 1)]
+            if (nonRates > 0)
+            {
+                dffPeriod[first_index : (first_index + nonRates - 1 ),
+                          first_index : (first_index + nonRates - 1)] <-
+                              dffraw[rawsub:(rawsub + nonRates * nonRates - 1)]
+            }
             first_index <- first_index + nonRates
             rawsub <- rawsub + nonRates * nonRates
             dffPeriod <- dffPeriod + t(dffPeriod)
             diag(dffPeriod) <- diag(dffPeriod) / 2
+            if (!simpleRates)
+            {
+                dffPeriod[ratePos, allRatePos] <- rateBlock
+            }
 			if (z$byWave)
 			{
 				dff2[[period]] <- dff2[[period]] - dffPeriod

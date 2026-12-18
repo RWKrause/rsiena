@@ -90,6 +90,44 @@ double StructuralRateEffect::value(int i) const
 
 	throw std::logic_error("Unexpected structural rate effect type");
 }
+
+/**
+ * Returns the statistic of this effect for the given actor: the derivative
+ * of the log of value(i) with respect to the parameter (value(i) is
+ * exp(parameter * statistic(i))). Used for maximum likelihood scores.
+ */
+double StructuralRateEffect::statistic(int i) const
+{
+	Network * pNetwork = this->lpVariable->pNetwork();
+
+	switch (this->ltype)
+	{
+		case OUT_DEGREE_RATE:
+			return identity(pNetwork->outDegree(i));
+		case INVERSE_OUT_DEGREE_RATE:
+			return invertor(pNetwork->outDegree(i));
+		case LOG_OUT_DEGREE_RATE:
+			return logarithmer(pNetwork->outDegree(i));
+		case IN_DEGREE_RATE:
+			return identity(pNetwork->inDegree(i));
+		case INVERSE_IN_DEGREE_RATE:
+			return invertor(pNetwork->inDegree(i));
+		case LOG_IN_DEGREE_RATE:
+			return logarithmer(pNetwork->inDegree(i));
+		case RECIPROCAL_DEGREE_RATE:
+			return identity(
+				((OneModeNetwork *) pNetwork)->reciprocalDegree(i));
+		case INVERSE_RECIPROCAL_DEGREE_RATE:
+			return invertor(
+				((OneModeNetwork *) pNetwork)->reciprocalDegree(i));
+		case LOG_RECIPROCAL_DEGREE_RATE:
+			return logarithmer(
+				((OneModeNetwork *) pNetwork)->reciprocalDegree(i));
+	}
+
+	throw std::logic_error("Unexpected structural rate effect type");
+}
+
 /**
  * Stores the parameter for the structural rate effect.
  */

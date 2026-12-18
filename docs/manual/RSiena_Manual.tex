@@ -10359,6 +10359,14 @@ and
  $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \big( x_{+j} - d \big)$,\\
  where $d$ is the average in-degree across all waves;
 
+ \item {\em in-degree related popularity effect (squared centered)} \texttt{(inPop2)},
+ defined by the sum of
+ the squared centered in-degrees of the others to whom $i$ is tied,\\
+ $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \big( x_{+j} - d \big)^2$,\\
+ where $d$ is the average in-degree across all waves;
+ together with \texttt{inPop.c} this gives a quadratic function
+ of the in-degrees of the alters;
+
  \item {\em in-degree related popularity (sqrt) effect} \texttt{(inPopSqrt)}
  (earlier called {\em popularity of alter (sqrt measure) effect}), defined by the sum of
  the square roots of the in-degrees of the others to whom $i$ is tied,\\
@@ -10400,6 +10408,12 @@ and
  defined by the sum of
  the centered out-degrees of the others to whom $i$ is tied,\\
  $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \big( x_{j+} - d \big)$,\\
+ where $d$ is the average out-degree across all waves;
+
+ \item {\em out-degree related popularity effect (squared centered)} \texttt{(outPop2)},
+ defined by the sum of
+ the squared centered out-degrees of the others to whom $i$ is tied,\\
+ $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \big( x_{j+} - d \big)^2$,\\
  where $d$ is the average out-degree across all waves;
 
  \item {\em out-degree related popularity (sqrt) effect} \texttt{(outPopSqrt)},
@@ -10445,6 +10459,13 @@ and
  $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \sqrt{x^{(r)}_{j}} $, \\
  where the reciprocal degree is defined as above;
 
+ \item {\em reciprocal degree-related popularity effect (squared centered)}
+ \texttt{(reciPop2)}
+ defined by the sum of the squared centered reciprocal degrees
+ of the others to whom $i$ is tied,\\
+ $s^{\rm net}_{i\vit}(x) =  \sum_j x_{ij}\, \big( x^{(r)}_{j} - d \big)^2 $, \\
+ where $d$ is the average reciprocal degree across all waves;
+
  \item[{\hspace*{-1ex}$\bigodot$}] for non-directed networks, the popularity and activity
  effects are taken together as `degree effects',
  since in-degrees and out-degrees are the same in this case;
@@ -10463,6 +10484,11 @@ and
  defined by the sum of
  the cross-product of the actor's out- and centered in-degrees,\\
  $s^{\rm net}_{i\vit}(x) =  x_{i+}\,\big( x_{+i} - d \big)$,\\
+ where $d$ is the average in-degree across all waves;
+
+ \item {\em in-degree related activity effect (squared centered)} \texttt{(inAct2)},
+ defined by the out-degree times the squared centered in-degree of the actor,\\
+ $s^{\rm net}_{i\vit}(x) =  x_{i+}\,\big( x_{+i} - d \big)^2$,\\
  where $d$ is the average in-degree across all waves;
 
  \item {\em in-degree related activity (sqrt) effect}, \texttt{(inActSqrt)}
@@ -10491,6 +10517,16 @@ and
  defined by the out-degree times the centered out-degree of the actor,\\
  $s^{\rm net}_{i\vit}(x) =  x_{i+}\,\big( x_{i+} - d \big)$,\\
  where $d$ is the average out-degree across all waves;
+
+ \item {\em out-degree related activity effect (squared centered)} \texttt{(outAct2)},
+ defined by the out-degree times the squared centered out-degree of the actor,\\
+ $s^{\rm net}_{i\vit}(x) =  x_{i+}\,\big( x_{i+} - d \big)^2$,\\
+ where $d$ is the average out-degree across all waves;
+ together with \texttt{outAct.c} this gives a cubic function of the out-degree;\\
+ the effects \texttt{inPop2}, \texttt{outPop2}, \texttt{inAct2}, \texttt{outAct2},
+ \texttt{reciPop2} and \texttt{reciAct2} can also be used
+ in endowment and creation functions, where the squared centered degree
+ is that of the start (endowment) or the end (creation) of the period;
 
  \item {\em out-degree related activity (sqrt) effect}  \texttt{(outActSqrt)}
  (earlier called {\em out-degree$\,\hat{\ }$(1.5)}), defined by  \\
@@ -10558,6 +10594,12 @@ which means they can be used in interactions  and in endowment and creation func
  where the reciprocal degree is defined as above;\\
  for internal effect parameter $p=2$, it is defined by\\
  $s^{\rm net}_{i\vit}(x) =   x_{i+}\, \sqrt{x^{(r)}_{i}} $ \ ; \\
+
+ \item {\em reciprocal degree-related activity effect (squared centered)}
+ \texttt{(reciAct2)}
+ defined by the degree of $i$ multiplied by $i$'s squared centered reciprocal degree,\\
+ $s^{\rm net}_{i\vit}(x) =   x_{i+}\, \big( x^{(r)}_{i} - d \big)^2 $, \\
+ where $d$ is the average reciprocal degree across all waves;
 
  \item {\em reciprocal degree related activity ego effect} \texttt{(reciAct\_ego)},
  	 defined as the elementary effect version of the
@@ -15357,6 +15399,21 @@ The list of these effects is the following.
 
 \item {\em reciprocated degree effect} \texttt{(recipDeg)}, \\
  $s^{\rm beh}_{i\vit}(x, z) = z_i \sum_j x_{ij}\,x_{ji} $;
+
+ \item {\em squared centered indegree effect} \texttt{(indeg2)}, \\
+ $s^{\rm beh}_{i\vit}(x, z) = z_i \big( x_{+i} - d \big)^2 $,\\
+ where $d$ is the average in-degree across all waves;
+
+ \item {\em squared centered outdegree effect} \texttt{(outdeg2)}, \\
+ $s^{\rm beh}_{i\vit}(x, z) = z_i \big( x_{i+} - d \big)^2 $,\\
+ where $d$ is the average out-degree across all waves;
+
+ \item {\em squared centered reciprocated degree effect} \texttt{(recipDeg2)}, \\
+ $s^{\rm beh}_{i\vit}(x, z) = z_i \big( \sum_j x_{ij}\,x_{ji} - d \big)^2 $,\\
+ where $d$ is the average reciprocated degree across all waves;\\
+ together with \texttt{indeg}, \texttt{outdeg} or \texttt{recipDeg}
+ these give a quadratic function of the degree;
+ they can also be used in endowment and creation functions;
 
 % \item {\em indegree up to $p$ effect}, where $p$ is a constant between 1 and $n-1$,\\
 % $s^{\rm beh}_{i\vit}(x, z) = z_i I\{x_{+i} \leq p\}$,\\

@@ -39,6 +39,8 @@ model/effects/DyadicCovariateDependentNetworkEffect.cpp
 model/effects/InteractionCovariateEffect.cpp
 model/effects/ReciprocalDegreeBehaviorEffect.cpp
 model/effects/OutdegreeActivityEffect.cpp
+model/effects/SquaredDegreeEffect.cpp
+model/effects/SquaredDegreeBehaviorEffect.cpp
 model/effects/AverageDegreeEffect.cpp
 model/effects/TransitiveTriadsEffect.cpp
 model/effects/RecipdegreePopularityEffect.cpp

@@ -107,6 +107,8 @@
 #include "OutdegreeActivityEffect.h"
 #include "OutdegreeActivitySqrtEffect.h"
 #include "OutdegreePopularityEffect.h"
+#include "SquaredDegreeEffect.h"
+#include "SquaredDegreeBehaviorEffect.h"
 #include "OutInDegreeAssortativityEffect.h"
 #include "OutIndegreeBalanceContinuousEffect.h"
 #include "OutOutDegreeAssortativityEffect.h"

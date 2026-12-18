@@ -2189,15 +2189,18 @@ void parseMLScoreSpecs(SEXP EFFECTSLIST, vector<MLScoreSpec> * rSpecs)
 				CHAR(STRING_ELT(VECTOR_ELT(EFFECTS, typeCol), i));
 			if (strcmp(effectType, "rate") == 0)
 			{
-				if (strcmp(effectName, "Rate") != 0)
-				{
-					UNPROTECT(1);
-					throw std::domain_error("Non constant rate effects are not "
-						"yet implemented for maximum likelihood.");
-				}
 				spec.rate = true;
-				spec.group = INTEGER(VECTOR_ELT(EFFECTS, groupCol))[i] - 1;
-				spec.period = INTEGER(VECTOR_ELT(EFFECTS, periodCol))[i] - 1;
+				if (strcmp(effectName, "Rate") == 0)
+				{
+					spec.basicRate = true;
+					spec.group = INTEGER(VECTOR_ELT(EFFECTS, groupCol))[i] - 1;
+					spec.period = INTEGER(VECTOR_ELT(EFFECTS, periodCol))[i] - 1;
+				}
+				else
+				{
+					spec.pEffectInfo = (EffectInfo *) R_ExternalPtrAddr(
+						VECTOR_ELT(VECTOR_ELT(EFFECTS, pointerCol), i));
+				}
 			}
 			else
 			{
@@ -2214,6 +2217,10 @@ void parseMLScoreSpecs(SEXP EFFECTSLIST, vector<MLScoreSpec> * rSpecs)
 /**
  * The scores and (for each non-rate effect, its row of) derivatives, in the
  * order of the specs; rates of other periods or groups give 0.
+ * With rate effects other than the basic rates (not simpleRates), each rate
+ * spec has as its derivatives the row over all rate specs (of all variables,
+ * in the order of the specs) of the rate block of the derivative matrix,
+ * instead of its diagonal element.
  */
 void computeMLScores(const vector<MLScoreSpec> & rSpecs, int period,
 	int group, const MLSimulation * pMLSimulation,
@@ -2221,6 +2228,59 @@ void computeMLScores(const vector<MLScoreSpec> & rSpecs, int period,
 {
 	int storescore = 0;
 	int storederiv = 0;
+	if (!pMLSimulation->simpleRates())
+	{
+		// the rate parameter of each rate spec: variable and effect, or
+		// variable -1 for the basic rate of another period or group
+		vector<int> rateVariables;
+		vector<const EffectInfo *> rateEffects;
+		for (unsigned s = 0; s < rSpecs.size(); s++)
+		{
+			const MLScoreSpec & spec = rSpecs[s];
+			if (spec.rate)
+			{
+				int variable =
+					pMLSimulation->pVariable(spec.networkName)->id();
+				if (spec.basicRate &&
+					(spec.period != period || spec.group != group))
+				{
+					variable = -1;
+				}
+				rateVariables.push_back(variable);
+				rateEffects.push_back(spec.pEffectInfo);
+			}
+		}
+		bool derivatives = pMLSimulation->needDerivatives();
+		unsigned rateNo = 0;
+		for (unsigned s = 0; s < rSpecs.size(); s++)
+		{
+			const MLScoreSpec & spec = rSpecs[s];
+			if (spec.rate)
+			{
+				int variable = rateVariables[rateNo];
+				(*rscore)[storescore++] = variable < 0 ? 0 :
+					pMLSimulation->rateScore(variable, spec.pEffectInfo);
+				for (unsigned t = 0; t < rateVariables.size(); t++)
+				{
+					(*rderiv)[storederiv++] =
+						(!derivatives || variable < 0 || rateVariables[t] < 0) ?
+						0 : pMLSimulation->rateDerivative(variable,
+							spec.pEffectInfo, rateVariables[t], rateEffects[t]);
+				}
+				rateNo++;
+			}
+			else
+			{
+				(*rscore)[storescore++] = pMLSimulation->score(spec.pEffectInfo);
+				for (unsigned j = 0; j < spec.derivativeEffects.size(); j++)
+				{
+					(*rderiv)[storederiv++] = pMLSimulation->derivative(
+						spec.pEffectInfo, spec.derivativeEffects[j]);
+				}
+			}
+		}
+		return;
+	}
 	for (unsigned s = 0; s < rSpecs.size(); s++)
 	{
 		const MLScoreSpec & spec = rSpecs[s];

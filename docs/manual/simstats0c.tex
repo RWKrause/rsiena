@@ -436,8 +436,62 @@ v_{rk_1k_2}&= \sum_{m=1}^M \left [  \left( \sum_{a, \nnm{delta}_a}
  D_{jk}&=\frac{1}{R}\sum_{r=1}^R v_{rjk}
 \end{align*}
 
-Note that non-basic rate effects are not allowed in the maximum likelihood
-case and basic rate effects are uncorrelated with all other effects.
+The basic rate formula above holds if all rate effects are basic rates
+(\textit{SimpleRates}); the rate parameters are then uncorrelated with all other
+effects.
+
+\paragraph{Rate effects other than the basic rates (since 1.7.2).}
+If there are other rate effects (not \textit{SimpleRates}), the complete-data
+log likelihood of a chain of $R$ ministeps for the rate parameters
+is, as computed by \texttt{calculateLikelihood} and following
+(21) in Snijders, Koskinen and Schweinberger (2010) with $t_2 - t_1 = 1$,
+\[
+\ell = \sum_{r=1}^R \log\frac{\lambda_{i_r}(x_r)}{\lambda(x_r)}
+ - \log\lambda(x_R) - \tfrac12\log(2\pi s) - \frac{(1-\mu)^2}{2s},
+\quad \mu = \sum_r \frac{1}{\lambda(x_r)}, \quad
+s = \sum_r \frac{1}{\lambda(x_r)^2},
+\]
+where $x_r$ is the state before ministep $r$ (all ministeps, also the
+structurally determined ones), $x_R$ the final state, $i_r$ the ego of
+ministep $r$, and $\lambda(x)$ the total rate over all actors and all
+dependent variables. The rate of actor $i$ of variable $v$ is
+$\lambda_{vi} = \rho_v \exp(\sum_k \alpha_k r_{ik}(x))$.
+For a rate parameter $\theta$ let $d_{i\theta} = \partial \log\lambda_{vi}/\partial\theta$
+($1/\rho_v$ for the basic rate, $r_{ik}$ for $\alpha_k$; 0 for actors of other variables),
+$G_\theta(x) = \sum_i \lambda_i d_{i\theta}$ and
+$H_{\theta\eta}(x) = \partial^2\lambda(x)/\partial\theta\partial\eta$
+($0$ for two basic rates, $G_{\alpha_k}/\rho_v$ for $\rho_v$ and $\alpha_k$,
+$\sum_i \lambda_i r_{ik} r_{il}$ for $\alpha_k$ and $\alpha_l$ of the same variable,
+$0$ for parameters of different variables).
+With $rr_r = 1/\lambda(x_r)$, the score is
+\[
+\frac{\partial \ell}{\partial\theta} = \sum_r \bigl( d_{i_r\theta}(x_r) - rr_r G_\theta(x_r)\bigr)
+ - rr_R G_\theta(x_R) + f_\mu \mu_\theta + f_s s_\theta ,
+\]
+where $\mu_\theta = -\sum_r rr_r^2 G_\theta(x_r)$,
+$s_\theta = -2\sum_r rr_r^3 G_\theta(x_r)$,
+$f_\mu = (1-\mu)/s$ and $f_s = -1/(2s) + (1-\mu)^2/(2s^2)$.
+The second derivatives are
+\begin{align*}
+\frac{\partial^2 \ell}{\partial\theta\partial\eta} &=
+ \sum_r \Bigl( \partial_\eta d_{i_r\theta} - rr_r H_{\theta\eta} + rr_r^2 G_\theta G_\eta \Bigr)
+ + rr_R^2 G_\theta G_\eta - rr_R H_{\theta\eta} \\
+ &\quad + f_{\mu\mu}\mu_\theta\mu_\eta + f_{\mu s}(\mu_\theta s_\eta + \mu_\eta s_\theta)
+ + f_{ss} s_\theta s_\eta + f_\mu \mu_{\theta\eta} + f_s s_{\theta\eta},
+\end{align*}
+with $\partial_\eta d_{i\theta} = -1/\rho_v^2$ for $\theta = \eta = \rho_v$ and 0 otherwise,
+$\mu_{\theta\eta} = \sum_r (2 rr_r^3 G_\theta G_\eta - rr_r^2 H_{\theta\eta})$,
+$s_{\theta\eta} = \sum_r (6 rr_r^4 G_\theta G_\eta - 2 rr_r^3 H_{\theta\eta})$,
+$f_{\mu\mu} = -1/s$, $f_{\mu s} = -(1-\mu)/s^2$ and
+$f_{ss} = 1/(2s^2) - (1-\mu)^2/s^3$.
+The rate parameters are uncorrelated with the objective function parameters in
+the complete data, but the rate parameters of different dependent variables are
+not, because they are linked by $\lambda(x)$. Each rate effect then gives the row
+of this rate block over all rate effects of all variables
+(\texttt{MLSimulation::updateProbabilities}, \texttt{computeMLScores},
+\texttt{reformatDerivs}). This is not implemented for settings and for
+symmetric networks of model type B. The test \texttt{tests/ml\_rate\_effects.R}
+compares the scores and second derivatives with numerical derivatives of $\ell$.
 
 \subsection{Symmetric network scores}
 \label{sec:symScores}

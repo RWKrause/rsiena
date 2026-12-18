@@ -10,6 +10,7 @@
  * The Metropolis-Hastings steps are extensively documented
  * in Siena_algorithms.pdf
  *****************************************************************************/
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 #include <cmath>
@@ -191,6 +192,38 @@ void MLSimulation::updateProbabilities(Chain * pChain,
 	{
 		counts[i] = 0;
 	}
+
+	// With rate effects other than the basic rates (not simpleRates), the
+	// scores and derivatives for the rate parameters are those of the
+	// complete-data log likelihood
+	//   sum_r log(lambda_{i_r}(x_r) / lambda(x_r)) + log(1 / lambda(x_R))
+	//   + log phi((1 - mu) / sigma) - log(sigma),
+	// with mu = sum_r 1/lambda(x_r) and sigma^2 = sum_r 1/lambda(x_r)^2,
+	// equation (21) of Snijders, Koskinen and Schweinberger (2010), as
+	// calculateLikelihood computes it. They need the whole chain.
+	bool rateTerms = !this->simpleRates() &&
+		(this->needScores() || this->needDerivatives()) &&
+		pFirstMiniStep == pChain->pFirst()->pNext() &&
+		pLastMiniStep == pChain->pLast()->pPrevious();
+	bool rateSecond = rateTerms && this->needDerivatives();
+	int K = 0;
+	std::vector<double> G, H, mu1, s1, mu2, s2;
+	double mu = 0;
+	double s = 0;
+	if (rateTerms)
+	{
+		this->setUpRateParameters();
+		K = this->lrateParameterCount;
+		this->lrateScores.assign(K, 0.0);
+		this->lrateDerivatives.assign(rateSecond ? K * K : 0, 0.0);
+		G.assign(K, 0.0);
+		H.assign(rateSecond ? K * K : 0, 0.0);
+		mu1.assign(K, 0.0);
+		s1.assign(K, 0.0);
+		mu2.assign(rateSecond ? K * K : 0, 0.0);
+		s2.assign(rateSecond ? K * K : 0, 0.0);
+	}
+
 	while (!done)
     {
     	DependentVariable * pVariable =
@@ -203,6 +236,50 @@ void MLSimulation::updateProbabilities(Chain * pChain,
 		if (!pVariable->structural(pMiniStep))
 		{
 			counts[pMiniStep->variableId()] ++;
+		}
+
+		if (rateTerms)
+		{
+			double rr = reciprocalTotalRate;
+			double rr2 = rr * rr;
+			double rr3 = rr2 * rr;
+			mu += rr;
+			s += rr2;
+			this->rateTermsAtState(&G, &H, rateSecond);
+			for (int p = 0; p < K; p++)
+			{
+				this->lrateScores[p] -= rr * G[p];
+				mu1[p] -= rr2 * G[p];
+				s1[p] -= 2 * rr3 * G[p];
+			}
+			// log lambda_{i_r} of the ego of the ministep
+			int v = pMiniStep->variableId();
+			int offset = this->lrateOffsets[v];
+			int ego = pMiniStep->ego();
+			double basicRate = pVariable->basicRate();
+			this->lrateScores[offset] += 1 / basicRate;
+			for (unsigned k = 0; k < pVariable->rateEffectCount(); k++)
+			{
+				this->lrateScores[offset + 1 + k] +=
+					pVariable->rateEffectStatistic(k, ego);
+			}
+			if (rateSecond)
+			{
+				double rr4 = rr2 * rr2;
+				this->lrateDerivatives[offset * K + offset] -=
+					1 / (basicRate * basicRate);
+				for (int p = 0; p < K; p++)
+				{
+					for (int q = 0; q < K; q++)
+					{
+						double gg = G[p] * G[q];
+						double h = H[p * K + q];
+						this->lrateDerivatives[p * K + q] += rr2 * gg - rr * h;
+						mu2[p * K + q] += 2 * rr3 * gg - rr2 * h;
+						s2[p * K + q] += 6 * rr4 * gg - 2 * rr3 * h;
+					}
+				}
+			}
 		}
 		pMiniStep->reciprocalRate(reciprocalTotalRate);
 		pMiniStep->logOptionSetProbability(fastLog(rate * reciprocalTotalRate));
@@ -239,6 +316,212 @@ void MLSimulation::updateProbabilities(Chain * pChain,
 	this->calculateRates();
 	pChain->finalReciprocalRate(1 / this->grandTotalRate());
 
+	if (rateTerms)
+	{
+		// log(1 / lambda(x_R)) of the final state
+		double rr = 1 / this->grandTotalRate();
+		this->rateTermsAtState(&G, &H, rateSecond);
+		for (int p = 0; p < K; p++)
+		{
+			this->lrateScores[p] -= rr * G[p];
+		}
+		if (rateSecond)
+		{
+			for (int p = 0; p < K; p++)
+			{
+				for (int q = 0; q < K; q++)
+				{
+					this->lrateDerivatives[p * K + q] +=
+						rr * rr * G[p] * G[q] - rr * H[p * K + q];
+				}
+			}
+		}
+		// f(mu, s) = -log(s) / 2 - (1 - mu)^2 / (2 s), s = sigma^2
+		double d = 1 - mu;
+		double fMu = d / s;
+		double fS = -1 / (2 * s) + d * d / (2 * s * s);
+		for (int p = 0; p < K; p++)
+		{
+			this->lrateScores[p] += fMu * mu1[p] + fS * s1[p];
+		}
+		if (rateSecond)
+		{
+			double fMuMu = -1 / s;
+			double fMuS = -d / (s * s);
+			double fSS = 1 / (2 * s * s) - d * d / (s * s * s);
+			for (int p = 0; p < K; p++)
+			{
+				for (int q = 0; q < K; q++)
+				{
+					this->lrateDerivatives[p * K + q] +=
+						fMuMu * mu1[p] * mu1[q] +
+						fMuS * (mu1[p] * s1[q] + mu1[q] * s1[p]) +
+						fSS * s1[p] * s1[q] +
+						fMu * mu2[p * K + q] + fS * s2[p * K + q];
+				}
+			}
+		}
+	}
+}
+
+/**
+ * Sets up the indices of the rate parameters for rateScore and
+ * rateDerivative: per variable its basic rate and then its rate effects.
+ */
+void MLSimulation::setUpRateParameters()
+{
+	this->lrateOffsets.assign(this->lvariables.size(), 0);
+	int count = 0;
+	for (unsigned v = 0; v < this->lvariables.size(); v++)
+	{
+		const DependentVariable * pVariable = this->lvariables[v];
+		if (pVariable->symmetric() && pVariable->networkModelTypeB())
+		{
+			throw std::domain_error("Rate effects other than the basic "
+				"rates are not implemented for maximum likelihood with "
+				"symmetric networks of model type B.");
+		}
+		if (pVariable->numberSettings() > 0)
+		{
+			throw std::domain_error("Rate effects other than the basic "
+				"rates are not implemented for maximum likelihood with "
+				"settings.");
+		}
+		this->lrateOffsets[v] = count;
+		count += 1 + pVariable->rateEffectCount();
+	}
+	this->lrateParameterCount = count;
+}
+
+/**
+ * Stores in G the derivatives of the total rate lambda(x) of the current
+ * state with respect to the rate parameters, and (if second) in H the
+ * second derivatives (row-major).
+ */
+void MLSimulation::rateTermsAtState(std::vector<double> * pG,
+	std::vector<double> * pH, bool second) const
+{
+	int K = this->lrateParameterCount;
+	std::vector<double> & G = *pG;
+	std::vector<double> & H = *pH;
+	std::fill(G.begin(), G.end(), 0.0);
+	if (second)
+	{
+		std::fill(H.begin(), H.end(), 0.0);
+	}
+	std::vector<double> r;
+	for (unsigned v = 0; v < this->lvariables.size(); v++)
+	{
+		const DependentVariable * pVariable = this->lvariables[v];
+		int offset = this->lrateOffsets[v];
+		unsigned nk = pVariable->rateEffectCount();
+		double basicRate = pVariable->basicRate();
+		// rate(i) is linear in the basic rate
+		G[offset] = pVariable->totalRate() / basicRate;
+		if (nk == 0)
+		{
+			continue;
+		}
+		r.assign(nk, 0.0);
+		const double * rates = pVariable->rates();
+		for (int i = 0; i < pVariable->n(); i++)
+		{
+			double lambda = rates[i];
+			if (lambda == 0)
+			{
+				continue;
+			}
+			for (unsigned k = 0; k < nk; k++)
+			{
+				r[k] = pVariable->rateEffectStatistic(k, i);
+				G[offset + 1 + k] += lambda * r[k];
+			}
+			if (second)
+			{
+				for (unsigned k = 0; k < nk; k++)
+				{
+					for (unsigned l = 0; l <= k; l++)
+					{
+						H[(offset + 1 + k) * K + offset + 1 + l] +=
+							lambda * r[k] * r[l];
+					}
+				}
+			}
+		}
+		if (second)
+		{
+			for (unsigned k = 0; k < nk; k++)
+			{
+				// the basic rate and rate effect k
+				H[offset * K + offset + 1 + k] = G[offset + 1 + k] / basicRate;
+				H[(offset + 1 + k) * K + offset] = G[offset + 1 + k] / basicRate;
+				for (unsigned l = 0; l < k; l++)
+				{
+					H[(offset + 1 + l) * K + offset + 1 + k] =
+						H[(offset + 1 + k) * K + offset + 1 + l];
+				}
+			}
+		}
+	}
+}
+
+/**
+ * Returns the index of a rate parameter (0 for the basic rate) of the
+ * given variable, or -1 if the effect is not a rate effect of it.
+ */
+int MLSimulation::rateParameterIndex(int variable,
+	const EffectInfo * pEffectInfo) const
+{
+	int offset = this->lrateOffsets[variable];
+	if (!pEffectInfo)
+	{
+		return offset;
+	}
+	const vector<EffectInfo *> & rRateEffects =
+		this->pModel()->rRateEffects(this->lvariables[variable]->name());
+	for (unsigned k = 0; k < rRateEffects.size(); k++)
+	{
+		if (rRateEffects[k] == pEffectInfo)
+		{
+			return offset + 1 + k;
+		}
+	}
+	return -1;
+}
+
+/**
+ * Returns the score of a rate parameter; see updateProbabilities.
+ */
+double MLSimulation::rateScore(int variable,
+	const EffectInfo * pEffectInfo) const
+{
+	int p = this->rateParameterIndex(variable, pEffectInfo);
+	if (p < 0 || (unsigned) p >= this->lrateScores.size())
+	{
+		throw std::logic_error("No maximum likelihood score for this rate "
+			"parameter");
+	}
+	return this->lrateScores[p];
+}
+
+/**
+ * Returns the second derivative of the complete-data log likelihood with
+ * respect to two rate parameters; see updateProbabilities.
+ */
+double MLSimulation::rateDerivative(int variable1,
+	const EffectInfo * pEffectInfo1, int variable2,
+	const EffectInfo * pEffectInfo2) const
+{
+	int p = this->rateParameterIndex(variable1, pEffectInfo1);
+	int q = this->rateParameterIndex(variable2, pEffectInfo2);
+	int K = this->lrateParameterCount;
+	if (p < 0 || q < 0 ||
+		(unsigned) (p * K + q) >= this->lrateDerivatives.size())
+	{
+		throw std::logic_error("No maximum likelihood derivative for these "
+			"rate parameters");
+	}
+	return this->lrateDerivatives[p * K + q];
 }
 
 /**

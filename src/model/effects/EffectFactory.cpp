@@ -400,6 +400,36 @@ Effect * EffectFactory::createEffect(const EffectInfo * pEffectInfo) const
 	{
 		pEffect = new OutdegreeActivitySqrtEffect(pEffectInfo);
 	}
+	else if (effectName == "outAct2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::OUT_ACT);
+	}
+	else if (effectName == "inAct2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::IN_ACT);
+	}
+	else if (effectName == "inPop2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::IN_POP);
+	}
+	else if (effectName == "outPop2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::OUT_POP);
+	}
+	else if (effectName == "reciAct2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::RECI_ACT);
+	}
+	else if (effectName == "reciPop2")
+	{
+		pEffect = new SquaredDegreeEffect(pEffectInfo,
+			SquaredDegreeEffect::RECI_POP);
+	}
 	else if (effectName == "reciAct")
 	{
 		pEffect = new RecipdegreeActivityEffect(pEffectInfo);
@@ -2218,6 +2248,21 @@ Effect * EffectFactory::createEffect(const EffectInfo * pEffectInfo) const
 		{
 			pEffect = new OutdegreeEffect(pEffectInfo);
 		}
+	}
+	else if (effectName == "outdeg2")
+	{
+		pEffect = new SquaredDegreeBehaviorEffect(pEffectInfo,
+			SquaredDegreeBehaviorEffect::OUT_DEGREE);
+	}
+	else if (effectName == "indeg2")
+	{
+		pEffect = new SquaredDegreeBehaviorEffect(pEffectInfo,
+			SquaredDegreeBehaviorEffect::IN_DEGREE);
+	}
+	else if (effectName == "recipDeg2")
+	{
+		pEffect = new SquaredDegreeBehaviorEffect(pEffectInfo,
+			SquaredDegreeBehaviorEffect::RECIPROCAL_DEGREE);
 	}
 	else if (effectName == "outdegSqrt")
 	{

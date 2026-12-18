@@ -63,6 +63,7 @@ public:
 	virtual ~StructuralRateEffect();
 
 	double value(int i) const;
+	double statistic(int i) const;
 	void parameter(double parameterValue);
 	double parameter() const;
 

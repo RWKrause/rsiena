@@ -197,6 +197,14 @@ public:
 	void calculateMaximumLikelihoodRateDerivatives(int activeMiniStepCount);
 	double basicRateDerivative() const;
 
+	// The number of non-basic rate effects (in the order of the Model's
+	// rRateEffects for this variable), and the statistic r_k(i) of effect k
+	// for actor i in the current state: the derivative of log rate(i) with
+	// respect to the parameter of effect k. For maximum likelihood.
+	unsigned rateEffectCount() const;
+	double rateEffectStatistic(unsigned k, int i) const;
+	bool rateDependsOnState() const;
+
 	void incrementAcceptances(int stepType);
 	void incrementRejections(int stepType);
 	void incrementAborts(int stepType);
@@ -290,6 +298,18 @@ private:
 
 	// The diffusion rate effects.
 	std::vector<DiffusionRateEffect *> ldiffusionRateEffects;
+
+	// What rateEffectStatistic needs, per rate effect in the order of the
+	// Model's rRateEffects (one of the pointers is set).
+	struct RateEffectTerm
+	{
+		const ConstantCovariate * pConstantCovariate {};
+		const ChangingCovariate * pChangingCovariate {};
+		const BehaviorVariable * pBehaviorVariable {};
+		const StructuralRateEffect * pStructuralEffect {};
+		DiffusionRateEffect * pDiffusionEffect {};
+	};
+	std::vector<RateEffectTerm> lrateEffectTerms;
 
 	// The evaluation function for this variable
 	Function * lpEvaluationFunction;

@@ -3,6 +3,19 @@
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change
 results, kept apart so that they can be checked separately.
 
+## Effects
+
+  * New network effects with squared centered degrees: `outAct2`, `inAct2`,
+    `inPop2`, `outPop2`, `reciAct2` and `reciPop2`. The tie statistic is the
+    square of that of the centered effect (`outAct.c` etc.), for example
+    `outAct2`: s_i = x_{i+} (x_{i+} - d)^2, with d the average out-degree
+    over all waves; for the reciprocated degree d is the average reciprocated
+    degree. They can be used in evaluation, endowment and creation functions.
+  * New behavior effects `outdeg2`, `indeg2` and `recipDeg2`:
+    s_i = z_i (degree_i - d)^2, with the degree centered by its average over
+    all waves; also for endowment and creation functions.
+    Test in `tests/squared_degree_effects.R`.
+
 ## Functionality
 
   * `sienaGOF()` and `test_gof()` work for results of `multi_siena()`
@@ -13,6 +26,18 @@ results, kept apart so that they can be checked separately.
     `multi_siena`). Simulation of one group is in the new internal function
     `bayesSimulateGroup()`, also used by `simulate.sienaBayesFit()`. Test in
     `tests/gof_multi_siena.R`.
+  * Maximum likelihood estimation (`maxlike = TRUE`) allows rate effects
+    other than the basic rates (covariate, behavior, degree and diffusion
+    rate effects such as `RateX`, `outRate`, `outRateLog`). The scores and
+    the derivative matrix of the rate parameters are those of the
+    complete-data likelihood with the normal approximation (21) of Snijders,
+    Koskinen and Schweinberger (2010), which the Metropolis-Hastings steps
+    and the likelihood already used; before, the C++ code stopped with "Non
+    constant rate effects are not yet implemented for maximum likelihood".
+    This also makes `multi_siena()` work with these effects when it needs
+    scores (`storeScores = TRUE`, incidental basic rates). Not for settings
+    or symmetric networks of model type B. Models with only basic rates
+    give the same results as before. Test in `tests/ml_rate_effects.R`.
 
 ## Bug corrections
 
