@@ -1184,3 +1184,24 @@ corrected in 1.7.2). Classified:
   statistics), while the statistic is the out-star term only.
 Question: should these be documented as elementary (and `XXW`'s statistic
 corrected), or should the code count the whole change?
+
+## 15. `multi_siena(priorSigmaFromPrewarm=TRUE)`: the scaling of the prior
+
+`priorSigma` (the scale matrix of the inverse Wishart prior of Sigma) is
+taken from the pre-warming phase: after each pre-warming cycle the
+covariance matrix between the groups of the current varying parameters is
+computed; the average over the cycles is multiplied by `reductionFactor`
+(default 0.5) and 0.01 is added to the variances. With `priorRatesFromData`
+1 or 2 the rates keep their prior from the data
+(`setPriorSigmaFromPrewarm()` in `R/multi_siena.r`).
+
+The factor `reductionFactor` was chosen by analogy with the prior of the
+rates from the data: the between-group covariance of the draws also
+contains the posterior uncertainty of the group parameters, so it is too
+large as an estimate of Sigma. The ridge of 0.01 keeps the matrix positive
+definite (for example a parameter that hardly varies in the pre-warming
+phase). Neither has been checked in simulations.
+Questions: is `reductionFactor` the right scaling (or should the posterior
+variance of the groups be subtracted, or no reduction at all)? Is 0.01
+suitable for parameters on very different scales? Since the prior then
+depends on the data, should `priorDf` be raised or lowered with it?
