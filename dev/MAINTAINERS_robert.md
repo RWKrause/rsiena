@@ -30,6 +30,7 @@ checks is in section 5.
 | 1.6 | Actor statistics of endowment effects differ from the targets | internal functions | no |
 | 1.7 | `XRecip`: two identical branches (now one; the question remains) | code clarity | no |
 | 1.8 | `totGwdspFFAlt`, `totGwdspFBAlt`: two identical branches | **done** | no |
+| 1.9 | `transTrip2` marked dyadic, but tie statistic (two-paths) differs from change statistic (in-stars) | **potential bug** | yes, for interactions with `transTrip2` |
 | 2.1 | TODO 14: change contributions for `interpret_size()` ignore restrictions | feature | `interpret_size()` |
 | 2.2 | TODO 15: no change contributions for endowment and creation effects | feature | no |
 | 2.3 | TODO 16: no derivatives for symmetric model types 4 to 6 in ML | **ML diverges** | yes |
@@ -49,7 +50,8 @@ checks is in section 5.
 | 13.5 | Small points: basic rate score divides by 0 with settings (unused); `susceptCovar` name in `DependentVariable` | information | no |
 | 13.6 | Generic alter functions in the simulated state (GMoM): support everywhere or refuse? | question | no (no GMoM effect uses them) |
 | 13.7 | `IntAlterFunction::intValue` never called | dead code | no |
-| 13.8 | `homXTransTrip` mixed version does not check the ego for a missing value | question | possibly, with missing data || 14.1 | New effect `constraint_alter0`: change statistic is not the difference of its statistic | new effect question | for this effect |
+| 13.8 | `homXTransTrip` mixed version does not check the ego for a missing value | question | possibly, with missing data |
+| 14.1 | New effect `constraint_alter0`: change statistic is not the difference of its statistic | new effect question | for this effect |
 | 14.2 | New constraint effects: value for actors without contacts (now 0) | new effect question | for these effects |
 | 14.3 | Endowment/creation targets of nonlinear effects: tie statistic or change statistic | new effect question | for these effects |
 | 14.4 | `avXAlt` family listed for symmetric networks, always fails | data question | remove the rows? |
@@ -349,6 +351,42 @@ to 101 (two-path table forward, in-star table backward), so both branches
 are right. Harmless; the `if` can go.
 
 **Done.** The `if` is gone (it caused a compiler warning, section 6).
+
+### 1.9 `transTrip2`: marked dyadic, but its tie statistic does not match its change statistic (potential bug)
+
+**Where:** `src/model/effects/TransitiveTripletsEffect.cpp`, lines 38 to 60;
+`data/allEffects.csv`, row of `transTrip2` (`interactionType` = `dyadic`).
+
+```cpp
+// calculateContribution(alter)
+if (ltwoPath) contribution += this->pTwoPathTable()->get(alter);
+if (ltwoInStar) contribution += this->pInStarTable()->get(alter);
+
+// tieStatistic(alter)
+return this->pTwoPathTable()->get(alter);
+```
+
+**What it refers to.** `transTrip2` is `TransitiveTripletsEffect` with only
+the in-star part: its change statistic for i -> j is IS_ij, the number of h
+with i -> h and j -> h. Its tie statistic is TP_ij, the number of two-paths
+i -> h -> j, whatever the flags. For the main effect this does no harm: both
+Σ_j x_ij TP_ij and Σ_j x_ij IS_ij count the transitive triplets of i.
+
+It does matter in an interaction. Because `transTrip2` is marked `dyadic`,
+`includeInteraction()` accepts `recip` × `transTrip2`. In
+`NetworkInteractionEffect` the change statistic is the product of the change
+statistics, x_ji · IS_ij, but the target statistic is Σ x_ij · x_ji · TP_ij,
+the product of the tie statistics. That target is the count of `transRecTrip`,
+not of the configuration being simulated. So the statistic does not fit the
+effect, and estimates of such interactions are probably poor or misleading.
+`transTrip1` (TP only) and `transTrip` itself (not dyadic) are not affected.
+
+**Not checked** by simulation; found by reading the code.
+
+**Suggestion.** Let `tieStatistic` follow the flags: TP_ij for `transTrip1`,
+IS_ij for `transTrip2`. For `transTrip` it can stay TP_ij, because that effect
+is not dyadic. This changes results of interactions with `transTrip2`, so it
+belongs in branch 1.7.2 (section 15).
 
 ## 2. TODO notes in the code
 
