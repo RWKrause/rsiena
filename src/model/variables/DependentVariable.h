@@ -212,6 +212,23 @@ public:
 	// change" (see logMeanExpObjective), and c is a constant.
 	bool objectiveRate() const { return this->lpObjectiveRateEffect != 0; }
 	double objectiveRateValue(int i) const { return this->lobjectiveValues[i]; }
+	// The effects of the objective function, and the first and second
+	// derivatives of V_i with respect to their parameters (for the state for
+	// which calculateRates was called; only if scores or derivatives,
+	// respectively, are needed)
+	const std::vector<const EffectInfo *> & objectiveRateEffects();
+	const EffectInfo * pObjectiveRateEffect() const
+		{ return this->lpObjectiveRateEffect; }
+	const double * objectiveRateGradient(int i) const
+	{
+		return this->lobjectiveGradients.data() +
+			i * this->lobjectiveEffects.size();
+	}
+	const double * objectiveRateHessian(int i) const
+	{
+		return this->lobjectiveHessians.data() +
+			i * this->lobjectiveEffects.size() * this->lobjectiveEffects.size();
+	}
 	void calculateObjectiveRateValues();
 
 	void incrementAcceptances(int stepType);
@@ -233,8 +250,11 @@ protected:
 	 * If gradient is not null, it receives the derivatives of V_i with respect
 	 * to the parameters of the evaluation, endowment and creation effects (in
 	 * this order): the expected change statistics of the choice of the actor.
+	 * If hessian is not null, it receives the second derivatives (row-major):
+	 * the covariances of the change statistics of the choice of the actor.
 	 */
-	virtual double logMeanExpObjective(int actor, double * gradient) = 0;
+	virtual double logMeanExpObjective(int actor, double * gradient,
+		double * hessian = 0) = 0;
 
 	/**
 	 * Finds the actors whose options may have other objective function changes
@@ -357,6 +377,8 @@ private:
 	std::vector<double> lobjectiveValues;
 	// The gradients of V_i: actors x effects (evaluation, endowment, creation)
 	std::vector<double> lobjectiveGradients;
+	// The second derivatives of V_i: actors x effects x effects
+	std::vector<double> lobjectiveHessians;
 	std::vector<const EffectInfo *> lobjectiveEffects;
 	// The modification counts of all variables for which the values (and
 	// gradients) were calculated
@@ -364,6 +386,7 @@ private:
 	std::vector<char> laffectedActors;
 	bool lobjectiveValuesValid {};
 	bool lobjectiveGradientsValid {};
+	bool lobjectiveHessiansValid {};
 	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter
 	double lobjectiveSumTerm {};
 	std::vector<double> lobjectiveGradientSumTerms;

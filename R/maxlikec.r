@@ -289,6 +289,23 @@ reformatDerivs <- function(z, f, derivList)
 	allRatePos <- which(unlist(lapply(f$myeffects, function(x) x$type)) ==
 		"rate")
 	nRatesAll <- length(allRatePos)
+	## With objective-dependent rates (effects objRate, objRateSq) the C++ code
+	## adds at the end the elements s < t (by row) for a rate effect and an
+	## effect of an objective function, and for effects of the objective
+	## functions of different variables.
+	objectiveRates <- any(unlist(lapply(f$myeffects, function(x)
+		x$type == "rate" & x$shortName %in% c("objRate", "objRateSq"))))
+	if (objectiveRates)
+	{
+		isRate <- seq_len(z$pp) %in% allRatePos
+		variable <- rep(seq_along(f$myeffects),
+			vapply(f$myeffects, nrow, 1L))
+		## column, row: by row of the derivative matrix
+		further <- which(outer(isRate, isRate, "!=") |
+			(outer(!isRate, !isRate, "&") & outer(variable, variable, "!=")),
+			arr.ind = TRUE)
+		further <- further[further[, 1] > further[, 2], 2:1, drop = FALSE]
+	}
     for (period in 1:nPeriods)
     {
         dffraw <- derivList[[period]]
@@ -348,6 +365,18 @@ reformatDerivs <- function(z, f, derivList)
 			}
             dff <- dff - dffPeriod
         }
+		if (objectiveRates && nrow(further) > 0)
+		{
+			dffPeriod <- matrix(0, nrow = z$pp, ncol = z$pp)
+			dffPeriod[further] <-
+				dffraw[rawsub:(rawsub + nrow(further) - 1)]
+			dffPeriod <- dffPeriod + t(dffPeriod)
+			if (z$byWave)
+			{
+				dff2[[period]] <- dff2[[period]] - dffPeriod
+			}
+			dff <- dff - dffPeriod
+		}
     }
 	## One Matrix operation on the zero matrix as before, so that the class
 	## (dense or sparse, as Matrix chooses for this size) is that of the old

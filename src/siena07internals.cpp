@@ -2240,7 +2240,10 @@ void parseMLScoreSpecs(SEXP EFFECTSLIST, vector<MLScoreSpec> * rSpecs)
  * With rate effects other than the basic rates (not simpleRates), each rate
  * spec has as its derivatives the row over all rate specs (of all variables,
  * in the order of the specs) of the rate block of the derivative matrix,
- * instead of its diagonal element.
+ * instead of its diagonal element. With objective-dependent rates (effect
+ * objRate), at the end follow the second derivatives of the rate part of the
+ * log likelihood for the pairs s < t of a rate spec and another spec, or of
+ * two other specs of different variables.
  */
 void computeMLScores(const vector<MLScoreSpec> & rSpecs, int period,
 	int group, const MLSimulation * pMLSimulation,
@@ -2250,52 +2253,94 @@ void computeMLScores(const vector<MLScoreSpec> & rSpecs, int period,
 	int storederiv = 0;
 	if (!pMLSimulation->simpleRates())
 	{
-		// the rate parameter of each rate spec: variable and effect, or
-		// variable -1 for the basic rate of another period or group
-		vector<int> rateVariables;
-		vector<const EffectInfo *> rateEffects;
-		for (unsigned s = 0; s < rSpecs.size(); s++)
+		// the variable of each spec, or -1 for the basic rate of another period
+		// or group
+		vector<int> variables;
+		bool objectiveRates = false;
+		for (const MLScoreSpec & spec : rSpecs)
 		{
-			const MLScoreSpec & spec = rSpecs[s];
-			if (spec.rate)
-			{
-				int variable =
-					pMLSimulation->pVariable(spec.networkName)->id();
-				if (spec.basicRate &&
-					(spec.period != period || spec.group != group))
-				{
-					variable = -1;
-				}
-				rateVariables.push_back(variable);
-				rateEffects.push_back(spec.pEffectInfo);
-			}
+			const DependentVariable * pVariable =
+				pMLSimulation->pVariable(spec.networkName);
+			variables.push_back(spec.basicRate &&
+				(spec.period != period || spec.group != group) ?
+				-1 : pVariable->id());
+			objectiveRates = objectiveRates || pVariable->objectiveRate();
 		}
-		bool derivatives = pMLSimulation->needDerivatives();
-		unsigned rateNo = 0;
+		const bool derivatives = pMLSimulation->needDerivatives();
+		// the second derivative of the rate part of the log likelihood
+		auto rateDerivative = [&](unsigned s, unsigned t)
+		{
+			if (!derivatives || variables[s] < 0 || variables[t] < 0 ||
+				(!rSpecs[s].rate && !pMLSimulation->isRateParameter(
+					variables[s], rSpecs[s].pEffectInfo)) ||
+				(!rSpecs[t].rate && !pMLSimulation->isRateParameter(
+					variables[t], rSpecs[t].pEffectInfo)))
+			{
+				return 0.0;
+			}
+			return pMLSimulation->rateDerivative(variables[s],
+				rSpecs[s].pEffectInfo, variables[t], rSpecs[t].pEffectInfo);
+		};
 		for (unsigned s = 0; s < rSpecs.size(); s++)
 		{
 			const MLScoreSpec & spec = rSpecs[s];
 			if (spec.rate)
 			{
-				int variable = rateVariables[rateNo];
-				(*rscore)[storescore++] = variable < 0 ? 0 :
-					pMLSimulation->rateScore(variable, spec.pEffectInfo);
-				for (unsigned t = 0; t < rateVariables.size(); t++)
+				(*rscore)[storescore++] = variables[s] < 0 ? 0 :
+					pMLSimulation->rateScore(variables[s], spec.pEffectInfo);
+				for (unsigned t = 0; t < rSpecs.size(); t++)
 				{
-					(*rderiv)[storederiv++] =
-						(!derivatives || variable < 0 || rateVariables[t] < 0) ?
-						0 : pMLSimulation->rateDerivative(variable,
-							spec.pEffectInfo, rateVariables[t], rateEffects[t]);
+					if (rSpecs[t].rate)
+					{
+						(*rderiv)[storederiv++] = rateDerivative(s, t);
+					}
 				}
-				rateNo++;
 			}
 			else
 			{
-				(*rscore)[storescore++] = pMLSimulation->score(spec.pEffectInfo);
+				double score = pMLSimulation->score(spec.pEffectInfo);
+				if (objectiveRates &&
+					pMLSimulation->isRateParameter(variables[s], spec.pEffectInfo))
+				{
+					score += pMLSimulation->rateScore(variables[s],
+						spec.pEffectInfo);
+				}
+				(*rscore)[storescore++] = score;
+				bool own = false;
+				unsigned ownPosition = 0;
 				for (unsigned j = 0; j < spec.derivativeEffects.size(); j++)
 				{
-					(*rderiv)[storederiv++] = pMLSimulation->derivative(
+					double value = pMLSimulation->derivative(
 						spec.pEffectInfo, spec.derivativeEffects[j]);
+					// Of two effects the sum of the two elements is used: the
+					// term for the rate is added to one of these
+					if (objectiveRates && !own)
+					{
+						own = spec.derivativeEffects[j] == spec.pEffectInfo;
+						ownPosition = j;
+					}
+					if (objectiveRates && own)
+					{
+						value += rateDerivative(s, s + j - ownPosition);
+					}
+					(*rderiv)[storederiv++] = value;
+				}
+			}
+		}
+		if (objectiveRates)
+		{
+			// The rates also depend on the objective functions: this gives
+			// further terms for the pairs s < t of a rate effect and another
+			// effect, or of two other effects of different variables.
+			for (unsigned s = 0; s < rSpecs.size(); s++)
+			{
+				for (unsigned t = s + 1; t < rSpecs.size(); t++)
+				{
+					if (rSpecs[s].rate != rSpecs[t].rate || (!rSpecs[s].rate &&
+						rSpecs[s].networkName != rSpecs[t].networkName))
+					{
+						(*rderiv)[storederiv++] = rateDerivative(s, t);
+					}
 				}
 			}
 		}

@@ -869,29 +869,15 @@ namespace siena
 	}
 
 	/**
-	 * Calculates V_i (logMeanExpObjective) for all actors i that can make a
-	 * change, and its gradients if scores are needed. The options of all
-	 * actors depend on the state of all variables, so this is done after
-	 * every change of the state; a ministep without a change needs nothing.
+	 * Returns the effects of the objective function, in the order of the
+	 * gradients of logMeanExpObjective. (These effects are created after
+	 * initializeRateFunction.)
 	 */
-	void DependentVariable::calculateObjectiveRateValues()
+	const std::vector<const EffectInfo *> &
+		DependentVariable::objectiveRateEffects()
 	{
-		const bool needGradients = this->lpSimulation->needScores() ||
-			this->lpSimulation->needDerivatives();
-		bool onlySomeActors = false;
-		const bool changed = this->updateObjectiveRateState(&onlySomeActors);
-		if (needGradients && !this->lobjectiveGradientsValid)
+		if (this->lpObjectiveRateEffect && this->lobjectiveEffects.empty())
 		{
-			onlySomeActors = false;
-		}
-		else if (!changed)
-		{
-			return;
-		}
-		const int n = this->n();
-		if (this->lobjectiveEffects.empty())
-		{
-			// the effects are created after initializeRateFunction
 			const Function * functions[3] = {this->lpEvaluationFunction,
 				this->lpEndowmentFunction, this->lpCreationFunction};
 			for (const Function * pFunction : functions)
@@ -904,7 +890,38 @@ namespace siena
 			this->lobjectiveGradientSumTerms.assign(
 				this->lobjectiveEffects.size(), 0.0);
 		}
-		const size_t effectCount = this->lobjectiveEffects.size();
+		return this->lobjectiveEffects;
+	}
+
+	/**
+	 * Calculates V_i (logMeanExpObjective) for all actors i that can make a
+	 * change, and its gradients if scores are needed. The options of all
+	 * actors depend on the state of all variables, so this is done after
+	 * every change of the state; a ministep without a change needs nothing.
+	 */
+	void DependentVariable::calculateObjectiveRateValues()
+	{
+		const bool needGradients = this->lpSimulation->needScores() ||
+			this->lpSimulation->needDerivatives();
+		const bool needHessians = this->lpSimulation->needDerivatives();
+		bool onlySomeActors = false;
+		const bool changed = this->updateObjectiveRateState(&onlySomeActors);
+		if ((needGradients && !this->lobjectiveGradientsValid) ||
+			(needHessians && !this->lobjectiveHessiansValid))
+		{
+			onlySomeActors = false;
+		}
+		else if (!changed)
+		{
+			return;
+		}
+		const int n = this->n();
+		const size_t effectCount = this->objectiveRateEffects().size();
+		const size_t hessianSize = effectCount * effectCount;
+		if (needHessians && !onlySomeActors)
+		{
+			this->lobjectiveHessians.assign(n * hessianSize, 0.0);
+		}
 		if (needGradients && !onlySomeActors)
 		{
 			this->lobjectiveGradients.assign(n * effectCount, 0.0);
@@ -919,7 +936,9 @@ namespace siena
 			{
 				this->lobjectiveValues[i] = this->logMeanExpObjective(i,
 					needGradients ?
-						this->lobjectiveGradients.data() + i * effectCount : 0) -
+						this->lobjectiveGradients.data() + i * effectCount : 0,
+					needHessians ?
+						this->lobjectiveHessians.data() + i * hessianSize : 0) -
 					this->lobjectiveCentre;
 			}
 			else
@@ -929,6 +948,7 @@ namespace siena
 		}
 		this->lobjectiveValuesValid = true;
 		this->lobjectiveGradientsValid = needGradients;
+		this->lobjectiveHessiansValid = needHessians;
 	}
 
 	/**

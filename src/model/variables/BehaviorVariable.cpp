@@ -535,7 +535,8 @@ void BehaviorVariable::calculateProbabilities(int actor)
  * and the maximum the option of staying counts twice, as in the choice
  * probabilities.)
  */
-double BehaviorVariable::logMeanExpObjective(int actor, double * gradient)
+double BehaviorVariable::logMeanExpObjective(int actor, double * gradient,
+	double * hessian)
 {
 	this->pSimulation()->pCache()->initialize(actor);
 	this->lego = actor;
@@ -575,6 +576,39 @@ double BehaviorVariable::logMeanExpObjective(int actor, double * gradient)
 		{
 			gradient[k] = this->lupPossible ?
 				up * this->lcreationEffectContribution[2][i] : 0;
+		}
+		if (hessian)
+		{
+			// the contributions to a decrease and to an increase
+			std::vector<double> changeDown(k, 0.0);
+			std::vector<double> changeUp(k, 0.0);
+			for (int e = 0; e < k; e++)
+			{
+				const int endowment = e - (int) evaluationCount;
+				const int creation = endowment - (int) endowmentCount;
+				if (this->ldownPossible && creation < 0)
+				{
+					changeDown[e] = endowment < 0 ?
+						this->levaluationEffectContribution[0][e] :
+						this->lendowmentEffectContribution[0][endowment];
+				}
+				if (this->lupPossible && (endowment < 0 || creation >= 0))
+				{
+					changeUp[e] = endowment < 0 ?
+						this->levaluationEffectContribution[2][e] :
+						this->lcreationEffectContribution[2][creation];
+				}
+			}
+			for (int e1 = 0; e1 < k; e1++)
+			{
+				for (int e2 = 0; e2 < k; e2++)
+				{
+					hessian[e1 * k + e2] =
+						down * changeDown[e1] * changeDown[e2] +
+						up * changeUp[e1] * changeUp[e2] -
+						gradient[e1] * gradient[e2];
+				}
+			}
 		}
 	}
 	return this->llogSumExp - log(3.0);

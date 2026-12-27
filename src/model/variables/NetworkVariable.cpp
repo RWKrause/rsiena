@@ -2655,7 +2655,8 @@ int NetworkVariable::modificationCount() const
  * the alter that equals the ego stands for "no change", and m() + 1 options
  * for two-mode networks.
  */
-double NetworkVariable::logMeanExpObjective(int actor, double * gradient)
+double NetworkVariable::logMeanExpObjective(int actor, double * gradient,
+	double * hessian)
 {
 	this->pSimulation()->pCache()->initialize(actor);
 	this->lego = actor;
@@ -2715,6 +2716,33 @@ double NetworkVariable::logMeanExpObjective(int actor, double * gradient)
 					}
 				}
 				gradient[k] = sum / total;
+			}
+		}
+		if (hessian)
+		{
+			std::vector<const double *> all;
+			for (int t = 0; t < 3; t++)
+			{
+				all.insert(all.end(), contributions[t],
+					contributions[t] + counts[t]);
+			}
+			for (int k = 0; k < (int) all.size(); k++)
+			{
+				for (int l = 0; l <= k; l++)
+				{
+					double sum = 0;
+					for (int alter = 0; alter < m; alter++)
+					{
+						if (this->lpermitted[alter])
+						{
+							sum += probabilities[alter] * all[k][alter] *
+								all[l][alter];
+						}
+					}
+					const double value = sum / total - gradient[k] * gradient[l];
+					hessian[k * all.size() + l] = value;
+					hessian[l * all.size() + k] = value;
+				}
 			}
 		}
 	}

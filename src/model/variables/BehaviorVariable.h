@@ -75,7 +75,8 @@ public:
 	virtual bool structural(const MiniStep * pMiniStep) const;
 
 protected:
-	virtual double logMeanExpObjective(int actor, double * gradient);
+	virtual double logMeanExpObjective(int actor, double * gradient,
+		double * hessian = 0);
 
 private:
 	void preprocessEgo();

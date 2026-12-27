@@ -121,6 +121,9 @@ public:
 	// whole chain when scores or derivatives are needed. A rate parameter is
 	// given by the index of its variable and its rate effect, where 0 is the
 	// basic rate of the current period.
+	// With an objective-dependent rate the parameters of the objective
+	// function of the variable also are rate parameters: isRateParameter.
+	bool isRateParameter(int variable, const EffectInfo * pEffectInfo) const;
 	double rateScore(int variable, const EffectInfo * pEffectInfo) const;
 	double rateDerivative(int variable1, const EffectInfo * pEffectInfo1,
 		int variable2, const EffectInfo * pEffectInfo2) const;
@@ -168,10 +171,15 @@ private:
 	std::vector<const Option *> linitialMissingOptions{};
 
 	// For rateScore and rateDerivative: the index of the basic rate of each
-	// variable among the rate parameters (its rate effects follow it), the
+	// variable among the rate parameters (its rate effects follow it, and for
+	// an objective-dependent rate the effects of the objective function), the
 	// number of rate parameters, and the scores and derivatives (row-major).
 	void setUpRateParameters();
 	int rateParameterIndex(int variable, const EffectInfo * pEffectInfo) const;
+	void objectiveRateTerms(int variable, int actor, std::vector<double> * pD)
+		const;
+	void addObjectiveRateSecond(int variable, int actor, double factor,
+		std::vector<double> * pH) const;
 	void rateTermsAtState(std::vector<double> * pG, std::vector<double> * pH,
 		bool second) const;
 	std::vector<int> lrateOffsets {};

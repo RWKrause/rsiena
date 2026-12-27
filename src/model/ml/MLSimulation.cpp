@@ -27,6 +27,7 @@
 #include "data/NetworkLongitudinalData.h"
 #include "data/BehaviorLongitudinalData.h"
 #include "model/Model.h"
+#include "model/EffectInfo.h"
 #include "model/State.h"
 #include "model/SimulationActorSet.h"
 #include "model/variables/DependentVariable.h"
@@ -207,7 +208,7 @@ void MLSimulation::updateProbabilities(Chain * pChain,
 		pLastMiniStep == pChain->pLast()->pPrevious();
 	bool rateSecond = rateTerms && this->needDerivatives();
 	int K = 0;
-	std::vector<double> G, H, mu1, s1, mu2, s2;
+	std::vector<double> G, H, D, mu1, s1, mu2, s2;
 	double mu = 0;
 	double s = 0;
 	if (rateTerms)
@@ -263,8 +264,22 @@ void MLSimulation::updateProbabilities(Chain * pChain,
 				this->lrateScores[offset + 1 + k] +=
 					pVariable->rateEffectStatistic(k, ego);
 			}
+			if (pVariable->objectiveRate())
+			{
+				this->objectiveRateTerms(v, ego, &D);
+				for (unsigned k = 1 + pVariable->rateEffectCount();
+					k < D.size(); k++)
+				{
+					this->lrateScores[offset + k] += D[k];
+				}
+			}
 			if (rateSecond)
 			{
+				if (pVariable->objectiveRate())
+				{
+					this->addObjectiveRateSecond(v, ego, 1,
+						&this->lrateDerivatives);
+				}
 				double rr4 = rr2 * rr2;
 				this->lrateDerivatives[offset * K + offset] -=
 					1 / (basicRate * basicRate);
@@ -374,7 +389,7 @@ void MLSimulation::setUpRateParameters()
 	int count = 0;
 	for (unsigned v = 0; v < this->lvariables.size(); v++)
 	{
-		const DependentVariable * pVariable = this->lvariables[v];
+		DependentVariable * pVariable = this->lvariables[v];
 		if (pVariable->symmetric() && pVariable->networkModelTypeB())
 		{
 			throw std::domain_error("Rate effects other than the basic "
@@ -388,9 +403,69 @@ void MLSimulation::setUpRateParameters()
 				"settings.");
 		}
 		this->lrateOffsets[v] = count;
-		count += 1 + pVariable->rateEffectCount();
+		count += 1 + pVariable->rateEffectCount() +
+			pVariable->objectiveRateEffects().size();
 	}
 	this->lrateParameterCount = count;
+}
+
+/**
+ * For a variable with an objective-dependent rate, stores in D the
+ * derivatives of log(rate) of the given actor with respect to the rate
+ * parameters of this variable: the basic rate, the rate effects, and the
+ * parameters of the objective function.
+ */
+void MLSimulation::objectiveRateTerms(int variable, int actor,
+	std::vector<double> * pD) const
+{
+	DependentVariable * pVariable = this->lvariables[variable];
+	const unsigned nk = pVariable->rateEffectCount();
+	const unsigned nb = pVariable->objectiveRateEffects().size();
+	const double alpha = pVariable->pObjectiveRateEffect()->parameter();
+	const double * gradient = pVariable->objectiveRateGradient(actor);
+	std::vector<double> & D = *pD;
+	D.resize(1 + nk + nb);
+	D[0] = 1 / pVariable->basicRate();
+	for (unsigned k = 0; k < nk; k++)
+	{
+		D[1 + k] = pVariable->rateEffectStatistic(k, actor);
+	}
+	for (unsigned k = 0; k < nb; k++)
+	{
+		D[1 + nk + k] = alpha * gradient[k];
+	}
+}
+
+/**
+ * Adds to H (row-major, all rate parameters) factor times the second
+ * derivatives of log(rate) of the given actor that are due to the
+ * objective-dependent rate: those with respect to alpha and the parameters of
+ * the objective function, and to two parameters of the objective function.
+ */
+void MLSimulation::addObjectiveRateSecond(int variable, int actor,
+	double factor, std::vector<double> * pH) const
+{
+	DependentVariable * pVariable = this->lvariables[variable];
+	const int K = this->lrateParameterCount;
+	const int nb = pVariable->objectiveRateEffects().size();
+	const int first =
+		this->lrateOffsets[variable] + 1 + pVariable->rateEffectCount();
+	const int a = this->rateParameterIndex(variable,
+		pVariable->pObjectiveRateEffect());
+	const double alpha = pVariable->pObjectiveRateEffect()->parameter();
+	const double * gradient = pVariable->objectiveRateGradient(actor);
+	const double * hessian = pVariable->objectiveRateHessian(actor);
+	std::vector<double> & H = *pH;
+	for (int k = 0; k < nb; k++)
+	{
+		H[a * K + first + k] += factor * gradient[k];
+		H[(first + k) * K + a] += factor * gradient[k];
+		for (int l = 0; l < nb; l++)
+		{
+			H[(first + k) * K + first + l] +=
+				factor * alpha * hessian[k * nb + l];
+		}
+	}
 }
 
 /**
@@ -414,6 +489,42 @@ void MLSimulation::rateTermsAtState(std::vector<double> * pG,
 	{
 		const DependentVariable * pVariable = this->lvariables[v];
 		int offset = this->lrateOffsets[v];
+		if (pVariable->objectiveRate())
+		{
+			for (int i = 0; i < pVariable->n(); i++)
+			{
+				const double lambda = pVariable->rate(i);
+				if (lambda == 0)
+				{
+					continue;
+				}
+				this->objectiveRateTerms(v, i, &r);
+				const int nr = r.size();
+				for (int k = 0; k < nr; k++)
+				{
+					G[offset + k] += lambda * r[k];
+				}
+				if (second)
+				{
+					// second derivatives of the rate: rate times (product of
+					// first plus second derivatives of its logarithm); the
+					// latter is -1 / basicRate^2 for the basic rate
+					for (int k = 0; k < nr; k++)
+					{
+						for (int l = 0; l < nr; l++)
+						{
+							if (k + l > 0)
+							{
+								H[(offset + k) * K + offset + l] +=
+									lambda * r[k] * r[l];
+							}
+						}
+					}
+					this->addObjectiveRateSecond(v, i, lambda, &H);
+				}
+			}
+			continue;
+		}
 		unsigned nk = pVariable->rateEffectCount();
 		double basicRate = pVariable->basicRate();
 		// rate(i) is linear in the basic rate
@@ -486,7 +597,27 @@ int MLSimulation::rateParameterIndex(int variable,
 			return offset + 1 + k;
 		}
 	}
+	const vector<const EffectInfo *> & rObjectiveEffects =
+		this->lvariables[variable]->objectiveRateEffects();
+	for (unsigned k = 0; k < rObjectiveEffects.size(); k++)
+	{
+		if (rObjectiveEffects[k] == pEffectInfo)
+		{
+			return offset + 1 + rRateEffects.size() + k;
+		}
+	}
 	return -1;
+}
+
+/**
+ * Returns whether the rate of the given variable depends on the given
+ * parameter.
+ */
+bool MLSimulation::isRateParameter(int variable,
+	const EffectInfo * pEffectInfo) const
+{
+	return (unsigned) variable < this->lrateOffsets.size() &&
+		this->rateParameterIndex(variable, pEffectInfo) >= 0;
 }
 
 /**

@@ -91,7 +91,8 @@ public:
 	const Setting * setting(int i) const;
 
 protected:
-	virtual double logMeanExpObjective(int actor, double * gradient);
+	virtual double logMeanExpObjective(int actor, double * gradient,
+		double * hessian = 0);
 	virtual bool affectedActors(int count, std::vector<char> * pAffected) const;
 
 private:
