@@ -2722,6 +2722,55 @@ double NetworkVariable::logMeanExpObjective(int actor, double * gradient)
 }
 
 /**
+ * See DependentVariable::affectedActors. If all effects are local, these are
+ * the senders and receivers of the changed ties and the actors with a tie to
+ * or from these. (A tie that was withdrawn since is one of the changed ties.)
+ */
+bool NetworkVariable::affectedActors(int count,
+	std::vector<char> * pAffected) const
+{
+	if (this->lallEffectsLocal < 0)
+	{
+		bool local = this->oneModeNetwork() && !this->symmetric() &&
+			this->numberSettings() == 0 && this->lpermittedChangeFilters.empty();
+		const Function * functions[3] = {this->pEvaluationFunction(),
+			this->pEndowmentFunction(), this->pCreationFunction()};
+		for (const Function * pFunction : functions)
+		{
+			for (const Effect * pEffect : pFunction->rEffects())
+			{
+				local = local && pEffect->pEffectInfo()->local();
+			}
+		}
+		this->lallEffectsLocal = local;
+	}
+	std::vector<std::pair<int, int> > changes;
+	if (!this->lallEffectsLocal ||
+		!this->lpNetwork->changesSince(count, &changes))
+	{
+		return false;
+	}
+	for (const std::pair<int, int> & rChange : changes)
+	{
+		for (int actor : {rChange.first, rChange.second})
+		{
+			(*pAffected)[actor] = 1;
+			for (IncidentTieIterator iter = this->lpNetwork->outTies(actor);
+				iter.valid(); iter.next())
+			{
+				(*pAffected)[iter.actor()] = 1;
+			}
+			for (IncidentTieIterator iter = this->lpNetwork->inTies(actor);
+				iter.valid(); iter.next())
+			{
+				(*pAffected)[iter.actor()] = 1;
+			}
+		}
+	}
+	return true;
+}
+
+/**
  * localML with alter-local effects (MLSimulation::
  * alterLocalChoiceProbability): the logits of the tie flips of ego to the
  * count given alters in the current state, -inf for those not permitted.

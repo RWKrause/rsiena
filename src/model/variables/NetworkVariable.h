@@ -92,6 +92,7 @@ public:
 
 protected:
 	virtual double logMeanExpObjective(int actor, double * gradient);
+	virtual bool affectedActors(int count, std::vector<char> * pAffected) const;
 
 private:
 	void preprocessEgo(int ego);
@@ -171,6 +172,8 @@ private:
 	std::vector<double> levaluationLogits;
 	// logMeanExpObjective: the choice probabilities of one actor
 	std::vector<double> lobjectiveProbabilities;
+	// Whether all effects are local: -1 not yet determined
+	mutable int lallEffectsLocal {-1};
 	// accumulateScores: the scores of the evaluation, endowment and creation
 	// effects (reused, no allocation per ministep)
 	mutable std::vector<double> lscoreBuffer;

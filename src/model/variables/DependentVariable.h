@@ -236,6 +236,16 @@ protected:
 	 */
 	virtual double logMeanExpObjective(int actor, double * gradient) = 0;
 
+	/**
+	 * Finds the actors whose options may have other objective function changes
+	 * since this variable had the given modification count, if no other
+	 * variable changed. Returns false if this can be any actor.
+	 */
+	virtual bool affectedActors(int count, std::vector<char> * pAffected) const
+	{
+		return false;
+	}
+
 	inline EpochSimulation * pSimulation() const;
 	void simulatedDistance(int distance);
 	void invalidateRates();
@@ -254,7 +264,7 @@ private:
 		const std::vector<EffectInfo *> & rEffects) const;
 
 	bool constantRates() const;
-	bool objectiveRateStateChanged();
+	bool updateObjectiveRateState(bool * pOnlySomeActors);
 	void accumulateObjectiveRateScores(double tau, bool selected,
 		int selectedActor);
 	void calculateObjectiveRateSumTerms();
@@ -346,6 +356,7 @@ private:
 	// The modification counts of all variables for which the values (and
 	// gradients) were calculated
 	std::vector<int> lobjectiveStateCounts;
+	std::vector<char> laffectedActors;
 	bool lobjectiveValuesValid {};
 	bool lobjectiveGradientsValid {};
 	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter

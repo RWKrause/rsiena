@@ -826,14 +826,19 @@ namespace siena
 	/**
 	 * Returns whether any dependent variable changed since the values of the
 	 * objective-dependent rate were calculated, and stores the current
-	 * modification counts of the variables.
+	 * modification counts of the variables. If only this variable changed,
+	 * and this affects only some of the actors, these are stored in
+	 * laffectedActors, and *pOnlySomeActors is set to true.
 	 */
-	bool DependentVariable::objectiveRateStateChanged()
+	bool DependentVariable::updateObjectiveRateState(bool * pOnlySomeActors)
 	{
+		*pOnlySomeActors = false;
 		const vector<DependentVariable *> & rVariables =
 			this->lpSimulation->rVariables();
 		bool changed = !this->lobjectiveValuesValid ||
 			!this->lpSimulation->rContinuousVariables().empty();
+		bool othersChanged = changed;
+		int ownCount = -1;
 		this->lobjectiveStateCounts.resize(rVariables.size(), -1);
 		for (unsigned v = 0; v < rVariables.size(); v++)
 		{
@@ -841,8 +846,22 @@ namespace siena
 			if (count != this->lobjectiveStateCounts[v])
 			{
 				changed = true;
+				if (rVariables[v] == this)
+				{
+					ownCount = this->lobjectiveStateCounts[v];
+				}
+				else
+				{
+					othersChanged = true;
+				}
 				this->lobjectiveStateCounts[v] = count;
 			}
+		}
+		if (changed && !othersChanged)
+		{
+			this->laffectedActors.assign(this->n(), 0);
+			*pOnlySomeActors =
+				this->affectedActors(ownCount, &this->laffectedActors);
 		}
 		return changed;
 	}
@@ -857,8 +876,13 @@ namespace siena
 	{
 		const bool needGradients = this->lpSimulation->needScores() ||
 			this->lpSimulation->needDerivatives();
-		if (!this->objectiveRateStateChanged() &&
-			(this->lobjectiveGradientsValid || !needGradients))
+		bool onlySomeActors = false;
+		const bool changed = this->updateObjectiveRateState(&onlySomeActors);
+		if (needGradients && !this->lobjectiveGradientsValid)
+		{
+			onlySomeActors = false;
+		}
+		else if (!changed)
 		{
 			return;
 		}
@@ -879,12 +903,16 @@ namespace siena
 				this->lobjectiveEffects.size(), 0.0);
 		}
 		const size_t effectCount = this->lobjectiveEffects.size();
-		if (needGradients)
+		if (needGradients && !onlySomeActors)
 		{
 			this->lobjectiveGradients.assign(n * effectCount, 0.0);
 		}
 		for (int i = 0; i < n; i++)
 		{
+			if (onlySomeActors && !this->laffectedActors[i])
+			{
+				continue;
+			}
 			if (this->canMakeChange(i))
 			{
 				this->lobjectiveValues[i] = this->logMeanExpObjective(i,

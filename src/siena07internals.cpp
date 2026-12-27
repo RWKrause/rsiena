@@ -1454,6 +1454,18 @@ SEXP createEffects(SEXP EFFECTS, Model *pModel, vector<Data *> * pGroupData,
 	SEXP effectPtrs;
 	PROTECT(effectPtrs = Rf_allocVector(VECSXP, nEffects));
 
+	// the column local, if the effects object has it (older ones may not)
+	const int * local = 0;
+	SEXP columnNames = Rf_getAttrib(EFFECTS, R_NamesSymbol);
+	for (int j = 0; j < Rf_length(columnNames); j++)
+	{
+		if (strcmp(CHAR(STRING_ELT(columnNames, j)), "local") == 0 &&
+			Rf_isLogical(VECTOR_ELT(EFFECTS, j)))
+		{
+			local = LOGICAL(VECTOR_ELT(EFFECTS, j));
+		}
+	}
+
 	for (int i = 0; i < nEffects; i++)
 	{
 		EffectInfo * pEffectInfo = 0;
@@ -1543,6 +1555,7 @@ SEXP createEffects(SEXP EFFECTS, Model *pModel, vector<Data *> * pGroupData,
 					interaction1,
 					interaction2,
 					rateType);
+			pEffectInfo->local(local && local[i] == TRUE);
 		}
 
 		SET_VECTOR_ELT(effectPtrs, i,
@@ -1597,6 +1610,8 @@ SEXP createInteractionEffects(SEXP EFFECTS, Model *pModel,
 				pEffect1,
 				pEffect2,
 				pEffect3);
+		pEffectInfo->local(pEffect1->local() && pEffect2->local() &&
+			(!pEffect3 || pEffect3->local()));
 
 		SET_VECTOR_ELT(effectPtrs, i,
 				R_MakeExternalPtr((void *) pEffectInfo,
