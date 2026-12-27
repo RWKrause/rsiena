@@ -675,6 +675,12 @@ SEXP setupModelOptions(SEXP DATAPTR, SEXP MODELPTR, SEXP MAXDEGREE,
 
 	pModel->simpleRates(Rf_asInteger(SIMPLERATES));
 
+	// after all options, as these may restrict the options of the actors
+	for (Data * pData : *pGroupData)
+	{
+		pModel->setObjectiveRateWeights(pData);
+	}
+
 	return R_NilValue;
 
 }
@@ -865,6 +871,11 @@ SEXP getTargets(SEXP DATAPTR, SEXP MODELPTR, SEXP EFFECTSLIST,
 	if (isParallelRun(PARALLELRUN))
 	{
 		pModel->parallelRun(true);
+	}
+	// callers other than siena07 do not call setupModelOptions
+	for (Data * pData : *pGroupData)
+	{
+		pModel->setObjectiveRateWeights(pData);
 	}
 	size_t nGroups = pGroupData->size();
 	int totObservations = totalPeriods(*pGroupData);

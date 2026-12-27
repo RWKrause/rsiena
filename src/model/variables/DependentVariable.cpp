@@ -475,6 +475,22 @@ namespace siena
 				}
 				term.pDiffusionEffect = this->ldiffusionRateEffects.back();
 			}
+			else if (rateType == "objective")
+			{
+				if (this->lpObjectiveRateEffect)
+				{
+					throw logic_error("More than one objective-dependent rate "
+						"effect for dependent variable " + this->name());
+				}
+				if (this->lnumberSettings > 0)
+				{
+					throw domain_error("The objective-dependent rate is not "
+						"implemented for settings.");
+				}
+				this->lpObjectiveRateEffect = pEffectInfo;
+				this->lobjectiveValues.assign(this->n(), 0.0);
+				term.objective = true;
+			}
 			this->lrateEffectTerms.push_back(term);
 		}
 		// If there are no rate effects depending on changing covariates,
@@ -698,6 +714,7 @@ namespace siena
 		// is called next time.
 
 		this->lvalidRates = false;
+		this->lobjectiveValuesValid = false;
 	}
 
 	// ----------------------------------------------------------------------------
@@ -715,6 +732,11 @@ namespace siena
 			this->ltotalRate = 0;
 			this->lnonSettingsRate = 0;
 			int n = this->n();
+
+			if (this->objectiveRate())
+			{
+				this->calculateObjectiveRateValues();
+			}
 
 			for (int i = 0; i < n; i++)
 			{
@@ -755,6 +777,7 @@ namespace siena
 	void DependentVariable::invalidateRates()
 	{
 		this->lvalidRates = false;
+		this->lobjectiveValuesValid = false;
 	}
 
 	/**
@@ -773,6 +796,7 @@ namespace siena
 	{
 		return this->lstructuralRateEffects.empty() &&
 			   this->ldiffusionRateEffects.empty() &&
+			   !this->objectiveRate() &&
 			   this->lbehaviorVariableParameters.empty();
 	}
 
@@ -786,11 +810,152 @@ namespace siena
 		// of some effects depending on the structure of certain networks. The
 		// latter two components are precomputed for efficiency.
 
-		return (this->basicRate() + this->settingRate()) *
+		double rate = (this->basicRate() + this->settingRate()) *
 			   this->lcovariateRates[i] *
 			   this->behaviorVariableRate(i) *
 			   this->structuralRate(i) *
 			   this->diffusionRate(i);
+		if (this->objectiveRate())
+		{
+			rate *= exp(this->lpObjectiveRateEffect->parameter() *
+				this->lobjectiveValues[i]);
+		}
+		return rate;
+	}
+
+	/**
+	 * Returns whether any dependent variable changed since the values of the
+	 * objective-dependent rate were calculated, and stores the current
+	 * modification counts of the variables.
+	 */
+	bool DependentVariable::objectiveRateStateChanged()
+	{
+		const vector<DependentVariable *> & rVariables =
+			this->lpSimulation->rVariables();
+		bool changed = !this->lobjectiveValuesValid ||
+			!this->lpSimulation->rContinuousVariables().empty();
+		this->lobjectiveStateCounts.resize(rVariables.size(), -1);
+		for (unsigned v = 0; v < rVariables.size(); v++)
+		{
+			int count = rVariables[v]->modificationCount();
+			if (count != this->lobjectiveStateCounts[v])
+			{
+				changed = true;
+				this->lobjectiveStateCounts[v] = count;
+			}
+		}
+		return changed;
+	}
+
+	/**
+	 * Calculates V_i (logMeanExpObjective) for all actors i that can make a
+	 * change, and its gradients if scores are needed. The options of all
+	 * actors depend on the state of all variables, so this is done after
+	 * every change of the state; a ministep without a change needs nothing.
+	 */
+	void DependentVariable::calculateObjectiveRateValues()
+	{
+		const bool needGradients = this->lpSimulation->needScores() ||
+			this->lpSimulation->needDerivatives();
+		if (!this->objectiveRateStateChanged() &&
+			(this->lobjectiveGradientsValid || !needGradients))
+		{
+			return;
+		}
+		const int n = this->n();
+		if (this->lobjectiveEffects.empty())
+		{
+			// the effects are created after initializeRateFunction
+			const Function * functions[3] = {this->lpEvaluationFunction,
+				this->lpEndowmentFunction, this->lpCreationFunction};
+			for (const Function * pFunction : functions)
+			{
+				for (const Effect * pEffect : pFunction->rEffects())
+				{
+					this->lobjectiveEffects.push_back(pEffect->pEffectInfo());
+				}
+			}
+			this->lobjectiveGradientSumTerms.assign(
+				this->lobjectiveEffects.size(), 0.0);
+		}
+		const size_t effectCount = this->lobjectiveEffects.size();
+		if (needGradients)
+		{
+			this->lobjectiveGradients.assign(n * effectCount, 0.0);
+		}
+		for (int i = 0; i < n; i++)
+		{
+			if (this->canMakeChange(i))
+			{
+				this->lobjectiveValues[i] = this->logMeanExpObjective(i,
+					needGradients ?
+						this->lobjectiveGradients.data() + i * effectCount : 0);
+			}
+			else
+			{
+				this->lobjectiveValues[i] = 0;
+			}
+		}
+		this->lobjectiveValuesValid = true;
+		this->lobjectiveGradientsValid = needGradients;
+	}
+
+	/**
+	 * Calculates the sum terms of the scores for the objective-dependent rate:
+	 * the derivatives of the total rate with respect to alpha, and (divided by
+	 * alpha) with respect to the parameters of the objective function.
+	 */
+	void DependentVariable::calculateObjectiveRateSumTerms()
+	{
+		const size_t effectCount = this->lobjectiveEffects.size();
+		this->lobjectiveSumTerm = 0;
+		std::fill(this->lobjectiveGradientSumTerms.begin(),
+			this->lobjectiveGradientSumTerms.end(), 0.0);
+		for (int i = 0; i < this->n(); i++)
+		{
+			const double rate = this->lrate[i];
+			this->lobjectiveSumTerm += rate * this->lobjectiveValues[i];
+			const double * gradient =
+				this->lobjectiveGradients.data() + i * effectCount;
+			for (size_t k = 0; k < effectCount; k++)
+			{
+				this->lobjectiveGradientSumTerms[k] += rate * gradient[k];
+			}
+		}
+	}
+
+	/**
+	 * Updates the scores for alpha and, as the rate depends on the objective
+	 * function, those for the parameters of the objective function. The values
+	 * used are those of the state in which the actor was chosen (they were
+	 * calculated by calculateRates before the change was made).
+	 */
+	void DependentVariable::accumulateObjectiveRateScores(double tau,
+		bool selected, int selectedActor)
+	{
+		const size_t effectCount = this->lobjectiveEffects.size();
+		const double alpha = this->lpObjectiveRateEffect->parameter();
+		double score = -tau * this->lobjectiveSumTerm;
+		const double * gradient = 0;
+		if (selected)
+		{
+			score += this->lobjectiveValues[selectedActor];
+			gradient = this->lobjectiveGradients.data() +
+				selectedActor * effectCount;
+		}
+		this->lpSimulation->score(this->lpObjectiveRateEffect,
+			this->lpSimulation->score(this->lpObjectiveRateEffect) + score);
+		for (size_t k = 0; k < effectCount; k++)
+		{
+			double term = -tau * this->lobjectiveGradientSumTerms[k];
+			if (selected)
+			{
+				term += gradient[k];
+			}
+			const EffectInfo * pInfo = this->lobjectiveEffects[k];
+			this->lpSimulation->score(pInfo,
+				this->lpSimulation->score(pInfo) + alpha * term);
+		}
 	}
 
 	/**
@@ -1218,6 +1383,12 @@ namespace siena
 			iter->second -= this->llogreciprocalDegreeSumTerm[iter->first] * tau;
 		}
 
+		if (this->objectiveRate())
+		{
+			this->accumulateObjectiveRateScores(tau,
+				this == pSelectedVariable, selectedActor);
+		}
+
 		// Update scores for diffusion rate parameters
 
 		const vector<EffectInfo *> &rRateEffects =
@@ -1427,6 +1598,11 @@ namespace siena
 	 */
 	void DependentVariable::calculateScoreSumTerms()
 	{
+		if (this->objectiveRate())
+		{
+			this->calculateObjectiveRateSumTerms();
+		}
+
 		// calculate score sum terms for covariate dependent rate parameters
 
 		for (std::map<const ConstantCovariate *,
@@ -1777,6 +1953,10 @@ namespace siena
 		if (term.pDiffusionEffect)
 		{
 			return term.pDiffusionEffect->calculateContribution(i);
+		}
+		if (term.objective)
+		{
+			return this->lobjectiveValues[i];
 		}
 		throw logic_error("Rate effect without a statistic for maximum "
 			"likelihood estimation");

@@ -1376,6 +1376,19 @@ void StatisticCalculator::calculateNetworkRateStatistics(
 			}
 			//}
 		}
+		else if (rateType == "objective")
+		{
+			const vector<double> & weights =
+				this->lpModel->objectiveRateWeights(pNetworkData, this->lperiod);
+			double statistic = 0;
+			for (TieIterator iter = pDifference->ties();
+				 iter.valid();
+				 iter.next())
+			{
+				statistic += weights[iter.ego()] * iter.value();
+			}
+			this->lstatistics[pInfo] = statistic;
+		}
 		else
 		{
 			// We expect a structural (network-dependent) rate effect here.
@@ -1686,6 +1699,17 @@ void StatisticCalculator::calculateBehaviorRateStatistics(
 				}
 			}
 
+			this->lstatistics[pEffectInfo] = statistic;
+		}
+		else if (rateType == "objective")
+		{
+			const vector<double> & weights =
+				this->lpModel->objectiveRateWeights(pBehaviorData, this->lperiod);
+			double statistic = 0;
+			for (int i = 0; i < pBehaviorData->n(); i++)
+			{
+				statistic += weights[i] * difference[i];
+			}
 			this->lstatistics[pEffectInfo] = statistic;
 		}
 		else if (rateType == "diffusion")

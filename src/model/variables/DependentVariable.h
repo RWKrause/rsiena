@@ -109,6 +109,7 @@ public:
 	virtual bool constrained() const;
 	virtual NetworkModelType networkModelType() const;
 	virtual BehaviorModelType behaviorModelType() const;
+	virtual int modificationCount() const = 0;
 	virtual bool networkModelTypeB() const;
 	virtual bool networkModelTypeDoubleStep() const;
 	virtual double networkDoubleStepProb() const;
@@ -205,6 +206,14 @@ public:
 	double rateEffectStatistic(unsigned k, int i) const;
 	bool rateDependsOnState() const;
 
+	// The objective-dependent rate (effect objRate): the rate of actor i is
+	// multiplied by exp(alpha * V_i(x)), where V_i is the log of the mean of
+	// exp(objective function change) over all options of i, including "no
+	// change". See logMeanExpObjective.
+	bool objectiveRate() const { return this->lpObjectiveRateEffect != 0; }
+	double objectiveRateValue(int i) const { return this->lobjectiveValues[i]; }
+	void calculateObjectiveRateValues();
+
 	void incrementAcceptances(int stepType);
 	void incrementRejections(int stepType);
 	void incrementAborts(int stepType);
@@ -216,6 +225,17 @@ public:
 	inline const std::vector<DiffusionRateEffect*>& diffusionRateEffects() const;
 
 protected:
+	/**
+	 * Returns V_i(x) = log((1 / N) sum_j exp(D_ij)) for the current state x,
+	 * where D_ij is the change of the objective function of the given actor
+	 * for option j, options that are not permitted contribute 0 to the sum,
+	 * and N is the number of options, permitted or not (so that N is constant).
+	 * If gradient is not null, it receives the derivatives of V_i with respect
+	 * to the parameters of the evaluation, endowment and creation effects (in
+	 * this order): the expected change statistics of the choice of the actor.
+	 */
+	virtual double logMeanExpObjective(int actor, double * gradient) = 0;
+
 	inline EpochSimulation * pSimulation() const;
 	void simulatedDistance(int distance);
 	void invalidateRates();
@@ -234,6 +254,10 @@ private:
 		const std::vector<EffectInfo *> & rEffects) const;
 
 	bool constantRates() const;
+	bool objectiveRateStateChanged();
+	void accumulateObjectiveRateScores(double tau, bool selected,
+		int selectedActor);
+	void calculateObjectiveRateSumTerms();
 	double calculateRate(int i);
 	double structuralRate(int i) const;
 	double diffusionRate(int i) const;
@@ -308,8 +332,25 @@ private:
 		const BehaviorVariable * pBehaviorVariable {};
 		const StructuralRateEffect * pStructuralEffect {};
 		DiffusionRateEffect * pDiffusionEffect {};
+		bool objective {};
 	};
 	std::vector<RateEffectTerm> lrateEffectTerms;
+
+	// The objective-dependent rate effect (0 if not in the model), and V_i
+	// (logMeanExpObjective) per actor for the current state
+	const EffectInfo * lpObjectiveRateEffect {};
+	std::vector<double> lobjectiveValues;
+	// The gradients of V_i: actors x effects (evaluation, endowment, creation)
+	std::vector<double> lobjectiveGradients;
+	std::vector<const EffectInfo *> lobjectiveEffects;
+	// The modification counts of all variables for which the values (and
+	// gradients) were calculated
+	std::vector<int> lobjectiveStateCounts;
+	bool lobjectiveValuesValid {};
+	bool lobjectiveGradientsValid {};
+	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter
+	double lobjectiveSumTerm {};
+	std::vector<double> lobjectiveGradientSumTerms;
 
 	// The evaluation function for this variable
 	Function * lpEvaluationFunction;

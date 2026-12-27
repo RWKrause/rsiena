@@ -60,6 +60,7 @@ public:
 	virtual bool networkModelTypeB() const;
 	virtual bool networkModelTypeDoubleStep() const;
 	virtual double networkDoubleStepProb() const;
+	virtual int modificationCount() const;
 
 	virtual void initialize(int period);
 	virtual bool canMakeChange(int actor) const;
@@ -88,6 +89,9 @@ public:
 	virtual bool structural(const MiniStep * pMiniStep) const;
 
 	const Setting * setting(int i) const;
+
+protected:
+	virtual double logMeanExpObjective(int actor, double * gradient);
 
 private:
 	void preprocessEgo(int ego);
@@ -165,6 +169,8 @@ private:
 	// and the evaluation part of the logit, accumulated contiguously
 	std::vector<double> levaluationSigns;
 	std::vector<double> levaluationLogits;
+	// logMeanExpObjective: the choice probabilities of one actor
+	std::vector<double> lobjectiveProbabilities;
 	// accumulateScores: the scores of the evaluation, endowment and creation
 	// effects (reused, no allocation per ministep)
 	mutable std::vector<double> lscoreBuffer;

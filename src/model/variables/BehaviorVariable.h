@@ -59,7 +59,7 @@ public:
 	int value(int actor) const;
 	void value(int actor, int newValue);
 	// Incremented on every change of the values (like Network)
-	int modificationCount() const { return this->lmodificationCount; }
+	virtual int modificationCount() const { return this->lmodificationCount; }
 	double centeredValue(int actor) const;
 	bool structural(int actor) const;
 	double similarity(int i, int j) const;
@@ -73,6 +73,9 @@ public:
 	virtual MiniStep * randomMiniStep(int ego);
 	virtual bool missing(const MiniStep * pMiniStep) const;
 	virtual bool structural(const MiniStep * pMiniStep) const;
+
+protected:
+	virtual double logMeanExpObjective(int actor, double * gradient);
 
 private:
 	void preprocessEgo();
@@ -118,6 +121,10 @@ private:
 	// lprobabilities[1] - probability of no change
 	// lprobabilities[2] - probability of an upward change
 	double * lprobabilities {};
+
+	// The log of the sum of the exponentials of the objective function changes
+	// of the three options, set by calculateProbabilities
+	double llogSumExp {};
 
 	// Indicates if upward change is possible in the current situation
 	bool lupPossible {};

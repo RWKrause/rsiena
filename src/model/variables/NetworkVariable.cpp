@@ -2642,6 +2642,86 @@ double NetworkVariable::probability(MiniStep * pMiniStep)
 }
 
 /**
+ * Returns the modification count of the network.
+ */
+int NetworkVariable::modificationCount() const
+{
+	return this->lpNetwork->modificationCount();
+}
+
+/**
+ * See DependentVariable::logMeanExpObjective. The options are the tie flips
+ * to all m() alters and "no change": m() options for one-mode networks, where
+ * the alter that equals the ego stands for "no change", and m() + 1 options
+ * for two-mode networks.
+ */
+double NetworkVariable::logMeanExpObjective(int actor, double * gradient)
+{
+	this->pSimulation()->pCache()->initialize(actor);
+	this->lego = actor;
+	this->getStepType();
+	this->preprocessEgo(actor);
+	this->calculatePermissibleChanges();
+	this->calculateTieFlipContributions();
+
+	const int m = this->m();
+	const bool oneMode = this->oneModeNetwork();
+	this->lobjectiveProbabilities.resize(m);
+	double * probabilities = this->lobjectiveProbabilities.data();
+	double maxValue = 0; // "no change" is always an option
+	for (int alter = 0; alter < m; alter++)
+	{
+		probabilities[alter] = this->lpermitted[alter] ?
+			this->ltieFlipLogits[alter] : R_NegInf;
+		maxValue = max(maxValue, probabilities[alter]);
+	}
+	fastExpShifted(probabilities, m, maxValue);
+	double total = oneMode ? 0 : fastExp(-maxValue);
+	for (int alter = 0; alter < m; alter++)
+	{
+		if (!this->lpermitted[alter])
+		{
+			probabilities[alter] = 0;
+		}
+		total += probabilities[alter];
+	}
+	if (!(total > 0) || !std::isfinite(total) || !std::isfinite(maxValue))
+	{
+		throw std::runtime_error(this->probabilityFailureMessage(total));
+	}
+	if (gradient)
+	{
+		double * const * contributions[3] = {
+			this->levaluationEffectContribution,
+			this->lendowmentEffectContribution,
+			this->lcreationEffectContribution};
+		const int counts[3] = {
+			(int) this->pEvaluationFunction()->rEffects().size(),
+			(int) this->pEndowmentFunction()->rEffects().size(),
+			(int) this->pCreationFunction()->rEffects().size()};
+		int k = 0;
+		for (int t = 0; t < 3; t++)
+		{
+			for (int i = 0; i < counts[t]; i++, k++)
+			{
+				const double * contribution = contributions[t][i];
+				double sum = 0;
+				for (int alter = 0; alter < m; alter++)
+				{
+					// not permitted: the contribution is NaN
+					if (this->lpermitted[alter])
+					{
+						sum += probabilities[alter] * contribution[alter];
+					}
+				}
+				gradient[k] = sum / total;
+			}
+		}
+	}
+	return maxValue + log(total) - log((double) (oneMode ? m : m + 1));
+}
+
+/**
  * localML with alter-local effects (MLSimulation::
  * alterLocalChoiceProbability): the logits of the tie flips of ego to the
  * count given alters in the current state, -inf for those not permitted.

@@ -1870,6 +1870,10 @@ void parseStatisticSpecs(SEXP EFFECTSLIST, vector<StatisticSpec> * rSpecs)
 						}
 					}
 				}
+				else if (strcmp(rateType, "objective") == 0)
+				{
+					spec.kind = StatisticSpec::OBJECTIVE_RATE;
+				}
 				else
 				{
 					spec.kind = StatisticSpec::COVARIATE_RATE;
@@ -2088,6 +2092,7 @@ void computeStatistics(const vector<StatisticSpec> & rSpecs,
 			}
 			break;
 
+		case StatisticSpec::OBJECTIVE_RATE:
 		case StatisticSpec::EVAL:
 		case StatisticSpec::ENDOW:
 		case StatisticSpec::CREATION:
