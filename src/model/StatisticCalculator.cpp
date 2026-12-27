@@ -1381,11 +1381,11 @@ void StatisticCalculator::calculateNetworkRateStatistics(
 			const vector<double> & weights =
 				this->lpModel->objectiveRateWeights(pNetworkData, this->lperiod);
 			double statistic = 0;
-			for (TieIterator iter = pDifference->ties();
-				 iter.valid();
-				 iter.next())
+			for (int i = 0; i < pDifference->n(); i++)
 			{
-				statistic += weights[iter.ego()] * iter.value();
+				const double change = pDifference->outDegree(i);
+				statistic += change *
+					(effectName == "objRateSq" ? change : weights[i]);
 			}
 			this->lstatistics[pInfo] = statistic;
 		}
@@ -1708,7 +1708,8 @@ void StatisticCalculator::calculateBehaviorRateStatistics(
 			double statistic = 0;
 			for (int i = 0; i < pBehaviorData->n(); i++)
 			{
-				statistic += weights[i] * difference[i];
+				statistic += difference[i] *
+					(effectName == "objRateSq" ? difference[i] : weights[i]);
 			}
 			this->lstatistics[pEffectInfo] = statistic;
 		}

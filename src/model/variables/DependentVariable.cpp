@@ -488,6 +488,8 @@ namespace siena
 						"implemented for settings.");
 				}
 				this->lpObjectiveRateEffect = pEffectInfo;
+				this->lobjectiveCentre =
+					pEffectInfo->internalEffectParameter() / 100.0;
 				this->lobjectiveValues.assign(this->n(), 0.0);
 				term.objective = true;
 			}
@@ -917,7 +919,8 @@ namespace siena
 			{
 				this->lobjectiveValues[i] = this->logMeanExpObjective(i,
 					needGradients ?
-						this->lobjectiveGradients.data() + i * effectCount : 0);
+						this->lobjectiveGradients.data() + i * effectCount : 0) -
+					this->lobjectiveCentre;
 			}
 			else
 			{

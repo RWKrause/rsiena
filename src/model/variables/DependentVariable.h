@@ -207,9 +207,9 @@ public:
 	bool rateDependsOnState() const;
 
 	// The objective-dependent rate (effect objRate): the rate of actor i is
-	// multiplied by exp(alpha * V_i(x)), where V_i is the log of the mean of
-	// exp(objective function change) over all options of i, including "no
-	// change". See logMeanExpObjective.
+	// multiplied by exp(alpha * (V_i(x) - c)), where V_i is the log of the mean
+	// of exp(objective function change) over all options of i, including "no
+	// change" (see logMeanExpObjective), and c is a constant.
 	bool objectiveRate() const { return this->lpObjectiveRateEffect != 0; }
 	double objectiveRateValue(int i) const { return this->lobjectiveValues[i]; }
 	void calculateObjectiveRateValues();
@@ -347,8 +347,13 @@ private:
 	std::vector<RateEffectTerm> lrateEffectTerms;
 
 	// The objective-dependent rate effect (0 if not in the model), and V_i
-	// (logMeanExpObjective) per actor for the current state
+	// (logMeanExpObjective, minus lobjectiveCentre) per actor for the current
+	// state
 	const EffectInfo * lpObjectiveRateEffect {};
+	// The constant subtracted from V_i: the internal effect parameter / 100.
+	// It only changes the meaning of the basic rate, which is the rate for
+	// V_i equal to this constant (as centering a covariate does).
+	double lobjectiveCentre {};
 	std::vector<double> lobjectiveValues;
 	// The gradients of V_i: actors x effects (evaluation, endowment, creation)
 	std::vector<double> lobjectiveGradients;

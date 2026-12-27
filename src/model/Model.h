@@ -174,7 +174,8 @@ public:
 	void normalizeSettingRates(bool normalize);
 	bool normalizeSettingRates() const;
 
-	// The statistic for the objective-dependent rate is sum_i w_i d_i, where
+	// The statistic for effect objRate, the objective-dependent rate, is
+	// sum_i w_i d_i (for effect objRateSq, the same model, sum_i d_i^2), where
 	// d_i is the amount of change of actor i in the period, and w_i is V_i
 	// (DependentVariable::logMeanExpObjective) at the start of the period for
 	// the initial parameter values. The weights are set once and do not follow
