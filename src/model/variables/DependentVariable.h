@@ -229,10 +229,12 @@ public:
 		return this->lobjectiveHessians.data() +
 			i * this->lobjectiveEffects.size() * this->lobjectiveEffects.size();
 	}
-	void calculateObjectiveRateValues();
+	bool calculateObjectiveRateValues();
 	// Lets calculateObjectiveRateValues remember values of V_i, for use when
 	// the same state recurs (as often happens in maximum likelihood)
 	void rememberObjectiveRateValues();
+	bool remembersObjectiveRateValues() const
+		{ return this->lpObjectiveMemory != 0; }
 	// A hash code of the current state of this variable
 	virtual unsigned long long stateHash() = 0;
 	// A random-looking 64 bit number for x (the finalizer of splitmix64)
@@ -270,6 +272,26 @@ protected:
 		double * hessian = 0) = 0;
 
 	/**
+	 * Stores in *pValue V_i of the given actor in the current state, if it was
+	 * calculated for the rates in this state; otherwise returns false.
+	 */
+	bool currentLogMeanExpObjective(int actor, double * pValue) const;
+
+	/**
+	 * Calculates V_i for all actors, with gradients and second derivatives if
+	 * needed (null otherwise), by updating a table of all options of all
+	 * actors. If only this variable changed since the last call
+	 * (othersChanged false), this updates only entries that may be different.
+	 * Returns false, calculating nothing, if this is not possible for this
+	 * variable; then logMeanExpObjective is used.
+	 */
+	virtual bool updateObjectiveTable(bool othersChanged, double * values,
+		double * gradients, double * hessians)
+	{
+		return false;
+	}
+
+	/**
 	 * Finds the actors whose options may have other objective function changes
 	 * since this variable had the given modification count, if no other
 	 * variable changed. Returns false if this can be any actor.
@@ -297,7 +319,7 @@ private:
 		const std::vector<EffectInfo *> & rEffects) const;
 
 	bool constantRates() const;
-	bool updateObjectiveRateState(bool * pOnlySomeActors);
+	bool updateObjectiveRateState(bool * pOthersChanged, int * pOwnCount);
 
 	/**
 	 * Returns a hash code of the part of the current state of this variable on
@@ -308,6 +330,7 @@ private:
 	void accumulateObjectiveRateScores(double tau, bool selected,
 		int selectedActor);
 	void calculateObjectiveRateSumTerms();
+	void calculateSimpleObjectiveRates();
 	double calculateRate(int i);
 	double structuralRate(int i) const;
 	double diffusionRate(int i) const;
@@ -395,6 +418,10 @@ private:
 	// V_i equal to this constant (as centering a covariate does).
 	double lobjectiveCentre {};
 	std::vector<double> lobjectiveValues;
+	// The rates without the objective function (see
+	// calculateSimpleObjectiveRates), and exp(alpha times the values)
+	std::vector<double> lobjectiveConstantRates;
+	std::vector<double> lobjectiveFactors;
 	// The gradients of V_i: actors x effects (evaluation, endowment, creation)
 	std::vector<double> lobjectiveGradients;
 	// The second derivatives of V_i: actors x effects x effects
@@ -412,7 +439,8 @@ private:
 	// parameters, the period, and the number lobjectiveMemoryNumber, which
 	// increases when the set of active actors changes. Empty if values are not
 	// remembered.
-	std::vector<std::pair<unsigned long long, double> > lobjectiveMemory;
+	std::vector<std::pair<unsigned long long, double> > *
+		lpObjectiveMemory {};
 	unsigned long long lobjectiveMemoryNumber {};
 	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter
 	double lobjectiveSumTerm {};

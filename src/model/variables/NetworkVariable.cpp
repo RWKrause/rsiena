@@ -9,9 +9,14 @@
  * NetworkVariable class.
  *****************************************************************************/
 #include <algorithm>
+#include <map>
+#include <set>
 #include <stdexcept>
+#include <string>
 #include <vector>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <R_ext/Print.h>
 #include <R_ext/Arith.h>
 #include <Rinternals.h>
@@ -2602,6 +2607,22 @@ bool NetworkVariable::calculateModelTypeBProbabilities()
  */
 double NetworkVariable::probability(MiniStep * pMiniStep)
 {
+	if (this->objectiveRate() && !this->pSimulation()->needScores() &&
+		!this->pSimulation()->needDerivatives())
+	{
+		// The sum over all alters follows from the value that was calculated
+		// for the rate, so that one alter is sufficient.
+		const int ego = pMiniStep->ego();
+		const int alter = static_cast<NetworkChange *>(pMiniStep)->alter();
+		double value = 0;
+		double logit = 0;
+		if (this->currentLogMeanExpObjective(ego, &value) &&
+			this->tieFlipLogits(ego, &alter, 1, &logit))
+		{
+			return fastExp(logit - value) / this->n();
+		}
+	}
+
 	// Initialize the cache object for the current ego
 	this->pSimulation()->pCache()->initialize(pMiniStep->ego());
 
@@ -2858,6 +2879,839 @@ bool NetworkVariable::affectedActors(int count,
 			}
 		}
 	}
+	return true;
+}
+
+namespace
+{
+// Effects of the objective function for which, after a change of the tie
+// i -> j, the change statistics of an actor k that is not i or j and has no
+// tie with these can be different only for the alters i and j
+// (alterLocalEffects in initializeFRAN.r), and of these the effects that then
+// are the same for all such k: they depend on the alter only.
+const std::set<std::string> alterLocalEffects {"inInAss", "inOutAss",
+	"outInAss", "outOutAss", "balance", "inStructEq", "nbrDist2", "sharedPop",
+	"gwdspFF", "nbrDist2twice", "gwdspFB", "cycle4", "Jin", "Jout", "inPopX",
+	"outPopX", "altDist2", "totDist2", "simDist2", "altInDist2", "totInDist2",
+	"gwdspFFX", "gwdspFBX", "sameXInPop", "diffXInPop", "sameXCycle4",
+	"sameInXCycle4"};
+const std::set<std::string> alterOnlyEffects {"inPop", "inPopSqrt", "outPop",
+	"outPopSqrt", "reciPop", "reciPopSqrt", "inPop.c", "outPop.c",
+	"outPopMore", "outPopSqrtMore", "outPopThreshold", "antiIso", "antiInIso",
+	"antiInIso2", "in2Plus", "in3Plus", "isolatePop"};
+// For which actors k the change statistics can, after a change of the tie
+// i -> j, be different only for the alters i and j and those that have a tie
+// with i or j: 2 for all actors, 1 for all but i and j (effects that depend on
+// degrees of the actor); effects that are not here, for no actor.
+const std::map<std::string, int> nearAlterEffects {
+	{"absDiffX", 2}, {"altDist2", 2}, {"altHigherEgoX", 2},
+	{"altInDist2", 2}, {"altLThresholdX", 2}, {"altSqX", 2}, {"altX", 2},
+	{"altX_nc", 2}, {"altXOutAct", 1}, {"antiInIso", 2}, {"antiInIso2", 2},
+	{"antiIso", 2}, {"balance", 1}, {"between", 1}, {"cycle3", 2},
+	{"cycle4", 1}, {"degAbsDiffX", 1}, {"degNegDiffX", 1},
+	{"degPosDiffX", 1}, {"denseTriads", 2}, {"density", 2}, {"diffSqX", 2},
+	{"diffX", 2}, {"diffXInPop", 2}, {"diffXOutAct", 1},
+	{"diffXTransRecTrip", 2}, {"diffXTransTrip", 2}, {"divIn_ego", 1},
+	{"divOut_ego", 1}, {"egoDiffX", 2}, {"egoLThresholdX", 2},
+	{"egoPlusAltSqX", 2}, {"egoPlusAltX", 2}, {"egoSqX", 2}, {"egoX", 2},
+	{"egoX_nc", 2}, {"egoXaltX", 2}, {"egoXaltXRecip", 2}, {"gwdspFB", 1},
+	{"gwdspFBX", 1}, {"gwdspFF", 1}, {"gwdspFFX", 1}, {"gwespBB", 2},
+	{"gwespBF", 2}, {"gwespFB", 2}, {"gwespFF", 2}, {"gwespRR", 2},
+	{"higher", 2}, {"homXOutAct", 1}, {"homXTransTrip", 2}, {"in2Plus", 2},
+	{"in3Plus", 2}, {"inAct", 1}, {"inAct.c", 1}, {"inAct2", 1},
+	{"inAct_ego", 1}, {"inActSqrt", 1}, {"inActX", 1}, {"inInAss", 1},
+	{"inIsDegree", 1}, {"inOutAss", 1}, {"inPop", 2}, {"inPop.c", 2},
+	{"inPopSqrt", 2}, {"inPopX", 2}, {"inStructEq", 1}, {"isolateNet", 1},
+	{"isolatePop", 2}, {"Jin", 1}, {"Jout", 1}, {"jumpXTransTrip", 2},
+	{"nbrDist2", 1}, {"nbrDist2twice", 1}, {"outAct", 1}, {"outAct.c", 1},
+	{"outAct2", 1}, {"outAct_ego", 1}, {"outActMore_ego", 1},
+	{"outActSqrt", 1}, {"outActSqrtMore_ego", 1}, {"outActX", 1},
+	{"outInv", 1}, {"outIso", 1}, {"outMore", 1}, {"outMore2", 1},
+	{"outMore3", 1}, {"outMore_ego", 1}, {"outPop", 2}, {"outPop.c", 2},
+	{"outPopMore", 2}, {"outPopSqrt", 2}, {"outPopSqrtMore", 2},
+	{"outPopThreshold", 2}, {"outPopX", 2}, {"outSqInv", 1},
+	{"outThreshold", 1}, {"outThreshold2", 1}, {"outTrunc", 1},
+	{"outTrunc2", 1}, {"reciAct", 1}, {"reciAct2", 1}, {"reciAct_ego", 1},
+	{"recip", 2}, {"reciPop", 2}, {"reciPopSqrt", 2}, {"sameInXCycle4", 1},
+	{"sameX", 2}, {"sameXCycle4", 1}, {"sameXInPop", 2}, {"sameXOutAct", 1},
+	{"sameXReciAct", 1}, {"sameXRecip", 2}, {"sameXTransRecTrip", 2},
+	{"sameXTransTrip", 2}, {"sharedPop", 1}, {"simDist2", 1},
+	{"simRecipX", 2}, {"simX", 2}, {"simXTransTrip", 2}, {"totDist2", 2},
+	{"totInDist2", 2}, {"transMedTrip", 2}, {"transMedTripX", 2},
+	{"transRecTrip", 2}, {"transRecTrip2", 2}, {"transTies", 1},
+	{"transTrip", 2}, {"transTrip.EE", 2}, {"transTrip.FE", 2},
+	{"transTrip.FR", 2}, {"transTrip1", 2}, {"transTrip2", 2},
+	{"transTripX", 2}, {"unequalX", 2}, {"X", 2}, {"XRecip", 2}, {"XWX", 1}};
+
+int nearAltersOfEffect(const EffectInfo * pInfo)
+{
+	const EffectInfo * parts[3] = {pInfo->pEffectInfo1(),
+		pInfo->pEffectInfo2(), pInfo->pEffectInfo3()};
+	if (parts[0])
+	{
+		// the product of the parts
+		int result = 2;
+		for (const EffectInfo * pPart : parts)
+		{
+			if (pPart)
+			{
+				result = min(result, nearAltersOfEffect(pPart));
+			}
+		}
+		return result;
+	}
+#ifdef OBJECTIVE_TABLE_CHECK
+	if (getenv("RSIENA_NEAR_CLASS") && pInfo->effectName() != "density" &&
+		pInfo->effectName() != "recip")
+	{
+		return atoi(getenv("RSIENA_NEAR_CLASS"));
+	}
+#endif
+	auto iter = nearAlterEffects.find(pInfo->effectName());
+	return iter == nearAlterEffects.end() ? 0 : iter->second;
+}
+
+/**
+ * The value of farChange of NetworkVariable::ObjectiveTable for this effect;
+ * -1 if the effect can be different for all actors and alters. An interaction
+ * effect is the product of its parts.
+ */
+int farChangeOfEffect(const EffectInfo * pInfo)
+{
+	const EffectInfo * parts[3] = {pInfo->pEffectInfo1(),
+		pInfo->pEffectInfo2(), pInfo->pEffectInfo3()};
+	if (parts[0])
+	{
+		int result = farChangeOfEffect(parts[0]);
+		for (int k = 1; k < 3; k++)
+		{
+			if (parts[k])
+			{
+				const int part = farChangeOfEffect(parts[k]);
+				result = result < 0 || part < 0 ? -1 :
+					(result == part ? result : 1);
+			}
+		}
+		return result;
+	}
+	const std::string & rName = pInfo->effectName();
+	return pInfo->local() ? 0 : alterOnlyEffects.count(rName) ? 2 :
+		alterLocalEffects.count(rName) ? 1 : -1;
+}
+
+// Above this value of an objective function change the terms are not kept
+const double LARGE_LOGIT = 300;
+// The sums are calculated anew after this number of updates
+const int MAX_TABLE_UPDATES = 500;
+}
+
+
+/**
+ * Determines whether the table for the objective-dependent rate can be used,
+ * and prepares it.
+ */
+void NetworkVariable::setUpObjectiveTable()
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	T.status = 0;
+	const size_t n = this->n();
+	if (!this->oneModeNetwork() || this->symmetric() ||
+		this->numberSettings() > 0 || !this->lpermittedChangeFilters.empty())
+	{
+		return;
+	}
+	const Function * functions[3] = {this->pEvaluationFunction(),
+		this->pEndowmentFunction(), this->pCreationFunction()};
+	T.evaluationCount = functions[0]->rEffects().size();
+	T.endowmentCount = functions[1]->rEffects().size();
+	T.nearAlters = 2;
+	for (const Function * pFunction : functions)
+	{
+		for (Effect * pEffect : pFunction->rEffects())
+		{
+			const int far = farChangeOfEffect(pEffect->pEffectInfo());
+			if (far < 0)
+			{
+				return;
+			}
+			T.effects.push_back((NetworkEffect *) pEffect);
+			T.farChange.push_back(far);
+			T.near.push_back(nearAltersOfEffect(pEffect->pEffectInfo()));
+			T.nearAlters = min(T.nearAlters, T.near.back());
+			T.anyFar = T.anyFar || far > 0;
+			T.anyFarPerActor = T.anyFarPerActor || far == 1;
+		}
+	}
+	T.effectCount = T.effects.size();
+	// at most 512 MB
+	if (T.effectCount == 0 || n * n * (T.effectCount + 2) > (1u << 26))
+	{
+		return;
+	}
+	T.ties.assign(n * n, 0);
+	T.terms.assign(n * n, 0);
+	T.logits.assign(n * n, 0);
+	T.contributions.assign(n * n * T.effectCount, 0);
+	T.sums.assign(n, 0);
+	T.values.assign(n, 0);
+	T.gradientSums.assign(n * T.effectCount, 0);
+	T.updates.assign(n, 0);
+	T.large.assign(n, 0);
+	T.different.assign(n, 0);
+	T.isEndpoint.assign(n, 0);
+	T.isNear.assign(n, 0);
+	T.permitted.assign(n, 0);
+	T.subset.resize(n);
+	T.buffer.resize(n);
+	for (int e = 0; e < T.effectCount; e++)
+	{
+		// not the endowment effects: these actors have no such ties
+		if (T.farChange[e] && (e < T.evaluationCount ||
+			e >= T.evaluationCount + T.endowmentCount))
+		{
+			T.farEffects.push_back(e);
+		}
+	}
+	T.parameters.resize(T.effectCount);
+	T.all.resize(n);
+	for (size_t i = 0; i < n; i++)
+	{
+		T.all[i] = i;
+	}
+	T.status = 1;
+}
+
+/**
+ * Adds factor times the term of this option to the sums of ego.
+ */
+inline void NetworkVariable::addObjectiveTerm(int ego, int alter,
+	double factor)
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	const size_t n = this->n();
+	const int nE = T.effectCount;
+	const double term = factor * T.terms[ego * n + alter];
+	T.sums[ego] += term;
+	if (term != 0 && T.gradientsValid)
+	{
+		const double * c = T.contributions.data() + (ego * n + alter) * nE;
+		double * g = T.gradientSums.data() + ego * nE;
+		for (int e = 0; e < nE; e++)
+		{
+			g[e] += term * c[e];
+		}
+		if (T.hessiansValid)
+		{
+			double * h = T.hessianSums.data() + (size_t) ego * nE * nE;
+			for (int e1 = 0; e1 < nE; e1++)
+			{
+				const double product = term * c[e1];
+				for (int e2 = 0; e2 <= e1; e2++)
+				{
+					h[e1 * nE + e2] += product * c[e2];
+				}
+			}
+		}
+	}
+}
+
+/**
+ * Calculates the sums of ego from the terms.
+ */
+void NetworkVariable::sumObjectiveRow(int ego)
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	const size_t n = this->n();
+	const int nE = T.effectCount;
+	T.updates[ego] = 0;
+	T.sums[ego] = 0;
+	if (!T.gradientsValid)
+	{
+		// four partial sums, which the processor can calculate in parallel
+		const double * t = T.terms.data() + ego * n;
+		double s[4] = {0, 0, 0, 0};
+		size_t j = 0;
+		for (; j + 4 <= n; j += 4)
+		{
+			s[0] += t[j];
+			s[1] += t[j + 1];
+			s[2] += t[j + 2];
+			s[3] += t[j + 3];
+		}
+		for (; j < n; j++)
+		{
+			s[0] += t[j];
+		}
+		T.sums[ego] = (s[0] + s[1]) + (s[2] + s[3]);
+		return;
+	}
+	std::fill_n(T.gradientSums.begin() + ego * nE, nE, 0.0);
+	if (T.hessiansValid)
+	{
+		std::fill_n(T.hessianSums.begin() + (size_t) ego * nE * nE, nE * nE,
+			0.0);
+	}
+	for (size_t j = 0; j < n; j++)
+	{
+		this->addObjectiveTerm(ego, j, 1);
+	}
+}
+
+/**
+ * Calculates the options of ego. near < 0: for all effects and alters.
+ * Otherwise the alters that are not in T.nearActors are left out for the
+ * effects e with T.near[e] >= near; this can be all effects, and then the
+ * terms of these alters are not touched. The operations are those of
+ * calculatePermissibleChanges and calculateTieFlipContributions.
+ */
+void NetworkVariable::updateObjectiveRow(int ego, int near)
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	const size_t n = this->n();
+	const int nE = T.effectCount;
+	const bool whole = near < 0 || T.nearAlters < near;
+	const std::vector<int> & rAlters = whole ? T.all : T.nearActors;
+	const int count = rAlters.size();
+	T.different[ego] = 1;
+	this->pSimulation()->pCache()->initialize(ego);
+	this->lego = ego;
+	const double oldSum = T.sums[ego];
+	double removed = 0;
+	if (!whole)
+	{
+		for (int alter : rAlters)
+		{
+			removed += T.terms[ego * n + alter];
+			this->addObjectiveTerm(ego, alter, -1);
+		}
+	}
+
+	NetworkLongitudinalData * pData = (NetworkLongitudinalData *) this->pData();
+	const bool withdrawalPermitted = !pData->upOnly(this->period());
+	const bool creationPermitted = !pData->downOnly(this->period()) &&
+		this->lpNetwork->outDegree(ego) < pData->maxDegree();
+	const char * ties = T.ties.data() + ego * n;
+	double * logits = T.logits.data() + ego * n;
+	double * contributions = T.contributions.data() + ego * n * nE;
+	for (int alter : rAlters)
+	{
+		T.permitted[alter] =
+			ties[alter] ? withdrawalPermitted : creationPermitted;
+	}
+	for (IncidentTieIterator iter =
+			pData->pStructuralTieNetwork(this->period())->outTies(ego);
+		iter.valid(); iter.next())
+	{
+		T.permitted[iter.actor()] = 0;
+	}
+	T.permitted[ego] = 0; // no contributions; see below
+	// first the effects with fewer alters (part 0), then the others
+	for (int part = near < 0 ? 1 : 0; part < 2; part++)
+	{
+		const std::vector<int> & rPart = part ? T.all : T.nearActors;
+		// per kind of effect: all alters, those with a tie, those without
+		for (int kind = 0; kind < 3; kind++)
+		{
+			const int first = kind == 0 ? 0 : kind == 1 ? T.evaluationCount :
+				T.evaluationCount + T.endowmentCount;
+			const int last = kind == 0 ? T.evaluationCount : kind == 1 ?
+				T.evaluationCount + T.endowmentCount : nE;
+			int size = -1;
+			for (int e = first; e < last; e++)
+			{
+				if (near >= 0 && (T.near[e] >= near) != (part == 0))
+				{
+					continue;
+				}
+				if (size < 0)
+				{
+					size = 0;
+					for (int alter : rPart)
+					{
+						T.subset[size] = alter;
+						size += T.permitted[alter] &&
+							(kind == 0 || (ties[alter] != 0) == (kind == 1));
+					}
+				}
+				if (size < (int) rPart.size())
+				{
+					for (int alter : rPart)
+					{
+						contributions[alter * nE + e] = 0;
+					}
+				}
+				NetworkEffect * pEffect = T.effects[e];
+				pEffect->preprocessEgo(ego);
+				pEffect->calculateContributions(T.subset.data(), size,
+					T.buffer.data());
+				for (int k = 0; k < size; k++)
+				{
+					const int alter = T.subset[k];
+					// tie withdrawals contribute in the opposite way
+					contributions[alter * nE + e] =
+						ties[alter] ? -T.buffer[k] : T.buffer[k];
+				}
+			}
+		}
+	}
+
+	T.permitted[ego] = 1;
+	const double * parameters = T.parameters.data();
+	double maximum = 0;
+	bool finite = true;
+	for (int k = 0; k < count; k++)
+	{
+		const int alter = rAlters[k];
+		double logit = R_NegInf;
+		if (T.permitted[alter])
+		{
+			logit = 0;
+			const double * c = contributions + alter * nE;
+			for (int e = 0; e < nE; e++)
+			{
+				logit += parameters[e] * c[e];
+			}
+			maximum = max(maximum, logit);
+			finite = finite && !std::isnan(logit);
+		}
+		logits[alter] = logit;
+		T.buffer[k] = logit;
+	}
+	const char large = !finite || maximum > LARGE_LOGIT;
+	T.largeCount += large - T.large[ego];
+	T.large[ego] = large;
+	if (large)
+	{
+		return;
+	}
+	fastExpShifted(T.buffer.data(), count, 0);
+	double * terms = T.terms.data() + ego * n;
+	for (int k = 0; k < count; k++)
+	{
+		terms[rAlters[k]] = T.buffer[k];
+	}
+	// If most of the sum was subtracted, the rest is less precise.
+	if (whole || removed > 0.5 * oldSum ||
+		++T.updates[ego] > MAX_TABLE_UPDATES)
+	{
+		this->sumObjectiveRow(ego);
+	}
+	else
+	{
+		for (int alter : rAlters)
+		{
+			this->addObjectiveTerm(ego, alter, 1);
+		}
+	}
+}
+
+/**
+ * Finds the ties for which the table differs from the network, stores their
+ * senders and receivers in T.endpoints, and updates T.ties. Returns false if
+ * these are so many that a new table is better.
+ */
+bool NetworkVariable::changedObjectiveTies()
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	const size_t n = this->n();
+	T.endpoints.clear();
+	auto addEndpoint = [&T](int actor)
+	{
+		if (!T.isEndpoint[actor])
+		{
+			T.isEndpoint[actor] = 1;
+			T.endpoints.push_back(actor);
+		}
+	};
+	std::vector<std::pair<int, int> > & changes = T.changes;
+	changes.clear();
+	if (this->lpNetwork->changesSince(T.modificationCount, &changes))
+	{
+		for (const std::pair<int, int> & rChange : changes)
+		{
+			char & rTie = T.ties[rChange.first * n + rChange.second];
+			const char tie =
+				this->lpNetwork->tieValue(rChange.first, rChange.second) != 0;
+			// not if the change was undone
+			if (tie != rTie)
+			{
+				rTie = tie;
+				addEndpoint(rChange.first);
+				addEndpoint(rChange.second);
+			}
+		}
+	}
+	else
+	{
+		for (size_t i = 0; i < n; i++)
+		{
+			char * ties = T.ties.data() + i * n;
+			// mark the current ties with 2, then compare
+			for (IncidentTieIterator iter = this->lpNetwork->outTies(i);
+				iter.valid(); iter.next())
+			{
+				ties[iter.actor()] |= 2;
+			}
+			for (size_t j = 0; j < n; j++)
+			{
+				if (ties[j] == 1 || ties[j] == 2)
+				{
+					addEndpoint(i);
+					addEndpoint(j);
+				}
+				ties[j] >>= 1;
+			}
+		}
+	}
+	return T.endpoints.size() <= n / 3 + 2;
+}
+
+/**
+ * Updates the options of the actors that have no tie with the senders and
+ * receivers of the changed ties: these actors as alters, for the effects that
+ * depend on the alter.
+ */
+void NetworkVariable::updateFarObjectiveRows()
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	const int n = this->n();
+	const int nE = T.effectCount;
+	const int size = T.endpoints.size();
+	const int nF = T.farEffects.size();
+	const double * parameters = T.parameters.data();
+	// per endpoint and effect of T.farEffects
+	std::vector<double> & now = T.farNow;
+	std::vector<double> & difference = T.farDifference;
+	std::vector<double> & factor = T.farFactor;
+	now.resize(size * nF);
+	difference.resize(size);
+	factor.resize(size);
+	bool first = true;
+	for (int ego = 0; ego < n; ego++)
+	{
+		if (T.isNear[ego] || T.large[ego])
+		{
+			continue;
+		}
+		T.different[ego] = 1;
+		double * contributions =
+			T.contributions.data() + (size_t) ego * n * nE;
+		double * logits = T.logits.data() + (size_t) ego * n;
+		double * terms = T.terms.data() + (size_t) ego * n;
+		if (first || T.anyFarPerActor)
+		{
+			this->pSimulation()->pCache()->initialize(ego);
+			this->lego = ego;
+			for (int f = 0; f < nF; f++)
+			{
+				const int e = T.farEffects[f];
+				if (first || T.farChange[e] == 1)
+				{
+					T.effects[e]->preprocessEgo(ego);
+					T.effects[e]->calculateContributions(T.endpoints.data(),
+						size, T.buffer.data());
+					for (int k = 0; k < size; k++)
+					{
+						now[k * nF + f] = T.buffer[k];
+					}
+				}
+			}
+			for (int k = 0; k < size; k++)
+			{
+				// there is no tie from ego to this alter; if a tie is not
+				// permitted, the contributions are 0 and not used
+				double sum = 0;
+				for (int f = 0; f < nF; f++)
+				{
+					const int e = T.farEffects[f];
+					sum += parameters[e] * (now[k * nF + f] -
+						contributions[T.endpoints[k] * nE + e]);
+				}
+				difference[k] = sum;
+				factor[k] = fastExp(sum);
+			}
+			// the values for other actors are equal if this actor was
+			// permitted to have these ties
+			first = false;
+			for (int k = 0; k < size; k++)
+			{
+				first = first || logits[T.endpoints[k]] == R_NegInf;
+			}
+		}
+		bool again = ++T.updates[ego] > MAX_TABLE_UPDATES;
+		for (int k = 0; k < size; k++)
+		{
+			const int alter = T.endpoints[k];
+			if (logits[alter] == R_NegInf)
+			{
+				continue; // not permitted
+			}
+			double * c = contributions + alter * nE;
+			logits[alter] += difference[k];
+			if (!(logits[alter] <= LARGE_LOGIT))
+			{
+				T.large[ego] = 1;
+				T.largeCount++;
+				break;
+			}
+			const double oldTerm = terms[alter];
+			again = again || oldTerm > 0.5 * T.sums[ego];
+			if (T.gradientsValid && !again)
+			{
+				this->addObjectiveTerm(ego, alter, -1);
+			}
+			for (int f = 0; f < nF; f++)
+			{
+				c[T.farEffects[f]] = now[k * nF + f];
+			}
+			// a very small term has lost its precision
+			const double newTerm = oldTerm > 1e-200 ? oldTerm * factor[k] :
+				fastExp(logits[alter]);
+			terms[alter] = newTerm;
+			if (T.gradientsValid && !again)
+			{
+				this->addObjectiveTerm(ego, alter, 1);
+			}
+			else
+			{
+				T.sums[ego] += newTerm - oldTerm;
+			}
+		}
+		if (again && !T.large[ego])
+		{
+			if (T.updates[ego] > MAX_TABLE_UPDATES)
+			{
+				// also the terms, which have accumulated differences
+				for (int alter = 0; alter < n; alter++)
+				{
+					if (logits[alter] != R_NegInf)
+					{
+						double logit = 0;
+						for (int e = 0; e < nE; e++)
+						{
+							logit += parameters[e] *
+								contributions[alter * nE + e];
+						}
+						logits[alter] = logit;
+						terms[alter] = fastExp(logit);
+					}
+				}
+			}
+			this->sumObjectiveRow(ego);
+		}
+	}
+}
+
+/**
+ * See DependentVariable::updateObjectiveTable. After a change of ties, only
+ * the options are calculated that can be different: for the senders and
+ * receivers of the changed ties and the actors with a tie to or from these,
+ * the options for the senders and receivers and the actors with a
+ * tie to or from these (see nearAlterEffects); and for all
+ * others, the senders and receivers as alters, if there are effects that
+ * depend on the alter.
+ */
+bool NetworkVariable::updateObjectiveTable(bool othersChanged,
+	double * values, double * gradients, double * hessians)
+{
+	ObjectiveTable & T = this->lobjectiveTable;
+	if (T.status < 0)
+	{
+		this->setUpObjectiveTable();
+	}
+	if (T.status == 0)
+	{
+		return false;
+	}
+	if (this->remembersObjectiveRateValues() && !T.anyFar && !gradients)
+	{
+		// In maximum likelihood most states occur again. If only the ties near
+		// an actor matter, most values then are remembered, which is faster.
+		T.valid = T.valid && !othersChanged;
+		return false;
+	}
+	const int n = this->n();
+	const size_t nE = T.effectCount;
+	bool whole = othersChanged || !T.valid;
+	const bool allSums = (gradients && !T.gradientsValid) ||
+		(hessians && !T.hessiansValid);
+	T.gradientsValid = gradients != 0;
+	T.hessiansValid = hessians != 0;
+	if (hessians && T.hessianSums.empty())
+	{
+		T.hessianSums.assign(n * nE * nE, 0);
+	}
+	T.valid = false; // until this is finished
+	if (whole)
+	{
+		std::fill(T.isEndpoint.begin(), T.isEndpoint.end(), 0);
+		std::fill(T.isNear.begin(), T.isNear.end(), 0);
+		std::fill(T.ties.begin(), T.ties.end(), 0);
+		for (TieIterator iter = this->lpNetwork->ties(); iter.valid();
+			iter.next())
+		{
+			T.ties[(size_t) iter.ego() * n + iter.alter()] = 1;
+		}
+		T.endpoints.clear();
+	}
+	else
+	{
+		whole = !this->changedObjectiveTies();
+	}
+	for (int actor : T.endpoints)
+	{
+		T.isEndpoint[actor] = 0;
+	}
+	T.modificationCount = this->lpNetwork->modificationCount();
+
+	this->getStepType();
+	if (whole)
+	{
+		for (size_t e = 0; e < nE; e++)
+		{
+			T.parameters[e] = T.effects[e]->parameter();
+		}
+		for (int i = 0; i < n; i++)
+		{
+			this->updateObjectiveRow(i, -1);
+		}
+	}
+	else
+	{
+		T.nearActors.clear();
+		auto addNear = [&T](int actor)
+		{
+			if (!T.isNear[actor])
+			{
+				T.isNear[actor] = 1;
+				T.nearActors.push_back(actor);
+			}
+		};
+		for (int actor : T.endpoints)
+		{
+			addNear(actor);
+		}
+		const size_t endpointCount = T.nearActors.size();
+		// a maximum degree can change which options are permitted
+		const bool maximumDegree =
+			((NetworkLongitudinalData *) this->pData())->maxDegree() < n;
+		for (int actor : T.endpoints)
+		{
+			for (IncidentTieIterator iter = this->lpNetwork->outTies(actor);
+				iter.valid(); iter.next())
+			{
+				addNear(iter.actor());
+			}
+			for (IncidentTieIterator iter = this->lpNetwork->inTies(actor);
+				iter.valid(); iter.next())
+			{
+				addNear(iter.actor());
+			}
+		}
+		if (allSums)
+		{
+			for (int i = 0; i < n; i++)
+			{
+				T.different[i] = 1;
+				if (!T.large[i])
+				{
+					this->sumObjectiveRow(i);
+				}
+			}
+		}
+		for (size_t k = 0; k < T.nearActors.size(); k++)
+		{
+			const int actor = T.nearActors[k];
+			const bool endpoint = k < endpointCount;
+			this->updateObjectiveRow(actor, T.large[actor] ||
+				(endpoint && maximumDegree) ? -1 : endpoint ? 2 : 1);
+		}
+		if (T.largeCount > 0)
+		{
+			for (int i = 0; i < n; i++)
+			{
+				if (T.large[i] && !T.isNear[i])
+				{
+					this->updateObjectiveRow(i, -1);
+				}
+			}
+		}
+		if (T.anyFar && !T.endpoints.empty())
+		{
+			this->updateFarObjectiveRows();
+		}
+		for (int actor : T.nearActors)
+		{
+			T.isNear[actor] = 0;
+		}
+	}
+
+	const double logCount = log((double) n);
+	for (int i = 0; i < n; i++)
+	{
+		if (T.different[i])
+		{
+			double * gradient = gradients ? gradients + i * nE : 0;
+			double * hessian = hessians ? hessians + i * nE * nE : 0;
+			if (T.large[i])
+			{
+				T.values[i] = this->logMeanExpObjective(i, gradient, hessian);
+			}
+			else
+			{
+				const double sum = T.sums[i];
+				T.values[i] = fastLog(sum) - logCount;
+				if (gradient)
+				{
+					for (size_t e = 0; e < nE; e++)
+					{
+						gradient[e] = T.gradientSums[i * nE + e] / sum;
+					}
+				}
+				if (hessian)
+				{
+					const double * h = T.hessianSums.data() + i * nE * nE;
+					for (size_t e1 = 0; e1 < nE; e1++)
+					{
+						for (size_t e2 = 0; e2 <= e1; e2++)
+						{
+							hessian[e1 * nE + e2] = hessian[e2 * nE + e1] =
+								h[e1 * nE + e2] / sum -
+								gradient[e1] * gradient[e2];
+						}
+					}
+				}
+			}
+			T.different[i] = 0;
+		}
+		values[i] = T.values[i];
+	}
+	T.valid = true;
+#ifdef OBJECTIVE_TABLE_CHECK
+	{
+		// the largest differences, in the environment variable RSIENA_CHECK
+		struct { double v = 0, g = 0, h = 0; double count = 0; } check;
+		if (getenv("RSIENA_CHECK"))
+			sscanf(getenv("RSIENA_CHECK"), "%lf %lf %lf %lf", &check.v,
+				&check.g, &check.h, &check.count);
+		std::vector<double> g(nE), h(nE * nE);
+		for (int i = 0; i < n; i++)
+		{
+			const double v = this->logMeanExpObjective(i,
+				gradients ? g.data() : 0, hessians ? h.data() : 0);
+			check.count++;
+			check.v = max(check.v, fabs(v - values[i]));
+			for (size_t e = 0; gradients && e < nE; e++)
+				check.g = max(check.g, fabs(g[e] - gradients[i * nE + e]));
+			for (size_t e = 0; hessians && e < nE * nE; e++)
+				check.h = max(check.h, fabs(h[e] - hessians[i * nE * nE + e]));
+		}
+		char text[200];
+		snprintf(text, 200, "%g %g %g %g", check.v, check.g, check.h,
+			check.count);
+		setenv("RSIENA_CHECK", text, 1);
+	}
+#endif
 	return true;
 }
 

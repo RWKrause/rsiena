@@ -7,6 +7,7 @@
  *
  * Description: This file contains the implementation of the Model class.
  *****************************************************************************/
+#include <atomic>
 #include <stdexcept>
 #include <string>
 #include <R_ext/Print.h>
@@ -38,6 +39,8 @@ namespace siena
  */
 Model::Model()
 {
+	static std::atomic<unsigned long long> count {0};
+	this->lserialNumber = ++count;
 	this->lconditional = false;
 	this->lGMMModel = false;
 	this->lneedChain = false;

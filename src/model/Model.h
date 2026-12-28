@@ -194,7 +194,11 @@ public:
 	bool simpleRates() const;
 	void simpleRates(bool simpleRates);
 
+	// A number that is different for every Model object of this R session
+	unsigned long long serialNumber() const { return this->lserialNumber; }
+
 private:
+	unsigned long long lserialNumber {};
 	// Indicates if conditional simulation has to be carried out
 	bool lconditional {};
 
