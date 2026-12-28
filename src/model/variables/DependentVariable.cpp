@@ -928,7 +928,7 @@ namespace siena
 			this->lobjectiveGradients.assign(n * effectCount, 0.0);
 		}
 		const bool remember = !this->lobjectiveMemory.empty() &&
-			!needGradients && this->lpSimulation->rContinuousVariables().empty();
+			this->lpSimulation->rContinuousVariables().empty();
 		unsigned long long otherStates = 0;
 		if (remember)
 		{
@@ -963,7 +963,7 @@ namespace siena
 					otherStates + i) ^ this->localStateHash(i));
 				pMemory = &this->lobjectiveMemory[
 					code % this->lobjectiveMemory.size()];
-				if (pMemory->first == code)
+				if (pMemory->first == code && !needGradients)
 				{
 					this->lobjectiveValues[i] = pMemory->second;
 					continue;
