@@ -979,6 +979,15 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 			{
 				stop("Non-local effect chosen.")
 			}
+			## the rates of all actors contribute to the total rate, which a
+			## local update does not recalculate
+			if (z$localML &&
+				any(effects$shortName[effects$include] %in%
+					c("objRate", "objRateSq")))
+			{
+				stop("localML is not possible with an objective-dependent ",
+					"rate (effect objRate).")
+			}
 			## 1: only local effects; 2: also alter-local effects (C++)
 			if (z$localML)
 			{

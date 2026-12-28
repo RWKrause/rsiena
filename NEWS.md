@@ -1,3 +1,25 @@
+# RSiena 1.7.2, branch objective-rate
+
+## Effects
+
+  * New rate effect `objRate` for directed one-mode networks, two-mode
+    networks and behavior variables: the rate depends on the objective
+    function. The rate of actor i is multiplied by exp(alpha (V_i - c)), where
+    V_i is the logarithm of the mean of exp(change of the objective function)
+    over all options of the actor, including "no change", and c is the
+    internal effect parameter divided by 100. alpha = 0 gives the usual
+    model. Choose c near the average of V_i (for sparse networks often between
+    -1.5 and -2.5); otherwise the basic rates and alpha are strongly
+    correlated, and the estimation may not converge. It helps to start from
+    the converged estimates of the model without this effect (`updateTheta`)
+    and to use a longer phase 1 (e.g., `n1 = 300`).
+    Method of moments and maximum likelihood; the scores for the parameters
+    of the objective function include the terms that come from the rates. Not
+    for symmetric networks, settings, and `localML`. The effect `objRateSq` is
+    the same model with another statistic for the method of moments, the sum
+    of the squared amounts of change of the actors.
+    Test in `tests/objective_rate.R`.
+
 # RSiena 1.7.2 (2026-12-13)
 
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change
