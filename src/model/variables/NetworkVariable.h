@@ -61,6 +61,7 @@ public:
 	virtual bool networkModelTypeDoubleStep() const;
 	virtual double networkDoubleStepProb() const;
 	virtual int modificationCount() const;
+	virtual unsigned long long stateHash();
 
 	virtual void initialize(int period);
 	virtual bool canMakeChange(int actor) const;
@@ -94,6 +95,7 @@ protected:
 	virtual double logMeanExpObjective(int actor, double * gradient,
 		double * hessian = 0);
 	virtual bool affectedActors(int count, std::vector<char> * pAffected) const;
+	virtual unsigned long long localStateHash(int actor) const;
 
 private:
 	void preprocessEgo(int ego);
@@ -173,6 +175,12 @@ private:
 	std::vector<double> levaluationLogits;
 	// logMeanExpObjective: the choice probabilities of one actor
 	std::vector<double> lobjectiveProbabilities;
+	// stateHash: per actor the exclusive or of the codes of all its incoming
+	// and outgoing ties, the same for all ties, and the modification count of
+	// the network for which these were calculated
+	std::vector<unsigned long long> lactorHashes;
+	unsigned long long ltieHash {};
+	int lhashModificationCount {-1};
 	// Whether all effects are local: -1 not yet determined
 	mutable int lallEffectsLocal {-1};
 	// accumulateScores: the scores of the evaluation, endowment and creation

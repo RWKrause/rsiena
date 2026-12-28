@@ -22,6 +22,7 @@
 #include "utils/FastMath.h"
 #include "data/ActorSet.h"
 #include "network/Network.h"
+#include "network/TieIterator.h"
 #include "network/OneModeNetwork.h"
 #include "network/IncidentTieIterator.h"
 #include "network/iterators/UnionTieIterator.h"
@@ -2747,6 +2748,68 @@ double NetworkVariable::logMeanExpObjective(int actor, double * gradient,
 		}
 	}
 	return maxValue + log(total) - log((double) (oneMode ? m : m + 1));
+}
+
+/**
+ * See DependentVariable::stateHash. The code of a tie is included if the tie
+ * exists; so for each changed tie its code is toggled.
+ */
+unsigned long long NetworkVariable::stateHash()
+{
+	const int count = this->lpNetwork->modificationCount();
+	if (count == this->lhashModificationCount)
+	{
+		return this->ltieHash;
+	}
+	std::vector<std::pair<int, int> > changes;
+	const bool recent = this->lhashModificationCount >= 0 &&
+		this->lpNetwork->changesSince(this->lhashModificationCount, &changes);
+	if (!recent)
+	{
+		changes.clear();
+		this->ltieHash = 0;
+		this->lactorHashes.assign(max(this->n(), this->m()), 0);
+		for (TieIterator iter = this->lpNetwork->ties(); iter.valid();
+			iter.next())
+		{
+			changes.push_back(std::make_pair(iter.ego(), iter.alter()));
+		}
+	}
+	for (const std::pair<int, int> & rTie : changes)
+	{
+		const unsigned long long code = hashCode(
+			((unsigned long long) rTie.first << 32) + rTie.second);
+		this->ltieHash ^= code;
+		this->lactorHashes[rTie.first] ^= code;
+		this->lactorHashes[rTie.second] ^= code;
+	}
+	this->lhashModificationCount = count;
+	return this->ltieHash;
+}
+
+/**
+ * See DependentVariable::localStateHash. If all effects are local, V_i depends
+ * on the ties of the actor and of the actors with a tie to or from the actor;
+ * see affectedActors.
+ */
+unsigned long long NetworkVariable::localStateHash(int actor) const
+{
+	if (this->lallEffectsLocal != 1)
+	{
+		return this->ltieHash;
+	}
+	unsigned long long code = hashCode(this->lactorHashes[actor] + actor);
+	for (IncidentTieIterator iter = this->lpNetwork->outTies(actor);
+		iter.valid(); iter.next())
+	{
+		code += hashCode(this->lactorHashes[iter.actor()] + iter.actor());
+	}
+	for (IncidentTieIterator iter = this->lpNetwork->inTies(actor);
+		iter.valid(); iter.next())
+	{
+		code += hashCode(this->lactorHashes[iter.actor()] + iter.actor());
+	}
+	return code;
 }
 
 /**

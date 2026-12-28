@@ -75,6 +75,7 @@ MLSimulation::MLSimulation(Data * pData, Model * pModel) :
 		{
 			this->lincrementalState = false;
 		}
+		this->rVariables()[i]->rememberObjectiveRateValues();
 	}
 }
 

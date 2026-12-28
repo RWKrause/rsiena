@@ -530,6 +530,31 @@ void BehaviorVariable::calculateProbabilities(int actor)
 
 
 /**
+ * See DependentVariable::stateHash.
+ */
+unsigned long long BehaviorVariable::stateHash()
+{
+	if (this->lmodificationCount != this->lhashModificationCount)
+	{
+		this->lstateHash = 0;
+		for (int i = 0; i < this->n(); i++)
+		{
+			this->lstateHash = hashCode(this->lstateHash + this->lvalues[i]);
+		}
+		this->lhashModificationCount = this->lmodificationCount;
+	}
+	return this->lstateHash;
+}
+
+/**
+ * See DependentVariable::localStateHash. V_i may depend on all actors.
+ */
+unsigned long long BehaviorVariable::localStateHash(int actor) const
+{
+	return this->lstateHash;
+}
+
+/**
  * See DependentVariable::logMeanExpObjective. The options are a decrease, no
  * change and an increase. (For the behavior model type ABSORB, at the minimum
  * and the maximum the option of staying counts twice, as in the choice

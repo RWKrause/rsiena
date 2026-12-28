@@ -60,6 +60,7 @@ public:
 	void value(int actor, int newValue);
 	// Incremented on every change of the values (like Network)
 	virtual int modificationCount() const { return this->lmodificationCount; }
+	virtual unsigned long long stateHash();
 	double centeredValue(int actor) const;
 	bool structural(int actor) const;
 	double similarity(int i, int j) const;
@@ -101,6 +102,10 @@ private:
 	// The current value of the variable per each actor
 	int * lvalues {};
 	int lmodificationCount {};
+	virtual unsigned long long localStateHash(int actor) const;
+	// The value of stateHash, and the modification count for which it holds
+	unsigned long long lstateHash {};
+	int lhashModificationCount {-1};
 
 	// A two-dimensional array of change contributions to effects, where
 	// rows correspond to differences and columns correspond to effects in the

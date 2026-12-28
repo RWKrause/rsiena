@@ -230,6 +230,19 @@ public:
 			i * this->lobjectiveEffects.size() * this->lobjectiveEffects.size();
 	}
 	void calculateObjectiveRateValues();
+	// Lets calculateObjectiveRateValues remember values of V_i, for use when
+	// the same state recurs (as often happens in maximum likelihood)
+	void rememberObjectiveRateValues();
+	// A hash code of the current state of this variable
+	virtual unsigned long long stateHash() = 0;
+	// A random-looking 64 bit number for x (the finalizer of splitmix64)
+	static unsigned long long hashCode(unsigned long long x)
+	{
+		x += 0x9e3779b97f4a7c15ULL;
+		x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+		x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+		return x ^ (x >> 31);
+	}
 
 	void incrementAcceptances(int stepType);
 	void incrementRejections(int stepType);
@@ -285,6 +298,13 @@ private:
 
 	bool constantRates() const;
 	bool updateObjectiveRateState(bool * pOnlySomeActors);
+
+	/**
+	 * Returns a hash code of the part of the current state of this variable on
+	 * which V_i of the given actor depends (at least). To be called after
+	 * stateHash.
+	 */
+	virtual unsigned long long localStateHash(int actor) const = 0;
 	void accumulateObjectiveRateScores(double tau, bool selected,
 		int selectedActor);
 	void calculateObjectiveRateSumTerms();
@@ -387,6 +407,13 @@ private:
 	bool lobjectiveValuesValid {};
 	bool lobjectiveGradientsValid {};
 	bool lobjectiveHessiansValid {};
+	// The remembered values of V_i: a table of (hash code, value), where a new
+	// value replaces an older one in the same place. The code includes the
+	// parameters, the period, and the number lobjectiveMemoryNumber, which
+	// increases when the set of active actors changes. Empty if values are not
+	// remembered.
+	std::vector<std::pair<unsigned long long, double> > lobjectiveMemory;
+	unsigned long long lobjectiveMemoryNumber {};
 	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter
 	double lobjectiveSumTerm {};
 	std::vector<double> lobjectiveGradientSumTerms;

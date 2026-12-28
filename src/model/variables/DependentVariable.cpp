@@ -780,6 +780,7 @@ namespace siena
 	{
 		this->lvalidRates = false;
 		this->lobjectiveValuesValid = false;
+		this->lobjectiveMemoryNumber++;
 	}
 
 	/**
@@ -926,11 +927,48 @@ namespace siena
 		{
 			this->lobjectiveGradients.assign(n * effectCount, 0.0);
 		}
+		const bool remember = !this->lobjectiveMemory.empty() &&
+			!needGradients && this->lpSimulation->rContinuousVariables().empty();
+		unsigned long long otherStates = 0;
+		if (remember)
+		{
+			otherStates = hashCode(this->lobjectiveMemoryNumber);
+			otherStates = hashCode(otherStates + this->period());
+			for (const EffectInfo * pInfo : this->lobjectiveEffects)
+			{
+				const double parameter = pInfo->parameter();
+				unsigned long long bits;
+				memcpy(&bits, &parameter, sizeof(bits));
+				otherStates = hashCode(otherStates ^ bits);
+			}
+			for (DependentVariable * pVariable : this->lpSimulation->rVariables())
+			{
+				const unsigned long long hash = pVariable->stateHash();
+				if (pVariable != this)
+				{
+					otherStates = hashCode(otherStates ^ hash);
+				}
+			}
+		}
 		for (int i = 0; i < n; i++)
 		{
 			if (onlySomeActors && !this->laffectedActors[i])
 			{
 				continue;
+			}
+			std::pair<unsigned long long, double> * pMemory = 0;
+			if (remember && this->canMakeChange(i))
+			{
+				const unsigned long long code = hashCode(hashCode(
+					otherStates + i) ^ this->localStateHash(i));
+				pMemory = &this->lobjectiveMemory[
+					code % this->lobjectiveMemory.size()];
+				if (pMemory->first == code)
+				{
+					this->lobjectiveValues[i] = pMemory->second;
+					continue;
+				}
+				pMemory->first = code;
 			}
 			if (this->canMakeChange(i))
 			{
@@ -940,6 +978,10 @@ namespace siena
 					needHessians ?
 						this->lobjectiveHessians.data() + i * hessianSize : 0) -
 					this->lobjectiveCentre;
+				if (pMemory)
+				{
+					pMemory->second = this->lobjectiveValues[i];
+				}
 			}
 			else
 			{
@@ -949,6 +991,18 @@ namespace siena
 		this->lobjectiveValuesValid = true;
 		this->lobjectiveGradientsValid = needGradients;
 		this->lobjectiveHessiansValid = needHessians;
+	}
+
+	/**
+	 * See DependentVariable.h.
+	 */
+	void DependentVariable::rememberObjectiveRateValues()
+	{
+		if (this->objectiveRate())
+		{
+			this->lobjectiveMemory.assign(1 << 17,
+				std::pair<unsigned long long, double>(0, 0.0));
+		}
 	}
 
 	/**

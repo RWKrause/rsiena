@@ -300,7 +300,12 @@ int Network::changeTieValue(int i, int j, int v, ChangeType type) {
 	this->llastChangeSender = i;
 	this->llastChangeReceiver = j;
 	this->lrecentChanges[this->lmodificationCount % RECENT_CHANGES] =
-		std::make_pair(i, j);
+		v == oldValue ? std::make_pair(-1, -1) : std::make_pair(i, j);
+	if (v && oldValue && v != oldValue)
+	{
+		// not the creation or withdrawal of a tie
+		this->lbulkChangeCount = this->lmodificationCount;
+	}
 
 	// Act on tie withdrawal or introduction.
 	if (oldValue && !v) {
@@ -365,7 +370,12 @@ bool Network::changesSince(int count,
 	}
 	for (int c = count + 1; c <= this->lmodificationCount; c++)
 	{
-		pChanges->push_back(this->lrecentChanges[c % RECENT_CHANGES]);
+		const std::pair<int, int> & rChange =
+			this->lrecentChanges[c % RECENT_CHANGES];
+		if (rChange.first >= 0)
+		{
+			pChanges->push_back(rChange);
+		}
 	}
 	return true;
 }
