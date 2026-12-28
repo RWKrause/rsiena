@@ -20,6 +20,17 @@
     of the squared amounts of change of the actors.
     Test in `tests/objective_rate.R`.
 
+## Maximum likelihood
+
+  * Corrected the Metropolis-Hastings step that inserts canceling pairs of
+    ministeps: it refused to insert a pair directly before a ministep of the
+    same actor, but the reverse step does delete such pairs. The simulated
+    chains were too short, and the estimates biased. For 5 actors, the
+    exact likelihood is now reproduced (calculated over all networks); the
+    error was small for larger networks with constant rates, but large if the
+    changes are concentrated in few actors. This changes all results of ML
+    estimation (slightly, in most cases).
+
 # RSiena 1.7.2 (2026-12-13)
 
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change

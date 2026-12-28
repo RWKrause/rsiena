@@ -1834,11 +1834,10 @@ bool MLSimulation::insertPermute(int c0)
 
     DependentVariable * pVariableInsert = pVariable;
 
-    if (pVariable == this->lvariables[pMiniStepA->variableId()]
-		&& actor == pMiniStepA->ego())
-    {
-		return false;
-    }
+    // An insertion directly before a ministep of the same actor was refused
+    // here, although deletePermute removes such pairs. Then the two steps are
+    // not each other's reverse, and the chains get too short, the more so if
+    // the changes are concentrated in few actors.
 
     if (!pVariable->pActorSet()->active(actor))
     {
