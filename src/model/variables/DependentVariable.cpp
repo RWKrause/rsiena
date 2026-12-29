@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <stdexcept>
 
 #include "BehaviorVariable.h"
@@ -548,11 +549,58 @@ namespace siena
 		}
 	}
 
+	// The memories not in use now. They are lent to one variable at a time and
+	// kept until R ends. Not thread_local: with MinGW the destructor of a
+	// thread_local vector can crash when a worker thread ends.
+	namespace
+	{
+	typedef std::vector<std::pair<unsigned long long, double> > ObjectiveMemory;
+
+	std::mutex & objectiveMemoryMutex()
+	{
+		static std::mutex * pMutex = new std::mutex();
+		return *pMutex;
+	}
+
+	std::vector<ObjectiveMemory *> & freeObjectiveMemories()
+	{
+		static std::vector<ObjectiveMemory *> * pFree =
+			new std::vector<ObjectiveMemory *>();
+		return *pFree;
+	}
+
+	ObjectiveMemory * acquireObjectiveMemory()
+	{
+		{
+			std::lock_guard<std::mutex> lock(objectiveMemoryMutex());
+			std::vector<ObjectiveMemory *> & rFree = freeObjectiveMemories();
+			if (!rFree.empty())
+			{
+				ObjectiveMemory * pMemory = rFree.back();
+				rFree.pop_back();
+				return pMemory;
+			}
+		}
+		return new ObjectiveMemory(1 << 18,
+			std::pair<unsigned long long, double>(0, 0.0));
+	}
+
+	void releaseObjectiveMemory(ObjectiveMemory * pMemory)
+	{
+		if (pMemory)
+		{
+			std::lock_guard<std::mutex> lock(objectiveMemoryMutex());
+			freeObjectiveMemories().push_back(pMemory);
+		}
+	}
+	}
+
 	/**
 	 * Deallocates this dependent variable.
 	 */
 	DependentVariable::~DependentVariable()
 	{
+		releaseObjectiveMemory(this->lpObjectiveMemory);
 		if (lsettings != 0)
 		{
 			for (int i = 0; i < numberSettings(); i++)
@@ -1141,14 +1189,10 @@ namespace siena
 	{
 		if (this->objectiveRate())
 		{
-			static thread_local std::vector<std::pair<unsigned long long, double> >
-				memory;
-			if (memory.empty())
+			if (!this->lpObjectiveMemory)
 			{
-				memory.assign(1 << 18,
-					std::pair<unsigned long long, double>(0, 0.0));
+				this->lpObjectiveMemory = acquireObjectiveMemory();
 			}
-			this->lpObjectiveMemory = &memory;
 		}
 	}
 
