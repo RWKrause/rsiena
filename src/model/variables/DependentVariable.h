@@ -436,9 +436,10 @@ private:
 	bool lobjectiveHessiansValid {};
 	// The remembered values of V_i: a table of (hash code, value), where a new
 	// value replaces an older one in the same place. The code includes the
-	// parameters, the period, and the number lobjectiveMemoryNumber, which
-	// increases when the set of active actors changes. Empty if values are not
-	// remembered.
+	// parameters, the model and data objects, the period, and the number
+	// lobjectiveMemoryNumber, which increases when the set of active actors
+	// changes. So the table (one per thread) can be used by all simulations.
+	// Null if values are not remembered.
 	std::vector<std::pair<unsigned long long, double> > *
 		lpObjectiveMemory {};
 	unsigned long long lobjectiveMemoryNumber {};

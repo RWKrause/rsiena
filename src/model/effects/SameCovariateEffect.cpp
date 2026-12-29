@@ -65,6 +65,22 @@ double SameCovariateEffect::calculateContribution(int alter) const
 
 
 /**
+ * The same as calculateContribution for each of the alters.
+ */
+void SameCovariateEffect::calculateContributions(const int * alters,
+	int count, double * out) const
+{
+	const double egoValue = this->value(this->ego());
+	for (int k = 0; k < count; k++)
+	{
+		const bool same = fabs(this->value(alters[k]) - egoValue) < EPSILON;
+		out[k] = this->lsame ?
+			same && (!this->lreciprocal || this->inTieExists(alters[k])) :
+			fabs(this->value(alters[k]) - egoValue) >= EPSILON;
+	}
+}
+
+/**
  * The contribution of the tie from the implicit ego to the given alter
  * to the statistic. It is assumed that preprocessEgo(ego) has been
  * called before.

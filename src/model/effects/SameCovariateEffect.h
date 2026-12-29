@@ -27,6 +27,7 @@ public:
 					bool same, bool reciprocal);
 
 	virtual double calculateContribution(int alter) const;
+	SIENA_DECLARE_NETWORK_BATCH_CONTRIBUTIONS
 
 protected:
 	virtual double tieStatistic(int alter);

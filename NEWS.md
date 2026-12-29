@@ -19,6 +19,16 @@
     the same model with another statistic for the method of moments, the sum
     of the squared amounts of change of the actors.
     Test in `tests/objective_rate.R`.
+  * Estimation with `objRate` is faster, with the same results: for directed
+    one-mode networks the objective function changes of all options of all
+    actors are kept in a table, in which after a tie change only those are
+    calculated again that can be different. This is used if all effects of the
+    objective function are local, or depend on the alter only through ties
+    near the alter (`alterLocalEffects` in `initializeFRAN.r`, e.g. `inPop`);
+    see `nearAlterEffects` in `NetworkVariable.cpp`. A build with
+    `-DOBJECTIVE_TABLE_CHECK` compares the table with the full calculation.
+    In maximum likelihood, the choice probabilities follow from the values
+    calculated for the rates.
 
 ## Maximum likelihood
 

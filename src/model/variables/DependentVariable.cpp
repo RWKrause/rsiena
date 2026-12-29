@@ -980,9 +980,6 @@ namespace siena
 		return this->lobjectiveEffects;
 	}
 
-#ifdef OBJECTIVE_COUNT
-	static struct Cnt { long look = 0, hit = 0; ~Cnt() { REprintf("look %ld hit %ld\n", look, hit); } } COUNT;
-#endif
 	/**
 	 * Calculates V_i (logMeanExpObjective) for all actors i that can make a
 	 * change, and its gradients if scores are needed. The options of all
@@ -1086,9 +1083,6 @@ namespace siena
 					otherStates + i) ^ this->localStateHash(i));
 				pMemory = &(*this->lpObjectiveMemory)[
 					code % this->lpObjectiveMemory->size()];
-#ifdef OBJECTIVE_COUNT
-				COUNT.look++; if (pMemory->first == code) COUNT.hit++;
-#endif
 				if (pMemory->first == code && !needGradients)
 				{
 					this->lobjectiveValues[i] = pMemory->second;
@@ -1131,7 +1125,7 @@ namespace siena
 				memory;
 			if (memory.empty())
 			{
-				memory.assign(1 << (getenv("MEMBITS") ? atoi(getenv("MEMBITS")) : 17),
+				memory.assign(1 << 18,
 					std::pair<unsigned long long, double>(0, 0.0));
 			}
 			this->lpObjectiveMemory = &memory;
