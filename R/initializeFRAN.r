@@ -831,6 +831,20 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 		pData, pModel, MAXDEGREE, UNIVERSALOFFSET, CONDVAR, CONDTARGET,
 		profileData, z$parallelTesting, MODELTYPE, BEHMODELTYPE,
 		z$simpleRates, x$normSetRates)
+	if (!initC && isTRUE(x$centreObjRate))
+	{
+		## the centre c of objRate: the mean of V_i for the starting values
+		centres <- round(.Call(C_objectiveRateMeans, PACKAGE=pkgname, pData,
+			pModel, myeffects, z$theta), 2)
+		.Call(C_setObjectiveRateCentres, PACKAGE=pkgname, pModel, centres, TRUE)
+		z$effects <- setCentresObjRate(z$effects, centres)
+		z$requestedEffects <- setCentresObjRate(z$requestedEffects, centres)
+		myeffects <- lapply(myeffects, setCentresObjRate, centres=centres)
+		myCompleteEffects <- lapply(myCompleteEffects, setCentresObjRate,
+			centres=centres)
+		f$basicEffects <- lapply(f$basicEffects, setCentresObjRate,
+			centres=centres)
+	}
 	if (!initC)
 	{
 		ans <- .Call(C_getTargets, PACKAGE=pkgname, pData, pModel, myeffects,
@@ -2217,6 +2231,10 @@ updateTheta <- function(effects, prevAns, varName=NULL)
 	use <- efflist %in% oldlist
 	effects$initialValue[use] <-
 		prevEffects$initialValue[match(efflist, oldlist)][use]
+	## the basic rates have a meaning only together with the centre of objRate
+	useCentre <- use & isObjRate(effects)
+	effects$parm[useCentre] <-
+		prevEffects$parm[match(efflist, oldlist)][useCentre]
 	effects
 }
 

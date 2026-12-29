@@ -579,6 +579,15 @@ doIterations<- function(z, x, subphase,...)
 			zsmall$theta <- z$theta
 		}
 	
+# Hidden option, for tests: move the centre of objRate every x$centreEvery
+# iterations.
+		if (!is.null(x$centreEvery) && x$centreEvery > 0 &&
+			z$nit %% x$centreEvery == 0)
+		{
+			z <- recentreObjRate(z, x)
+			zsmall$theta <- z$theta
+		}
+
 		if (isTRUE(x$phase2imp))
 		{
 			z$thetaList[[z$nCount]] <- z$theta

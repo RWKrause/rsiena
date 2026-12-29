@@ -47,6 +47,7 @@ public:
 	const std::string & effectType() const;
 	double parameter() const;
 	double internalEffectParameter() const;
+	void internalEffectParameter(double value);
 	const std::string & interactionName1() const;
 	const std::string & interactionName2() const;
 	const std::string & rateType() const;

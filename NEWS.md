@@ -8,11 +8,16 @@
     V_i is the logarithm of the mean of exp(change of the objective function)
     over all options of the actor, including "no change", and c is the
     internal effect parameter divided by 100. alpha = 0 gives the usual
-    model. Choose c near the average of V_i (for sparse networks often between
-    -1.5 and -2.5); otherwise the basic rates and alpha are strongly
-    correlated, and the estimation may not converge. It helps to start from
-    the converged estimates of the model without this effect (`updateTheta`)
-    and to use a longer phase 1 (e.g., `n1 = 300`).
+    model. If the internal effect parameter is 0 (the default), `siena07` and
+    `siena` determine c themselves: a short method of moments estimation
+    without this effect gives starting values for the other parameters, and c
+    is the mean of V_i for these values, over the actors and all observed
+    waves except the last. This c is used in the whole estimation and
+    returned in `requestedEffects$parm`; `prevAns` and `updateTheta` take it
+    over. Give another internal effect parameter to choose c, or
+    `centreObjRate = FALSE` in the algorithm object to use c = 0; then start
+    from the converged estimates of the model without this effect
+    (`updateTheta`). A longer phase 1 (e.g., `n1 = 300`) helps.
     Method of moments and maximum likelihood; the scores for the parameters
     of the objective function include the terms that come from the rates. Not
     for symmetric networks, settings, and `localML`. The effect `objRateSq` is

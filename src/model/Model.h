@@ -182,6 +182,15 @@ public:
 	// the parameters, so that the targets are constant.
 	bool hasObjectiveRate() const;
 	void setObjectiveRateWeights(Data * pData);
+	// The mean of V_i over the actors and the observed waves (except the last
+	// of each group) for the current parameters, per dependent variable with
+	// an objective-dependent rate
+	std::map<std::string, double> objectiveRateMeans(
+		const std::vector<Data *> & rGroupData);
+	// Changes the centre c. If newWeights, the weights of the statistic are
+	// calculated again (at the next call of setObjectiveRateWeights).
+	void objectiveRateCentre(const std::string & variableName, double centre,
+		bool newWeights);
 	const std::vector<double> & objectiveRateWeights(
 		const LongitudinalData * pDependentData, int period) const;
 

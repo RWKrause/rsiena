@@ -95,7 +95,9 @@ static const R_CallMethodDef CallEntries[] = {
    CALLDEF(mlMakeChains, 9),
    CALLDEF(mlPeriod, 13),
    CALLDEF(mlChainsThreaded, 18),
+   CALLDEF(objectiveRateMeans, 4),
    CALLDEF(OneMode, 2),
+   CALLDEF(setObjectiveRateCentres, 3),
    CALLDEF(setupData, 2),
    CALLDEF(setupModelOptions, 12),
     {NULL, NULL, 0}

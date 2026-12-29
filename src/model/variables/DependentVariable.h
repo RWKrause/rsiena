@@ -230,6 +230,9 @@ public:
 			i * this->lobjectiveEffects.size() * this->lobjectiveEffects.size();
 	}
 	bool calculateObjectiveRateValues();
+	// Adds the values V_i (not centred) of the actors that can make a change
+	// in the current state to rSum, and their number to rCount.
+	void addObjectiveRateValues(double & rSum, int & rCount);
 	// Lets calculateObjectiveRateValues remember values of V_i, for use when
 	// the same state recurs (as often happens in maximum likelihood)
 	void rememberObjectiveRateValues();

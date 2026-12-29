@@ -80,3 +80,20 @@ res <- try(siena07(sienaAlgorithmCreate(projname = NULL, seed = 2,
 	maxlike = TRUE, localML = TRUE, nsub = 0, n3 = 10), data = dat,
 	effects = eff, batch = TRUE, silent = TRUE), silent = TRUE)
 stopifnot(inherits(res, "try-error"))
+
+## 4. The centre is determined by siena07 if the internal parameter is 0: it is
+## the mean of V_i at the starting values, over the first two waves.
+auto <- siena07(sienaAlgorithmCreate(projname = NULL, nsub = 1, n3 = 20,
+	n1 = 20, cond = FALSE, seed = 1), data = dat, effects = setEffect(base,
+	objRate, type = "rate"), batch = TRUE, silent = TRUE)
+e <- auto$requestedEffects
+b <- e$initialValue[4:6]
+V <- sapply(list(s501, s502), function(x)
+{
+	D <- (1 - 2 * x) * (b[1] + b[2] * t(x) + b[3] * (x %*% x + x %*% t(x)))
+	diag(D) <- 0
+	log(rowMeans(exp(D)))
+})
+stopifnot(e$parm[3] == round(100 * mean(V)))
+again <- updateTheta(setEffect(base, objRate, type = "rate"), auto)
+stopifnot(again$parm[again$shortName == "objRate" & again$include] == e$parm[3])

@@ -15,6 +15,8 @@
  */
 
 
+#include <map>
+#include <string>
 #include <vector>
 #include <memory>
 #include <cstring>
@@ -840,6 +842,46 @@ SEXP getTargetsChangeContributions(SEXP DATAPTR, SEXP MODELPTR, SEXP EFFECTSLIST
 }
 
 
+
+/**
+ *  The mean of V_i at the observed waves, per dependent variable with an
+ *  objective-dependent rate (effect objRate)
+ */
+SEXP objectiveRateMeans(SEXP DATAPTR, SEXP MODELPTR, SEXP EFFECTSLIST,
+	SEXP THETA)
+{
+	vector<Data *> * pGroupData = (vector<Data *> *) R_ExternalPtrAddr(DATAPTR);
+	Model * pModel = (Model *) R_ExternalPtrAddr(MODELPTR);
+	updateParameters(EFFECTSLIST, THETA, pGroupData, pModel);
+	const std::map<std::string, double> means =
+		pModel->objectiveRateMeans(*pGroupData);
+	SEXP ans = PROTECT(Rf_allocVector(REALSXP, means.size()));
+	SEXP names = PROTECT(Rf_allocVector(STRSXP, means.size()));
+	int i = 0;
+	for (const auto & rEntry : means)
+	{
+		REAL(ans)[i] = rEntry.second;
+		SET_STRING_ELT(names, i++, Rf_mkChar(rEntry.first.c_str()));
+	}
+	Rf_setAttrib(ans, R_NamesSymbol, names);
+	UNPROTECT(2);
+	return ans;
+}
+
+/**
+ *  Sets the centres c of objective-dependent rates (named vector)
+ */
+SEXP setObjectiveRateCentres(SEXP MODELPTR, SEXP CENTRES, SEXP NEWWEIGHTS)
+{
+	Model * pModel = (Model *) R_ExternalPtrAddr(MODELPTR);
+	SEXP names = Rf_getAttrib(CENTRES, R_NamesSymbol);
+	for (int i = 0; i < Rf_length(CENTRES); i++)
+	{
+		pModel->objectiveRateCentre(CHAR(STRING_ELT(names, i)),
+			REAL(CENTRES)[i], Rf_asLogical(NEWWEIGHTS));
+	}
+	return R_NilValue;
+}
 
 /**
  *  Gets target values relative to the input data

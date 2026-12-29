@@ -1115,6 +1115,56 @@ void Model::setObjectiveRateWeights(Data * pData)
 }
 
 /**
+ * See Model.h.
+ */
+std::map<std::string, double> Model::objectiveRateMeans(
+	const std::vector<Data *> & rGroupData)
+{
+	std::map<std::string, double> sums;
+	std::map<std::string, int> counts;
+	for (Data * pData : rGroupData)
+	{
+		EpochSimulation simulation(pData, this);
+		for (int period = 0; period < pData->observationCount() - 1; period++)
+		{
+			simulation.initialize(period);
+			for (DependentVariable * pVariable : simulation.rVariables())
+			{
+				if (pVariable->objectiveRate())
+				{
+					pVariable->addObjectiveRateValues(sums[pVariable->name()],
+						counts[pVariable->name()]);
+				}
+			}
+		}
+	}
+	for (auto & rEntry : sums)
+	{
+		rEntry.second /= std::max(counts[rEntry.first], 1);
+	}
+	return sums;
+}
+
+/**
+ * See Model.h.
+ */
+void Model::objectiveRateCentre(const std::string & variableName,
+	double centre, bool newWeights)
+{
+	for (EffectInfo * pInfo : this->lrateEffects[variableName])
+	{
+		if (pInfo->rateType() == "objective")
+		{
+			pInfo->internalEffectParameter(100 * centre);
+		}
+	}
+	if (newWeights)
+	{
+		this->lobjectiveRateWeights.clear();
+	}
+}
+
+/**
  * Returns the weights of the statistic for the objective-dependent rate.
  */
 const vector<double> & Model::objectiveRateWeights(

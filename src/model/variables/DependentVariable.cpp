@@ -1054,6 +1054,10 @@ namespace siena
 			otherStates = hashCode(otherStates +
 				(unsigned long long) (uintptr_t) this->pData());
 			otherStates = hashCode(otherStates + this->period());
+			// the remembered values are centred
+			unsigned long long centreBits;
+			memcpy(&centreBits, &this->lobjectiveCentre, sizeof(centreBits));
+			otherStates = hashCode(otherStates ^ centreBits);
 			for (const EffectInfo * pInfo : this->lobjectiveEffects)
 			{
 				const double parameter = pInfo->parameter();
@@ -1112,6 +1116,22 @@ namespace siena
 		this->lobjectiveGradientsValid = needGradients;
 		this->lobjectiveHessiansValid = needHessians;
 		return true;
+	}
+
+	/**
+	 * See DependentVariable.h.
+	 */
+	void DependentVariable::addObjectiveRateValues(double & rSum, int & rCount)
+	{
+		this->calculateObjectiveRateValues();
+		for (int i = 0; i < this->n(); i++)
+		{
+			if (this->canMakeChange(i))
+			{
+				rSum += this->lobjectiveValues[i] + this->lobjectiveCentre;
+				rCount++;
+			}
+		}
 	}
 
 	/**
