@@ -2836,6 +2836,11 @@ initializeBayes <- function(data, effects, algo,
 					Offset=algo$universalOffset)
 	startup_algo <- set_algorithm_saom(n3=500, nsub=nsub, cond=FALSE,
 					firstg=initgainGlobal, seed=algo$randomSeed)
+	withObjRate <- any(isObjRate(effects) & effects$include)
+	if (withObjRate)
+	{
+		startup_algo["n1"] <- list(algo$n1)
+	}
 	startup_out <- set_output_saom(lessMem = TRUE)
 	sienaMessage("Estimate initial global parameters\n")
 	if (is.null(prevAns))
@@ -2867,6 +2872,14 @@ initializeBayes <- function(data, effects, algo,
 							nbrNodes=nbrNodes,
 							clusterType=clusterType, prevAns=prevAns)
 		}
+	}
+	if (withObjRate)
+	{
+		# one centre c for all groups: that of the global estimation
+		found <- startupGlobal$requestedEffects
+		found <- found[isObjRate(found), ]
+		effects <- setCentresObjRate(effects,
+			setNames(found$parm / 100, found$name))
 	}
 	sienaMessage("Initial global estimates\n")
 	sienaPrint(startupGlobal)

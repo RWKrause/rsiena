@@ -71,6 +71,20 @@ startObjRate <- function(data, effects, x, nbrNodes = 1)
 	updateTheta(effects, fit)
 }
 
+##@warnPhase1ObjRate objRate Warning for a short phase 1
+## Not if phase 1 is skipped (prevAns, or only phase 3), and not for the
+## estimations per group in multi_siena, after the one for all groups.
+warnPhase1ObjRate <- function(z, x)
+{
+	if (any(isObjRate(z$requestedEffects)) && z$n1 < 100 && !z$haveDfra &&
+		x$nsub > 0 && !all(z$fixed) && !isTRUE(x$fromBayes))
+	{
+		warning("When using objRate, the first phase should be set larger to ",
+			"avoid divergence. \nSet set_algorithm_saom(..., n1 = 300) or ",
+			"higher.", call. = FALSE)
+	}
+}
+
 ##@recentreObjRate objRate Move the centres in phase 2 (x$centreEvery, for tests)
 ## The model does not change: rho becomes rho * exp(alpha * (cnew - cold)). The
 ## weights of the statistics stay the same. J is the derivative of the new with

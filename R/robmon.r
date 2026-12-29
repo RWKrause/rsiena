@@ -244,6 +244,7 @@ robmon <- function(z, x, useCluster, nbrNodes, initC, clusterString,
 	## objects from before RSiena 1.7.0, and NULL by default)
 	if (is.numeric(x$n1)) {z$n1 <- x$n1}
 	if (x$dolby){z$n1 <- max(z$n1, 50)}
+	warnPhase1ObjRate(z, x)
     if (any(!z$fixed))
     {
         z$AllUserFixed<- FALSE

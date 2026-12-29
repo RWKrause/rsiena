@@ -97,3 +97,18 @@ V <- sapply(list(s501, s502), function(x)
 stopifnot(e$parm[3] == round(100 * mean(V)))
 again <- updateTheta(setEffect(base, objRate, type = "rate"), auto)
 stopifnot(again$parm[again$shortName == "objRate" & again$include] == e$parm[3])
+
+## 5. A warning if phase 1 is short, not with a longer phase 1 or prevAns.
+short <- function(n1, ...)
+{
+	found <- FALSE
+	withCallingHandlers(siena07(sienaAlgorithmCreate(projname = NULL, nsub = 1,
+		n3 = 10, n1 = n1, cond = FALSE, seed = 1), data = dat, effects = again,
+		batch = TRUE, silent = TRUE, ...), warning = function(w)
+	{
+		found <<- found || grepl("n1 = 300", conditionMessage(w))
+		invokeRestart("muffleWarning")
+	})
+	found
+}
+stopifnot(short(NULL), short(20), !short(100), !short(20, prevAns = auto))

@@ -17,7 +17,8 @@
     over. Give another internal effect parameter to choose c, or
     `centreObjRate = FALSE` in the algorithm object to use c = 0; then start
     from the converged estimates of the model without this effect
-    (`updateTheta`). A longer phase 1 (e.g., `n1 = 300`) helps.
+    (`updateTheta`). A warning is given if phase 1 has fewer than 100
+    iterations; `n1 = 300` or higher is advised.
     Method of moments and maximum likelihood; the scores for the parameters
     of the objective function include the terms that come from the rates. Not
     for symmetric networks, settings, and `localML`. The effect `objRateSq` is
