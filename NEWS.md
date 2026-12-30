@@ -231,6 +231,12 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
   * Endowment and creation effects for a behavior variable with "behavior" in
     its name had a changed variable name in `effectName` ("dec. beh.").
   * `multi_siena` with `nprewarm=0` made two pre-warming steps (`1:0`).
+  * `update_theta()`, `updateTheta()` and the argument `prevAns` did not copy
+    the estimates of user-specified interactions if the interacting effects
+    had other effect numbers in the new effects object (for example with
+    another covariate in the data set or another `nintn`) or were given in
+    another sequence. Interactions are now matched by the effects that
+    interact, not by their numbers. Test in `tests/update_theta.R`.
   * avDeg; sameXTransTrip and related effects with non-integer covariates;
     ML with `lrt = TRUE`; several errors in `multi_siena`; the `thetaBound`
     table marked only large positive parameters; and others listed in
@@ -573,6 +579,10 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
     reliably.
 
 ## Messages
+  * `update_theta()`, `updateTheta()` and the argument `prevAns` give a note
+    with the included effects that were not estimated in `prevAns`: not in
+    the model, or fixed at 0 (`fix = TRUE`); in the color of the effects
+    that `set_effect()` does not find. Test in `tests/update_theta.R`.
   * `includeEffects()` with `parameter`, `initialValue` or `random` also
     reported their values as short names not found; now only the warning
     that they have no effect. With `type = "gmm"` it stops before changing

@@ -2161,8 +2161,60 @@ unpackCompositionChange <- function(compositionChange)
     exog
 }
 
+##@interactionComponents siena07 Identify the effects that interact
+## For each row of effects a string with the effects that interact ("" if the
+## row is not a user-specified interaction), independent of their sequence.
+## The numbers effect1, effect2, effect3 cannot be compared between effects
+## objects: they depend on the variables in the data set and on nintn.
+## Therefore they are looked up in lookup, and if they are not there in
+## fallback (effects objects, or NULL); if this fails the number is used.
+interactionComponents <- function(effects, lookup, fallback=NULL)
+{
+	result <- rep("", nrow(effects))
+	inter <- which(effects$effect1 > 0)
+	if (length(inter) == 0)
+	{
+		return(result)
+	}
+	describe <- function(numbers, eff)
+	{
+		if (is.null(eff))
+		{
+			return(rep(NA_character_, length(numbers)))
+		}
+		rows <- match(numbers, eff$effectNumber)
+		ifelse(is.na(rows), NA_character_, paste(eff$shortName[rows],
+				eff$interaction1[rows], eff$interaction2[rows], sep=","))
+	}
+	result[inter] <- vapply(inter, function(i)
+		{
+			numbers <- c(effects$effect1[i], effects$effect2[i],
+				effects$effect3[i])
+			numbers <- numbers[!is.na(numbers) & numbers > 0]
+			components <- describe(numbers, lookup)
+			if (anyNA(components))
+			{
+				components <- describe(numbers, fallback)
+			}
+			if (anyNA(components))
+			{
+				components <- as.character(numbers)
+			}
+			paste(sort(components), collapse=" x ")
+		}, "")
+	result
+}
+
 ##@updateTheta siena07 Copy theta values from previous fit
 updateTheta <- function(effects, prevAns, varName=NULL)
+{
+	copyTheta(effects, prevAns, varName)
+}
+
+##@copyTheta siena07 Does the work of updateTheta
+## onestepChanged: the numbers of the effects in prevAns that will get a
+## one-step estimate; they are not in the note, also if they were fixed at 0
+copyTheta <- function(effects, prevAns, varName=NULL, onestepChanged=integer(0))
 {
 	if (!inherits(effects, "data.frame"))
 	{
@@ -2183,6 +2235,9 @@ updateTheta <- function(effects, prevAns, varName=NULL)
 		prevEffects <- prevAns$requestedEffects
     	prevEffects$initialValue <- prevAns$theta
 	}
+	## fixed at 0, usually for a score-type test: in prevAns, not estimated
+	fixedAtZero <- prevEffects$fix & prevEffects$initialValue %in% 0
+	fixedAtZero[onestepChanged] <- FALSE
 	if (isTRUE(prevAns$cconditional))
 	{
 		condEffects <- attr(prevAns$f, "condEffects")
@@ -2193,22 +2248,50 @@ updateTheta <- function(effects, prevAns, varName=NULL)
 	{
 		prevEffects$name[!( prevEffects$name %in% varName)] <- ' '
 	}
-	oldlist <- apply(prevEffects, 1, function(x)
-					 paste(x[c("name", "shortName",
-							   "type", "groupName",
-							   "interaction1", "interaction2",
-							   "period", "effect1", "effect2", "effect3")],
-						   collapse="|"))
-	efflist <- apply(effects, 1, function(x)
-					 paste(x[c("name", "shortName",
-							   "type", "groupName",
-							   "interaction1", "interaction2",
-							   "period", "effect1", "effect2", "effect3")],
-						   collapse="|"))
+	keyColumns <- c("name", "shortName", "type", "groupName",
+		"interaction1", "interaction2", "period")
+	effectKeys <- function(eff, components)
+	{
+		paste(do.call(paste, c(unname(as.list(as.data.frame(eff)[keyColumns])),
+					sep="|")), components, sep="|")
+	}
+	## prevAns$effects also has the interacting effects that were not
+	## requested themselves ([[ ]], because $ also matches partially)
+	allPrevEffects <- prevAns[["effects"]]
+	oldlist <- effectKeys(prevEffects,
+		interactionComponents(prevEffects, allPrevEffects, effects))
+	efflist <- effectKeys(effects,
+		interactionComponents(effects, effects, allPrevEffects))
 	use <- efflist %in% oldlist
 	effects$initialValue[use] <-
 		prevEffects$initialValue[match(efflist, oldlist)][use]
+	## GMoM statistics have no parameter; with varName, the other dependent
+	## variables are left out on purpose
+	missed <- effects$include & effects$type != "gmm" &
+		(!use | efflist %in% oldlist[which(fixedAtZero)])
+	if (!is.null(varName))
+	{
+		missed <- missed & effects$name %in% varName
+	}
+	reportNotEstimated(effects[which(missed), ])
 	effects
+}
+
+##@reportNotEstimated siena07 Note about effects without a previous estimate
+## In the color of the effects that setEffect() etc. did not find
+reportNotEstimated <- function(effects)
+{
+	if (nrow(effects) == 0)
+	{
+		return(invisible(NULL))
+	}
+	## "#" in a name stands for the internal effect parameter
+	effectNames <- mapply(function(name, parm) gsub("#", parm, name, fixed=TRUE),
+		as.character(effects$effectName), effects$parm, USE.NAMES=FALSE)
+	message(paste(colorLines(c(paste("Note: The following effects were not",
+						"estimated in the provided results object (prevAns):"),
+					paste0("  ", unique(effectNames))), "orange",
+				consoleColor(stderr())), collapse = "\n"))
 }
 
 update_theta  <- function(x, ...) UseMethod("update_theta", x)
@@ -2216,7 +2299,11 @@ update_theta  <- function(x, ...) UseMethod("update_theta", x)
 ##@updateTheta.sienaEffects Copy theta values from previous fit
 update_theta.sienaEffects <- function(x, prevAns, varName=NULL, 
 				onestep=FALSE, keepUnchanged=0, r=1, ...){
-	eff <- updateTheta(x, prevAns=prevAns, varName=varName)
+	kept <- if (is.logical(keepUnchanged)) which(keepUnchanged) else keepUnchanged
+	onestepChanged <- if (onestep)
+		setdiff(seq_along(prevAns$theta), kept) else integer(0)
+	eff <- copyTheta(x, prevAns=prevAns, varName=varName,
+		onestepChanged=onestepChanged)
 	if (onestep)
 	{
 		est_onestep <- estimate_onestep(prevAns, fixed=keepUnchanged, r=r)

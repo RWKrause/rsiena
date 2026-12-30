@@ -65,6 +65,20 @@ updateSpecification(effects.to, effects.from,
   obtained in \code{prevAns}. If \code{varName} is not \code{NULL},
   this update is restricted to effects for the dependent variable/s
   specified by \code{varName}.\cr
+  Only initial values are changed; no effects are included. This also holds
+  for user-specified interactions: an interaction that was estimated in
+  \code{prevAns} gets its initial value only if it was also defined
+  in the input effects object, by \code{\link{set_interaction}} or
+  \code{update_specification}. The interaction is recognized by the effects
+  that interact, whatever their sequence and their effect numbers; so the two
+  effects objects may be for data sets with different covariates.\cr
+  A message lists the included effects that were not estimated in
+  \code{prevAns}: those that were not in \code{prevAns}, which keep their
+  initial value, and those that were fixed at the value 0 in \code{prevAns}
+  (e.g., for a score-type test), unless they get a one-step estimate because
+  of \code{onestep=TRUE}. If \code{varName} is given, this is only for these
+  dependent variables. The message can be silenced by
+  \code{\link{suppressMessages}}.\cr
   If \code{onestep=TRUE}, the updated initial values will be
   the one-step estimate from the estimates in \code{prevAns};
   in this one-step estimate the parameters in \code{keepUnchanged}
