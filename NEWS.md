@@ -94,6 +94,12 @@ results, kept apart so that they can be checked separately.
   * Endowment and creation effects for a behavior variable with "behavior" in
     its name had a changed variable name in `effectName` ("dec. beh.").
   * `multi_siena` with `nprewarm=0` made two pre-warming steps (`1:0`).
+  * `update_theta()`, `updateTheta()` and the argument `prevAns` did not copy
+    the estimates of user-specified interactions if the interacting effects
+    had other effect numbers in the new effects object (for example with
+    another covariate in the data set or another `nintn`) or were given in
+    another sequence. Interactions are now matched by the effects that
+    interact, not by their numbers. Test in `tests/update_theta.R`.
 
   * `sharedToU` and `avAltU.2M.tie` with parameter 4, 5 or 6: with a dyadic
     covariate that has negative values the sum under the square root can
@@ -247,6 +253,10 @@ results, kept apart so that they can be checked separately.
     The same check is added for `outPop.c`, which ignored the centering
     for these parameters.
     Test in `tests/in_act_centered.R`.
+  * `update_theta()`, `updateTheta()` and the argument `prevAns` give a note
+    with the included effects that were not estimated in `prevAns`: not in
+    the model, or fixed at 0 (`fix = TRUE`); in the color of the effects
+    that `set_effect()` does not find. Test in `tests/update_theta.R`.
 
 # RSiena 1.7.0 (2026-12-13)
 

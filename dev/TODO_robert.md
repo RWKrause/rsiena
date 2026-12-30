@@ -50,6 +50,12 @@ so the method of moments scores of `outRate`, `outRateInv`, `outRateLog`,
 2000 simulations: 0.2 SD for the outdegree effects, -1.9 SD for `recipRate`).
 The new effects use the degrees before the change. See MAINTAINERS, section 18.
 
+## 0e. `updateTheta()` and interactions: done 2026-12-30 (on 1.7.2 and `robert`)
+
+Interactions are matched by the effects that interact, not by effect numbers
+(`interactionComponents()` in `R/initializeFRAN.r`); `tests/update_theta.R`.
+A note lists the included effects that were not estimated in `prevAns`.
+
 ## 1. Bayesian estimation for a single group
 
 Now `multi_siena()` stops with "needs data for two or more groups" when the
