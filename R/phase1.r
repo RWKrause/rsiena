@@ -625,9 +625,9 @@ derivativeFromScoresAndDeviations <- function(scores, deviations, sumdfra,
 ##@updateDerivativeSde siena07 replace dfra estimates for sde parameters by analytic approx.
 updateDerivativeSde <- function(z, dfra)
 {
-  wienerId <- which(grepl("wiener", z$effects$effectName, fixed = TRUE))
-  feedbackId <- which(grepl("feedback from", z$effects$effectName, fixed = TRUE))
-  interceptId <- which(grepl("intercept", z$effects$effectName, fixed = TRUE))
+  wienerId <- which(z$effects$shortName == "wiener")
+  feedbackId <- which(z$effects$shortName == "feedback")
+  interceptId <- which(z$effects$shortName == "intercept")
   scaleId <- which(z$effects$name == "sde")
   onePeriodSde <- (length(wienerId) > 0) # option set by the user
     

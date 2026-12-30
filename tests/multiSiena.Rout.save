@@ -34,25 +34,25 @@ Total number of periods: 10
 > # specify model
 > eff.p <- make_specification(multiData)
 > eff.p <- set_effect(eff.p, density, random=TRUE)
-  effectNumber effectName          shortName include fix   test  initialValue
-1 20           outdegree (density) density   TRUE    FALSE FALSE          0  
-  parm randomEffects
-1 0    TRUE         
+  effectNumber effectName               shortName include fix   test 
+1 20           net: outdegree (density) density   TRUE    FALSE FALSE
+  initialValue parm randomEffects
+1          0   0    TRUE         
 > eff.p <- set_effect(eff.p, recip, random=TRUE)
-  effectNumber effectName  shortName include fix   test  initialValue parm
-1 23           reciprocity recip     TRUE    FALSE FALSE          0   0   
+  effectNumber effectName       shortName include fix   test  initialValue parm
+1 23           net: reciprocity recip     TRUE    FALSE FALSE          0   0   
   randomEffects
 1 TRUE         
 > eff.p <- set_effect(eff.p, transTrip, random=TRUE)
-  effectNumber effectName          shortName include fix   test  initialValue
-1 29           transitive triplets transTrip TRUE    FALSE FALSE          0  
-  parm randomEffects
-1 0    TRUE         
+  effectNumber effectName               shortName include fix   test 
+1 29           net: transitive triplets transTrip TRUE    FALSE FALSE
+  initialValue parm randomEffects
+1          0   0    TRUE         
 > print(eff.p, includeRandoms=TRUE, dropRates=TRUE)
-  effectName          include fix   test  initialValue parm randomEffects
-1 outdegree (density) TRUE    FALSE FALSE          0   0    TRUE         
-2 reciprocity         TRUE    FALSE FALSE          0   0    TRUE         
-3 transitive triplets TRUE    FALSE FALSE          0   0    TRUE         
+  effectName               include fix   test  initialValue parm randomEffects
+1 net: outdegree (density) TRUE    FALSE FALSE          0   0    TRUE         
+2 net: reciprocity         TRUE    FALSE FALSE          0   0    TRUE         
+3 net: transitive triplets TRUE    FALSE FALSE          0   0    TRUE         
 Length of priorSigEta for sienaBayes, if used, should be 0 .
 Dimensions of priorMu and priorSigma for sienaBayes should be 3 + 1 = 4 .
 > 
@@ -83,9 +83,9 @@ Estimates, standard errors and convergence t-ratios
    8. rate constant net rate (period 15)  5.3137  (   6.5805 )    0.0120   
    9. rate constant net rate (period 17) 47.6168  ( 137.1927 )   -0.3851   
   10. rate constant net rate (period 19)  2.4092  (   1.8749 )    0.0832   
-  11. eval outdegree (density)           -1.4652  (   0.4153 )    0.1316   
-  12. eval reciprocity                    1.4661  (   0.4241 )    0.0325   
-  13. eval transitive triplets            0.5846  (   0.5925 )    0.0252   
+  11. eval net: outdegree (density)      -1.4652  (   0.4153 )    0.1316   
+  12. eval net: reciprocity               1.4661  (   0.4241 )    0.0325   
+  13. eval net: transitive triplets       0.5846  (   0.5925 )    0.0252   
 
 Overall maximum convergence ratio:    0.9160 
 
@@ -487,9 +487,9 @@ Posterior means and standard deviations are averages over 10 MCMC runs (excludin
    8. rate constant net rate (period 15)  5.0628  ( 0.3817 )  4.5188   5.6209                                            
    9. rate constant net rate (period 17)  4.7153  ( 1.2714 )  3.0286   6.1776                                            
   10. rate constant net rate (period 19)  2.6005  ( 0.6140 )  1.8131   3.4362                                            
-  11. eval outdegree (density)           -1.6096  ( 0.1921 ) -1.9742  -1.3852  0         +      0.3197   0.2117  0.4326  
-  12. eval reciprocity                    1.6785  ( 0.3528 )  1.2564   2.3037  1         +      0.6757   0.3629  0.9819  
-  13. eval transitive triplets            0.4730  ( 0.1737 )  0.2127   0.7115  1         +      0.3664   0.1812  0.5077  
+  11. eval net: outdegree (density)      -1.6096  ( 0.1921 ) -1.9742  -1.3852  0         +      0.3197   0.2117  0.4326  
+  12. eval net: reciprocity               1.6785  ( 0.3528 )  1.2564   2.3037  1         +      0.6757   0.3629  0.9819  
+  13. eval net: transitive triplets       0.4730  ( 0.1737 )  0.2127   0.7115  1         +      0.3664   0.1812  0.5077  
 
 Posterior mean of global covariance matrix (varying parameters)
   1.4511   0.0107   0.3912  -0.0008
@@ -533,9 +533,9 @@ basic rate parameter net   3.27302 0.67867
 8       1       0       0       0     8 constant net rate (period 15)
 9       1       0       0       0     9 constant net rate (period 17)
 10      1       0       0       0    10 constant net rate (period 19)
-11     NA       0       0       0     1           outdegree (density)
-12     NA       0       0       0     1                   reciprocity
-13     NA       0       0       0     1           transitive triplets
+11     NA       0       0       0     1      net: outdegree (density)
+12     NA       0       0       0     1              net: reciprocity
+13     NA       0       0       0     1      net: transitive triplets
    postMeanGlobal postSdGlobal      cFrom        cTo postSdBetween   cSdFrom
 1       4.2317542    0.4395596  3.5969841  4.8996318            NA        NA
 2       3.7717875    0.4378351  3.2134688  4.3531896            NA        NA
@@ -592,18 +592,18 @@ converged
 > mbt <- test_parameter(bayes.model, c(2,3))
 > print(mbt, descriptives=TRUE)
 Used effects:
-2. reciprocity         
-3. transitive triplets 
+2. net: reciprocity         
+3. net: transitive triplets 
 
 Tested hypothesis:
-                            hyp
-1 .  reciprocity         =    0
-2 .  transitive triplets =    0
+                                 hyp
+1 .  net: reciprocity         =    0
+2 .  net: transitive triplets =    0
 
 Posterior means and standard deviations:
-                              mean    s.d
-1 .  reciprocity         =  1.6785 0.3528
-2 .  transitive triplets =  0.4730 0.1737
+                                   mean    s.d
+1 .  net: reciprocity         =  1.6785 0.3528
+2 .  net: transitive triplets =  0.4730 0.1737
 
 Posterior covariance matrix:
           [,1]      [,2]
@@ -632,9 +632,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  4.2318 ( 0.4396    )   
-  2. eval outdegree (density)      -1.6191 ( 0.2644    )   
-  3. eval reciprocity               1.7048 ( 0.2520    )   
-  4. eval transitive triplets       0.6055 ( 0.3153    )   
+  2. eval net: outdegree (density) -1.6191 ( 0.2644    )   
+  3. eval net: reciprocity          1.7048 ( 0.2520    )   
+  4. eval net: transitive triplets  0.6055 ( 0.3153    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   6.100    2.132 
@@ -655,9 +655,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  3.7718 ( 0.4378    )   
-  2. eval outdegree (density)      -1.6007 ( 0.2293    )   
-  3. eval reciprocity               1.9122 ( 0.3775    )   
-  4. eval transitive triplets       0.3342 ( 0.1934    )   
+  2. eval net: outdegree (density) -1.6007 ( 0.2293    )   
+  3. eval net: reciprocity          1.9122 ( 0.3775    )   
+  4. eval net: transitive triplets  0.3342 ( 0.1934    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   5.600    2.366 
@@ -678,9 +678,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  4.1121 ( 0.8063    )   
-  2. eval outdegree (density)      -1.6671 ( 0.2318    )   
-  3. eval reciprocity               2.1874 ( 0.6385    )   
-  4. eval transitive triplets       0.3476 ( 0.2345    )   
+  2. eval net: outdegree (density) -1.6671 ( 0.2318    )   
+  3. eval net: reciprocity          2.1874 ( 0.6385    )   
+  4. eval net: transitive triplets  0.3476 ( 0.2345    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   6.300    1.703 
@@ -701,9 +701,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  3.2139 ( 0.6016    )   
-  2. eval outdegree (density)      -1.4889 ( 0.2174    )   
-  3. eval reciprocity               1.2780 ( 0.4142    )   
-  4. eval transitive triplets       0.5460 ( 0.1715    )   
+  2. eval net: outdegree (density) -1.4889 ( 0.2174    )   
+  3. eval net: reciprocity          1.2780 ( 0.4142    )   
+  4. eval net: transitive triplets  0.5460 ( 0.1715    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   6.000    2.309 
@@ -724,9 +724,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  3.0966 ( 0.9565    )   
-  2. eval outdegree (density)      -1.7704 ( 0.2562    )   
-  3. eval reciprocity               1.8089 ( 0.6878    )   
-  4. eval transitive triplets       0.5146 ( 0.3210    )   
+  2. eval net: outdegree (density) -1.7704 ( 0.2562    )   
+  3. eval net: reciprocity          1.8089 ( 0.6878    )   
+  4. eval net: transitive triplets  0.5146 ( 0.3210    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   5.300    2.263 
@@ -747,9 +747,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  0.7258 ( 0.3812    )   
-  2. eval outdegree (density)      -1.4821 ( 0.4100    )   
-  3. eval reciprocity               0.5520 ( 0.9148    )   
-  4. eval transitive triplets       0.6353 ( 0.2868    )   
+  2. eval net: outdegree (density) -1.4821 ( 0.4100    )   
+  3. eval net: reciprocity          0.5520 ( 0.9148    )   
+  4. eval net: transitive triplets  0.6353 ( 0.2868    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   2.000    1.414 
@@ -770,9 +770,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  2.7221 ( 0.6767    )   
-  2. eval outdegree (density)      -1.4499 ( 0.3100    )   
-  3. eval reciprocity               2.0429 ( 0.6842    )   
-  4. eval transitive triplets       0.5299 ( 0.3519    )   
+  2. eval net: outdegree (density) -1.4499 ( 0.3100    )   
+  3. eval net: reciprocity          2.0429 ( 0.6842    )   
+  4. eval net: transitive triplets  0.5299 ( 0.3519    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   5.500    2.321 
@@ -793,9 +793,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  5.0628 ( 0.3817    )   
-  2. eval outdegree (density)      -1.7918 ( 0.2541    )   
-  3. eval reciprocity               2.1518 ( 0.3485    )   
-  4. eval transitive triplets       0.3462 ( 0.3989    )   
+  2. eval net: outdegree (density) -1.7918 ( 0.2541    )   
+  3. eval net: reciprocity          2.1518 ( 0.3485    )   
+  4. eval net: transitive triplets  0.3462 ( 0.3989    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   6.900    1.595 
@@ -816,9 +816,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  4.7153 ( 1.2714    )   
-  2. eval outdegree (density)      -1.4803 ( 0.3503    )   
-  3. eval reciprocity               2.2639 ( 0.4157    )   
-  4. eval transitive triplets       0.6488 ( 0.2400    )   
+  2. eval net: outdegree (density) -1.4803 ( 0.3503    )   
+  3. eval net: reciprocity          2.2639 ( 0.4157    )   
+  4. eval net: transitive triplets  0.6488 ( 0.2400    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   7.000    2.357 
@@ -839,9 +839,9 @@ Parameter values used for simulations
                                    Mean      Standard      
                                      value   Deviation     
   1. rate basic rate parameter net  2.6005 ( 0.6140    )   
-  2. eval outdegree (density)      -1.7548 ( 0.2665    )   
-  3. eval reciprocity               1.2834 ( 0.5726    )   
-  4. eval transitive triplets       0.5070 ( 0.3119    )   
+  2. eval net: outdegree (density) -1.7548 ( 0.2665    )   
+  3. eval net: reciprocity          1.2834 ( 0.5726    )   
+  4. eval net: transitive triplets  0.5070 ( 0.3119    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                   5.000    1.247 
@@ -879,4 +879,4 @@ $Data1$net$`1`
 > 
 > proc.time()
    user  system elapsed 
-   3.90    0.29    4.21 
+   7.20    0.35    8.17 

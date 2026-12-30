@@ -3978,7 +3978,7 @@ bayesStartGroups <- function(data, effects, algo, initialEstimation,
 	if (any(!is.na(glevCoef)))
 	{
 		groupEstimates$groupLevel <- stats::setNames(glevCoef[!is.na(glevCoef)],
-			paste0(reqEff$name, ": ", reqEff$effectName)[!is.na(glevCoef)])
+			reqEff$effectName[!is.na(glevCoef)])
 	}
 	reqEff$initialValue <- theta
 	list(requestedEffects=reqEff, theta=theta, pp=pp, fixed=reqEff$fix,
@@ -4101,7 +4101,7 @@ bayesGroupEstimatesTable <- function(data, reqEff, thetaG, seG)
 			r <- which(rates & (rateKeys == k))[1]
 			paste0(reqEff$name[r], ": rate period ", reqEff$period[r])
 		}, "", USE.NAMES=FALSE)
-	objNames <- paste0(reqEff$name[!rates], ": ", reqEff$effectName[!rates])
+	objNames <- reqEff$effectName[!rates]
 	theta <- cbind(theta, thetaG[, !rates, drop=FALSE])
 	se <- cbind(se, seG[, !rates, drop=FALSE])
 	groupNames <- names(data)

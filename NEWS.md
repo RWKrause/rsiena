@@ -94,6 +94,29 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
 
 ## Functionality
 
+  * The column `effectName` of the effects object now starts with the name of
+    the dependent variable and a colon for all effects except the basic rates
+    (and the scale parameters of continuous variables), for example
+    `friends: reciprocity`, `drinking: linear shape` and
+    `friends: effect smoke on rate`. Before, this depended on the number and
+    type of the dependent variables, so that the same effect could have
+    different names in different data sets, which is inconvenient for
+    meta-analysis. The names in results, such as those of `coef()`, tables and
+    `test_time()`, change accordingly; **scripts that select effects by
+    `effectName` must be adapted** (`shortName` did not change). Test in
+    `tests/effect_names.R`.
+  * All effects in an effects object now have different names in `effectName`:
+    + endowment, creation and GMoM effects end with their type, for example
+      `friends: reciprocity (endow)`;
+    + effects that had the name of another effect got their own name:
+      `outTrunc2`, `outMore2`, `outMore3`, `outThreshold2`,
+      `outPopThreshold`, `inPop_dya`, `inPop_ego`, `egoSqX` (two-mode
+      networks), `homXOutAct2`, `sameXVInPop2`, `divOutEgoIntn` and
+      `divInEgoIntn` (for a symmetric network), `threshold2` to `threshold4`,
+      `totAlt_cc`, and the setting effects with names ending in `D`;
+    + `infectCovar` and `susceptAvCovar` mention the network if there are
+      several networks;
+    + the unspecified interactions are numbered.
   * `sienaGOF()` and `test_gof()` work for results of `multi_siena()`
     (`sienaBayesFit` objects). They simulate the data from parameters drawn at
     random from the posterior sample: `nsim[1]` draws (default 1000), each
@@ -189,6 +212,13 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
 
 ## Bug corrections
 
+  * `gwdist2XFF_nc` was twice in the effects object for symmetric networks, so
+    that `set_effect()` stopped with "Effect not unique". The effect numbers
+    after it are changed for these networks.
+  * The name of `avAltU.2M.tie` mentioned the dependent network instead of the
+    other network.
+  * Endowment and creation effects for a behavior variable with "behavior" in
+    its name had a changed variable name in `effectName` ("dec. beh.").
   * `multi_siena` with `nprewarm=0` made two pre-warming steps (`1:0`).
   * avDeg; sameXTransTrip and related effects with non-integer covariates;
     ML with `lrt = TRUE`; several errors in `multi_siena`; the `thetaBound`

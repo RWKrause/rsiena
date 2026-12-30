@@ -54,7 +54,10 @@ for data set \code{x}.\cr
   to one dependent variable in the input object.
   The columns are:
   \item{name}{name of the dependent variable}
-  \item{effectName}{name of the effect}
+  \item{effectName}{name of the effect; for all effects except the basic
+    rate parameters this starts with the name of the dependent variable,
+    a colon and a space. All effects have different names: for the types
+    "endow", "creation" and "gmm" the name ends with the type in parentheses}
   \item{functionName}{name of the function}
   \item{shortName}{short name for the effect}
   \item{interaction1}{second variable to define the effect, if any}

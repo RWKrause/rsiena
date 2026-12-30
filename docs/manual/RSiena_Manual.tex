@@ -6355,35 +6355,35 @@ and statistics operating for parameter estimation is lost.
    name  effectName                     include fix   test  initialValue parm type
 1  mynet constant mynet rate (period 1) TRUE    FALSE FALSE    4.69604   0    rate
 2  mynet constant mynet rate (period 2) TRUE    FALSE FALSE    4.32885   0    rate
-3  mynet outdegree (density)            TRUE    FALSE FALSE   -1.46770   0    eval
-4  mynet reciprocity                    TRUE    FALSE FALSE    0.00000   0    eval
-5  mynet transitive triplets            TRUE    FALSE FALSE    0.00000   0    eval
-6  mynet 3-cycles                       TRUE    FALSE FALSE    0.00000   0    eval
-7  mynet mybeh ego                      TRUE    FALSE FALSE    0.00000   0    eval
-8  mynet mybeh similarity               TRUE    FALSE FALSE    0.00000   0    eval
+3  mynet mynet: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0    eval
+4  mynet mynet: reciprocity             TRUE    FALSE FALSE    0.00000   0    eval
+5  mynet mynet: transitive triplets     TRUE    FALSE FALSE    0.00000   0    eval
+6  mynet mynet: 3-cycles                TRUE    FALSE FALSE    0.00000   0    eval
+7  mynet mynet: mybeh ego               TRUE    FALSE FALSE    0.00000   0    eval
+8  mynet mynet: mybeh similarity        TRUE    FALSE FALSE    0.00000   0    eval
 9  mybeh rate mybeh (period 1)          TRUE    FALSE FALSE    0.70571   0    rate
 10 mybeh rate mybeh (period 2)          TRUE    FALSE FALSE    0.84939   0    rate
-11 mybeh mybeh linear shape             TRUE    FALSE FALSE    0.32237   0    eval
-12 mybeh mybeh quadratic shape          TRUE    FALSE FALSE    0.00000   0    eval
-13 mybeh mybeh total similarity         TRUE    FALSE FALSE    0.00000   0    eval
+11 mybeh mybeh: linear shape            TRUE    FALSE FALSE    0.32237   0    eval
+12 mybeh mybeh: quadratic shape         TRUE    FALSE FALSE    0.00000   0    eval
+13 mybeh mybeh: total similarity        TRUE    FALSE FALSE    0.00000   0    eval
 
  Regular and GMoM statistics
    name  effectName                     Statistic
 1  mynet constant mynet rate (period 1) Regular
 2  mynet constant mynet rate (period 2) Regular
-3  mynet outdegree (density)            Regular
-4  mynet reciprocity                    Regular
-5  mynet transitive triplets            Regular
-6  mynet 3-cycles                       Regular
-7  mynet mybeh ego                      Regular
-8  mynet mybeh similarity               Regular
+3  mynet mynet: outdegree (density)     Regular
+4  mynet mynet: reciprocity             Regular
+5  mynet mynet: transitive triplets     Regular
+6  mynet mynet: 3-cycles                Regular
+7  mynet mynet: mybeh ego               Regular
+8  mynet mynet: mybeh similarity        Regular
 9  mybeh rate mybeh (period 1)          Regular
 10 mybeh rate mybeh (period 2)          Regular
-11 mybeh mybeh linear shape             Regular
-12 mybeh mybeh quadratic shape          Regular
-13 mybeh mybeh total similarity         Regular
-14 mynet mybeh ego                      GMoM
-15 mynet mybeh similarity               GMoM
+11 mybeh mybeh: linear shape            Regular
+12 mybeh mybeh: quadratic shape         Regular
+13 mybeh mybeh: total similarity        Regular
+14 mynet mynet: mybeh ego (gmm)         GMoM
+15 mynet mynet: mybeh similarity (gmm)  GMoM
 \end{verbatim}
 }
 \normalsize
@@ -6469,19 +6469,19 @@ will print the resulting effects object
   effectName                   include fix   test  initialValue parm type
 1 constant net rate (period 1) TRUE    FALSE FALSE    4.69604   0    rate
 2 constant net rate (period 2) TRUE    FALSE FALSE    4.32885   0    rate
-3 outdegree (density)          TRUE    FALSE FALSE   -1.46770   0    eval
-4 reciprocity                  TRUE    FALSE FALSE    0.00000   0    eval
-5 transitive triplets          TRUE    FALSE FALSE    0.00000   0    eval
+3 net: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0    eval
+4 net: reciprocity             TRUE    FALSE FALSE    0.00000   0    eval
+5 net: transitive triplets     TRUE    FALSE FALSE    0.00000   0    eval
 
  Statistics
-  effectName          include type
-1 outdegree (density) TRUE    gmm
-2 reciprocity         TRUE    gmm
-3 persistent recip.   TRUE    gmm
-4 real recip.         TRUE    gmm
-5 transitive triplets TRUE    gmm
-6 real trans. trip.   TRUE    gmm
-7 agree trans. trip.  TRUE    gmm
+  effectName                     include type
+1 net: outdegree (density) (gmm) TRUE    gmm
+2 net: reciprocity (gmm)         TRUE    gmm
+3 net: persistent recip. (gmm)   TRUE    gmm
+4 net: real recip. (gmm)         TRUE    gmm
+5 net: transitive triplets (gmm) TRUE    gmm
+6 net: real trans. trip. (gmm)   TRUE    gmm
+7 net: agree trans. trip. (gmm)  TRUE    gmm
 \end{verbatim}
 with three evaluation effects and seven statistics.
 Like the MoM, the GMoM allows conditional as well as unconditional
@@ -18453,6 +18453,15 @@ when printing the effects object and the estimation results.
 These names are the columns \texttt{effectName} and \texttt{functionName}
 in the effects object, and their origins are the corresponding
 columns in file \texttt{allEffects.csv}.
+In the effects object, \texttt{effectName} starts with the name of the
+dependent variable followed by a colon, except for the basic rate parameters.
+For endowment and creation effects and for GMoM statistics, it ends with the
+type in parentheses.
+This is added by \sfn{make\_specification}, and should not be included in
+\texttt{allEffects.csv}.
+The effects in an effects object should all have different names; therefore,
+effects in the same effect group of \texttt{allEffects.csv}
+should have a different \texttt{effectName}.
 The value of the internal effect parameter can be included
 by the use of the hash sign (\texttt{\#}).
 In function \sfn{set\_effect}, occurrences of \texttt{"\#"}
