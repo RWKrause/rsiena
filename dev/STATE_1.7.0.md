@@ -1,8 +1,8 @@
-# RSiena on branch `robert`: what is different from 1.6.14
+# RSiena on branch `1.7.0`: what is different from 1.6.14
 
 This document describes the package as it is now compared with the
 original (RSiena 1.6.14, base commit `2c36ea4`, and multiSiena 1.2.40).
-`dev/CHANGES_robert.md` has the details of every change: the place in the
+`dev/CHANGES_1.7.0.md` has the details of every change: the place in the
 code, the reason, the effect on results and the checks. Line numbers here
 refer to the current files.
 
@@ -1006,11 +1006,11 @@ that the manual (and the package's own statistic) defines.
 
 ## 9. Upstream branches merged
 
-`robert` now contains every branch of `stocnet/rsiena` with new features,
-except `sienaMargins`, so merging `robert` needs no further merges of
-these branches. Details and conflict resolutions: `dev/CHANGES_robert.md`
-section 13. Backup of `robert` before the merges: local branch
-`robert-before-upstream-merges`.
+`1.7.0` now contains every branch of `stocnet/rsiena` with new features,
+except `sienaMargins`, so merging `1.7.0` needs no further merges of
+these branches. Details and conflict resolutions: `dev/CHANGES_1.7.0.md`
+section 13. Backup of `1.7.0` before the merges: local branch
+`1.7.0-before-upstream-merges`.
 
 | branch | status |
 |---|---|

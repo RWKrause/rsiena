@@ -1,4 +1,4 @@
-## Reproduces the "Potential bugs" of dev/CHANGES_robert.md with the
+## Reproduces the "Potential bugs" of dev/CHANGES_1.7.0.md with the
 ## ORIGINAL package: RSiena 1.6.14 (base commit 2c36ea4) and, for bugs 9-14,
 ## multiSiena 1.2.40. Only functions of these versions are used.
 ##

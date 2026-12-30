@@ -1,6 +1,6 @@
 ## RSiena 1.7.0: faster simulation, threads with `nbrNodes`, multi_siena in RSiena, new effects and bug fixes
 
-This pull request brings the branch `robert` (RWKrause/rsiena) into
+This pull request brings the branch `1.7.0` (RWKrause/rsiena) into
 `develop`. It contains the released RSiena 1.6.15 (tag `v1.6.15`, which is
 `develop` and `main`), so it merges without conflicts. It also contains the
 branch `lessLocal-pr` (new effects).
@@ -11,13 +11,13 @@ not accepted. 1.7.0 is that version plus the work that was meant for 1.7.1
 
 Three documents in `dev/` describe every change:
 
-- `dev/STATE_robert.md`: overview of what is different from 1.6.14, the
+- `dev/STATE_1.7.0.md`: overview of what is different from 1.6.14, the
   benchmarks, the bugs fixed and the bugs found but not fixed.
-- `dev/CHANGES_robert.md`: every change with file, function and line, the
+- `dev/CHANGES_1.7.0.md`: every change with file, function and line, the
   reason, the effect on results and how it was checked. Sections 1 to 13
   are the earlier 1.7, sections 14 to 25 the 1.7.1 work, and section 13.1a
   is the merge of 1.6.15.
-- `dev/MAINTAINERS_robert.md`: questions for the maintainers about effect
+- `dev/MAINTAINERS_1.7.0.md`: questions for the maintainers about effect
   definitions, TODO notes in the code and other points that need a decision.
 
 `dev/` is excluded from the package build (`.Rbuildignore`).
@@ -69,7 +69,7 @@ probabilities in steps without scores.
 | method of moments, n = 300, triadic effects | 136.0 | 12.35 (11.0x) | 11.92 (11.4x) |
 
 The estimates agree with 1.6.14 to the printed digits. Machine, settings
-and the scripts used are in `dev/CHANGES_robert.md`, sections 22 and 25
+and the scripts used are in `dev/CHANGES_1.7.0.md`, sections 22 and 25
 (`dev/verify/compare_1614.R`).
 
 **`nbrNodes` runs threads** inside the R process instead of a PSOCK
@@ -170,7 +170,7 @@ object as `data`).
 
 ### Found but not changed
 
-`dev/MAINTAINERS_robert.md` lists the points that need a decision of the
+`dev/MAINTAINERS_1.7.0.md` lists the points that need a decision of the
 maintainers. Among them are effect definitions in which the manual, the
 effect name and the C++ code differ (`cycle4`, `outAct.c` endowment,
 `degAbsDiffX` endowment), TODO notes in the code, and questions about the
@@ -179,7 +179,7 @@ statistics of all 275 one-mode network evaluation effects
 (`dev/check_change_statistics.R`) and lists those whose contribution is
 not the change of the documented statistic.
 
-`dev/CHANGES_robert.md` section 12 lists potential bugs in the original
+`dev/CHANGES_1.7.0.md` section 12 lists potential bugs in the original
 code, with suggested fixes. `dev/verify/bugs_repro.R` reproduces them.
 
 ### Branch 1.7.2 (separate pull request)
@@ -192,7 +192,7 @@ effects, among them `sameXInPop` and related effects, `simXTransTrip`, the
 endowment statistics of `threshold`, `varAlt`, `maxAlt`, `minAlt`,
 `avDeg` and `outAct.c`, `avAltPop`, the distance-2 covariate effects, and
 ML with missing behaviour values. See `NEWS.md` (1.7.2) and
-`dev/MAINTAINERS_robert.md`, section 15. It will be submitted after this
+`dev/MAINTAINERS_1.7.0.md`, section 15. It will be submitted after this
 pull request.
 
 ### How it was checked

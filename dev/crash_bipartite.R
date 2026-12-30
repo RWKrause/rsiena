@@ -1,4 +1,4 @@
-## Reproduces the intermittent crash of TODO_robert.md section 4: run this
+## Reproduces the intermittent crash of TODO_1.7.0.md section 4: run this
 ## script several times (Rscript); about 3 in 8 sessions crash.
 ## Networks given as lists of sparse matrices. sienaDataCreate() stopped
 ## (base colSums and isSymmetric got the sparse matrices: the Matrix versions

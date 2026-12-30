@@ -6,7 +6,7 @@
 ##                sampling, and nbrNodes >= 2 stops with an error, bug 9);
 ##   new_serial   this branch, the usual algorithm, serially (the like-for-
 ##                like comparison with the original);
-##   checkpoint   this branch before Step 27 (robert-checkpoint-ads,
+##   checkpoint   this branch before Step 27 (1.7.0-checkpoint-ads,
 ##                dev/verify/lib_checkpoint), with nbrNodes threads;
 ##   new          this branch now (dev/verify/lib_dev), with nbrNodes threads;
 ## the methods

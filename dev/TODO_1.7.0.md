@@ -1,4 +1,4 @@
-# To-do list (branch `robert`)
+# To-do list (branch `1.7.0`)
 
 Claude shows this list after finishing each RSiena task. Edit it freely:
 reorder, strike out, or answer the questions marked **Q:** under a task;
@@ -16,7 +16,7 @@ equal to 2 decimals, nothing committed unless asked.
 
 `nsim = c(1000, 1)` and `data` arguments; random posterior draws, same draws
 for all groups; `tests/gof_multi_siena.R`. Does not change existing results,
-so it goes on both branches: committed on `1.7.2` (abc22e0) and `robert`
+so it goes on both branches: committed on `1.7.2` (abc22e0) and `1.7.0`
 (0614433; NEWS there under 1.7.0 Functionality), tests pass.
 
 ## 0b. Rate effects for ML and `multi_siena`: done 2026-12-17 (uncommitted, on 1.7.2)
@@ -27,7 +27,7 @@ Complete-data scores and full rate Hessian for non-basic rate effects
 `reformatDerivs` uses it. `tests/ml_rate_effects.R` checks scores and Hessian
 against numerical derivatives of the chain likelihood. Models without rate
 effects give bit-identical ML results. New functionality, not an effect fix:
-could also go to `robert`. Open: `move()` MH step still off for non-simple
+could also go to `1.7.0`. Open: `move()` MH step still off for non-simple
 rates (mixing only); constant covariate rate effects could use the exact
 Poisson likelihood instead of the normal approximation.
 
@@ -38,7 +38,7 @@ Network `outAct2`, `inAct2`, `inPop2`, `outPop2`, `reciAct2`, `reciPop2`
 `outdeg2`, `indeg2`, `recipDeg2` (`SquaredDegreeBehaviorEffect`); eval,
 endowment, creation; manual and NEWS updated; `tests/squared_degree_effects.R`
 checks targets and change contributions against R. New effects, no change of
-existing results: could also go to `robert`.
+existing results: could also go to `1.7.0`.
 
 ## 0d. Zero-degree rate effects: done 2026-12-29 (uncommitted, on 1.7.2)
 
@@ -50,7 +50,7 @@ so the method of moments scores of `outRate`, `outRateInv`, `outRateLog`,
 2000 simulations: 0.2 SD for the outdegree effects, -1.9 SD for `recipRate`).
 The new effects use the degrees before the change. See MAINTAINERS, section 18.
 
-## 0e. `updateTheta()` and interactions: done 2026-12-30 (on 1.7.2 and `robert`)
+## 0e. `updateTheta()` and interactions: done 2026-12-30 (on 1.7.2 and `1.7.0`)
 
 Interactions are matched by the effects that interact, not by effect numbers
 (`interactionComponents()` in `R/initializeFRAN.r`); `tests/update_theta.R`.
@@ -187,7 +187,7 @@ So, like a covariate, it defines the choice probabilities directly; MoM
 (statistics) and ML (change statistics) then use slightly different
 versions of the effect. `constraint_alter` has no such problem. Keep
 `constraint_alter0` with this documented, or drop it?
-A: keep, documented; question added to `dev/MAINTAINERS_robert.md` §14.1.
+A: keep, documented; question added to `dev/MAINTAINERS_1.7.0.md` §14.1.
 
 - `constraint` (ego): s_i = c_i (with the `parameter` versions of 2b). A
   negative parameter means that actors change ties to lower their
@@ -327,7 +327,7 @@ neutral; an alternative is 1 (an actor with one contact has constraint 1,
 the maximum for a single tie). **Q (pinned):** keep the mean?
 A (2026-12-10): 0 for now (done for all constraint effects; the behavior
 effect centers on the mean over all actors); question in
-`dev/MAINTAINERS_robert.md` §14.2. The paper (p. 50) notes that 0 is
+`dev/MAINTAINERS_1.7.0.md` §14.2. The paper (p. 50) notes that 0 is
 often used, and that it is misleading (an isolate is not full of
 structural holes).
 
@@ -343,7 +343,7 @@ bugs with tests and NEWS entries. Full test run (43 scripts), Rdiff and
 R CMD check (2 NOTEs, as before) done on 2026-12-10; to be repeated
 after the C++ review (§5). §9-§12 (GMoM step size, sienaGOF gradient, dead code,
 time test plot line) are left to the maintainers in
-`dev/MAINTAINERS_robert.md`; not on this list.
+`dev/MAINTAINERS_1.7.0.md`; not on this list.
 
 Results change (in the cases named in NEWS) for:
 `interpret_size_dynamics()` (interval means) and `test_time()` with
@@ -422,7 +422,7 @@ cache read above; the C++ maximum of continuous variables and covariates
 index in `Chain::connect`/`createInitialStateDifferences` (not reachable
 from R); null-pointer guard in `EpochSimulation`; `State` not copyable;
 per-period leaks in nine effect classes.
-Questions for the maintainers: `dev/MAINTAINERS_robert.md` §13.
+Questions for the maintainers: `dev/MAINTAINERS_1.7.0.md` §13.
 
 Checks after these fixes (2026-12-10, full `--preclean` reinstall): all 46
 test scripts pass (118 s); Rdiff 0 for `multiSiena`; `newparallel` differed
@@ -480,7 +480,7 @@ the old build (MAINTAINERS §15 items 25-28): `allDifCovNetNet(In)`;
 `covariateN()` for behavior covariates; `nDist2ActIntn`; the distance-2
 covariate functions with missing ego and observed-alter count.
 No-change cleanups on both branches (commits 8f3898e / d98ea04, then the
-simulation/ML batch). Decision points: `dev/QUESTIONS_robert.md`.
+simulation/ML batch). Decision points: `dev/QUESTIONS_1.7.0.md`.
 
 ## Open questions from earlier work
 
@@ -488,9 +488,9 @@ simulation/ML batch). Decision points: `dev/QUESTIONS_robert.md`.
   `summary.sienaBayesFit` with a print method (done 2026-12-10).
 
 - 2026-12-11: effect review finished (through XXWClosure). 1.7.2 fixes 20-23 (sameX/diffXTransRecTrip, simXTransTrip, varAlt endow, threshold endow) uncommitted with quad/reci fixes 18-19; question 14.7 transRecTrip2 for maintainers. Final checkpoint172 running.
-- 2026-12-11 (later): committed 1.7.2 f11c4a1, 74d43b8 (item 24 ML insertMissing pr1), 497ca70 (14.8, manual mixed transTrip elementary); robert 81f5095 (14.6/14.7), b6aa1fb (14.8). Worktree of robert in scratchpad wt_robert. MLSimulation permute/insert/delete/missing reviewed. Next: extend dev/check_change_statistics.R to behavior, symmetric and two-mode effects, endowment/creation; rest of MLSimulation (createEndStateDifferences, neighbourhoodChange).
+- 2026-12-11 (later): committed 1.7.2 f11c4a1, 74d43b8 (item 24 ML insertMissing pr1), 497ca70 (14.8, manual mixed transTrip elementary); 1.7.0 81f5095 (14.6/14.7), b6aa1fb (14.8). Worktree of 1.7.0 in scratchpad wt_robert. MLSimulation permute/insert/delete/missing reviewed. Next: extend dev/check_change_statistics.R to behavior, symmetric and two-mode effects, endowment/creation; rest of MLSimulation (createEndStateDifferences, neighbourhoodChange).
 
-**2026-12-16 (branch robert, uncommitted in worktree wt_robert; moved from 1.7.2):** `interpret_size(getChangeStats=TRUE)`
+**2026-12-16 (branch 1.7.0, uncommitted in worktree wt_robert; moved from 1.7.2):** `interpret_size(getChangeStats=TRUE)`
 also for the last observation (C++: `StatisticCalculator` predictor
 observation, `getTargets(returnStaticChangeContributions = 2)`); `multi_siena`
 `set_algorithm_mcmc(initialEstimation = "global"/"groups"/"none")`, `prevAns`
@@ -498,9 +498,9 @@ as list of group fits, `priorSigmaFromPrewarm`; `groupEstimates` in result.
 Tests `interpret_size_last_wave.R`, `multi_siena_initial.R`. Not in the
 manual (RSiena_Manual.tex) yet.
 
-**Questions round (2026-12-11):** all answered. 1.7.2 29f4e9a (negative categories, items 29-31: behavior category sizes, sameXV rounding, sharedToU signed sqrt); robert 1b0e2ef (negative categories). Speed vs 497ca70: MoM about equal or faster, ML +4% (noise). Not pushed.
+**Questions round (2026-12-11):** all answered. 1.7.2 29f4e9a (negative categories, items 29-31: behavior category sizes, sameXV rounding, sharedToU signed sqrt); 1.7.0 1b0e2ef (negative categories). Speed vs 497ca70: MoM about equal or faster, ML +4% (noise). Not pushed.
 
 **2026-12-30 (1.7.2, uncommitted):** `effectName` always starts with
 "<dependent variable>: " except for basic rates (added in `createEffects()`,
 not in `allEffects.csv`), and all names in an effects object are different. `tests/effect_names.R`. Does not change estimates, so
-it should also go to branch `robert`.
+it should also go to branch `1.7.0`.

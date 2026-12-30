@@ -63,9 +63,9 @@ pkgdown/site/
 # Local development material (not tracked)
 development/
 
-# local reference copies, rendered docs and verification results (branch robert)
+# local reference copies, rendered docs and verification results (branch 1.7.0)
 dev/multisiena/
 dev/*.html
 dev/chat_log_rsiena.txt
 dev/verify/*.rds
-dev/PR_robert.md
+dev/PR_1.7.0.md

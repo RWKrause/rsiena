@@ -1004,7 +1004,7 @@ void NetworkVariable::calculatePermissibleChanges()
  *
  * Computing only the alters near ego, per class of effect, was tried
  * (identical results, but 1-3% faster at n = 300 and slower at n = 50) and
- * removed; see dev/fastpath/README.md and dev/CHANGES_robert.md, section 18.
+ * removed; see dev/fastpath/README.md and dev/CHANGES_1.7.0.md, section 18.
  */
 void NetworkVariable::calculateTieFlipContributions()
 {

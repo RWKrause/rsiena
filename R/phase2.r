@@ -418,7 +418,7 @@ doIterations<- function(z, x, subphase,...)
 			                 (z$pp-sum(!z$fixed & !z$gmmEffects))))
 			    # (Not the number of estimated parameters, as without GMoM;
 			    # dividing by that made convergence worse in
-			    # tests/newparallel.R. See dev/MAINTAINERS_robert.md.)
+			    # tests/newparallel.R. See dev/MAINTAINERS_1.7.0.md.)
 			   }
 				# the max() is just to turn the (1,1) matrix into a number.
 			}

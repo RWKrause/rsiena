@@ -1,5 +1,5 @@
 ## How often could the change contributions of an ego be reused from the
-## ego's previous ministep (idea 1.3, dev/CHANGES_robert.md 15.3)? Simulates
+## ego's previous ministep (idea 1.3, dev/CHANGES_1.7.0.md 15.3)? Simulates
 ## chains of the method of moments (phase 3, returnChains) and counts, for
 ## every ministep of an ego that was chosen before in the same simulation,
 ## whether a tie flip since then can have changed the ego's row of

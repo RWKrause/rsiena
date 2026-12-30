@@ -12,7 +12,7 @@ results, kept apart so that they can be checked separately.
     affected mostly the rate parameters. The error was also in RSiena 1.4.13
     and 1.6.14. The method of moments is not affected. Test against the exact
     likelihood of a small network in `tests/ml_exact_likelihood.R`; details in
-    `dev/MAINTAINERS_robert.md`, section 17.
+    `dev/MAINTAINERS_1.7.0.md`, section 17.
 
 ## Effects
 
@@ -260,7 +260,7 @@ results, kept apart so that they can be checked separately.
 
 # RSiena 1.7.0 (2026-12-13)
 
-Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
+Branch `1.7.0`; details in `dev/STATE_1.7.0.md` and `dev/CHANGES_1.7.0.md`.
 
 ## Effects
 
@@ -424,7 +424,7 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
   * avDeg; sameXTransTrip and related effects with non-integer covariates;
     ML with `lrt = TRUE`; several errors in `multi_siena`; the `thetaBound`
     table marked only large positive parameters; and others listed in
-    `dev/CHANGES_robert.md`.
+    `dev/CHANGES_1.7.0.md`.
 
   * `gwesp` and the `gwdsp` effects (`gwdspFF`, `gwdspFB`, the covariate
     and total versions) for two-mode networks: a shared-partner count of
@@ -448,7 +448,7 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
     `saveFreq <= 1`, which according to the help page saves nothing. Test
     in `tests/multi_siena_one.R`.
   * Maximum likelihood with `prML = 2` (the "move" step) for a model with
-    only a behavior variable crashed R (`dev/MAINTAINERS_robert.md`, 6.1).
+    only a behavior variable crashed R (`dev/MAINTAINERS_1.7.0.md`, 6.1).
   * `getEffects()` and `make_specification()` stopped for every data set
     with settings ("argument must be coercible to non-negative integer" in
     `describeTheSetting()`), since RSiena 1.3.12.
@@ -890,7 +890,7 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
   * `plot.sienaMeta()`: the default of `which` on the help page matches the
     code; the example of `print.sienaBayesFit()` gives the right number of
     iterations.
-  * `dev/MAINTAINERS_robert.md`: points for the maintainers, among them
+  * `dev/MAINTAINERS_1.7.0.md`: points for the maintainers, among them
     effect definitions in which the manual, the effect name and the C++ code
     differ (`outAct.c` endowment, `cycle4`, endowment variants of
     `degAbsDiffX`), and the TODO notes in the code that need a decision.
@@ -1007,7 +1007,7 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
     3 to 4 times as fast for 50 actors and 7 to 12 times for 300 actors,
     maximum likelihood and `multi_siena` about 4 times (5 times after
     `install_lto()`), with the same estimates (`dev/verify/compare_1614.R`;
-    `dev/CHANGES_robert.md` 22).
+    `dev/CHANGES_1.7.0.md` 22).
   * Ties are stored in sorted vectors instead of `std::map` (`TieList`);
     `NetworkCache` resets only the entries of the previous ego. Results
     identical; ML on s50 about 1.3 times as fast, `multi_siena` 1.1 to 1.6
@@ -1070,7 +1070,7 @@ Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
     assignment for `IncidentTieIterator`, virtual destructors for
     `Covariate` and `IntAlterFunction`, renamed local variables that hid
     another (33), one statement instead of two identical branches
-    (`XRecip`, `totGwdspFFAlt`; see `dev/MAINTAINERS_robert.md` 1.7, 1.8),
+    (`XRecip`, `totGwdspFFAlt`; see `dev/MAINTAINERS_1.7.0.md` 1.7, 1.8),
     and the registration of the C++ functions without casts between
     incompatible function types. Results unchanged.
   * Tie values of networks with at most 262,144 cells (512 x 512 actors) are
