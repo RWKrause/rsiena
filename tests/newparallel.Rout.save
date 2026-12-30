@@ -585,12 +585,12 @@ Estimates, standard errors and convergence t-ratios
 
                                      Estimate   Standard   Convergence 
                                                   Error      t-ratio   
-  1. rate basic rate parameter net    3.7505  ( 0.3841   )   0.6758    
-  2. eval net: outdegree (density)   -1.6225  ( 0.3358   )   1.3177    
-  3. eval net: reciprocity            1.8051  ( 0.2445   )   1.5288    
-  4. eval net: indegree - popularity  0.1246  ( 0.0449   )   1.6988    
+  1. rate basic rate parameter net    3.5260  ( 0.4534   )   0.2251    
+  2. eval net: outdegree (density)   -1.4296  ( 0.3495   )   3.6632    
+  3. eval net: reciprocity            1.8667  ( 0.2447   )   2.7222    
+  4. eval net: indegree - popularity  0.0846  ( 0.0441   )   4.0184    
 
-Overall maximum convergence ratio:    2.9012 
+Overall maximum convergence ratio:    5.4701 
 
 
 Total of 266 iteration steps.
@@ -1870,4 +1870,4 @@ Total of 307 iteration steps.
 > 
 > proc.time()
    user  system elapsed 
-  37.54    1.15   39.85 
+  31.93    0.78   32.76 
