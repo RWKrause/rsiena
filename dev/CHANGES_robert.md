@@ -29,12 +29,17 @@ Contents
 12. Potential bugs (found, not changed)
 13. Upstream branches merged into `robert`
 
+Later sections (14 to 27) follow in the order of the work; for maximum
+likelihood: 14 (localML), 26 (correction of the sampler, changes results), 27
+(rate effects).
+
 ---
 
 ## 1. Effect on results
 
 | what | results |
 |---|---|
+| **All ML and `multi_siena()` estimation of networks** (section 26) | **changed on purpose** (bug fix); the rows below on ML describe the state before section 26 |
 | Default call (no `nbrNodes`): all code changes of sections 2, 3, 6 | bit-identical to 1.6.14 (same random numbers, same theta, se, `sf`), except below |
 | `fastExp` and the reciprocal normalisation (3.2) | the continuous behaviour model (ex4) differs in the last bits (≤ 7e-12); all other test models identical |
 | avDeg; sameXTransTrip, diffXTransTrip, sameXTransRecTrip, diffXTransRecTrip with non-integer covariates (section 4) | **changed on purpose** (bug fixes); models without these effects are not affected |
@@ -1823,3 +1828,50 @@ and 12.8 s), so differences of a few percent are not significant. The normal
 build was slower here than in section 22 for behaviour and two networks
 (4.39 and 13.00 s there), with the same estimates; the changes since then
 made ML faster on s50 (section 23), so most likely the state of the machine.
+
+## 26. ML: `insertPermute` and `deletePermute` are each other's reverse (1.7.0 and 1.7.2, changes results)
+
+`MLSimulation::insertPermute()` (`src/model/ml/MLSimulation.cpp`) did not
+insert a canceling pair directly before a ministep of the same variable and
+actor, while `deletePermute()` does delete such pairs. Detailed balance did not
+hold and the simulated chains were too short, for every number of steps. The
+condition is removed. The error is older than this branch (it is in 1.4.13 and
+1.6.14); how it came about and the questions for the maintainers are in
+`dev/MAINTAINERS_robert.md`, section 16.
+
+**Effect on results:** all ML and `multi_siena()` results for networks change,
+also those with only basic rates. The method of moments is not affected.
+
+**Check:** `tests/ml_exact_likelihood.R` compares the scores with those of the
+exact likelihood for 3 actors (all 64 networks). It fails on the old code and
+passes now. The same comparison with one tie missing at the end of the period
+(not in the test) also agrees now (rate score -0.105, standard error 0.021;
+exact -0.087; old code -0.375).
+
+## 27. How ML handles the rate function (1.7.0)
+
+**1.7.0 allows only the basic rates.** With any other rate effect (`RateX`,
+`outRate`, diffusion rate effects, ...) ML estimation stops in
+`parseMLScoreSpecs()` (`src/siena07internals.cpp`) with
+"Non constant rate effects are not yet implemented for maximum likelihood".
+These effects can be used with ML from 1.7.2; the full description is in
+section 27 of this file on branch `1.7.2`.
+
+With only basic rates (`simpleRates`), all n actors of variable v have the
+same rate rho_v, and the waiting times are integrated out exactly. For a
+period in which variable v has R_v ministeps (not counting structurally
+determined ones), `EpochSimulation::calculateLikelihood()` uses the Poisson
+probability
+
+    R_v log(rho_v) - n rho_v - log(R_v!)
+
+and `DependentVariable::calculateMaximumLikelihoodRateScores()` and
+`...RateDerivatives()` give
+
+    score              R_v / rho_v - n
+    second derivative  -R_v / rho_v^2
+
+The rate parameters then have no complete-data covariance with other
+parameters, so per rate parameter only the diagonal element goes to
+`reformatDerivs()` (`R/maxlikec.r`). Since the score depends on the chain only
+through its length R_v, the error of section 26 affected the basic rates most.

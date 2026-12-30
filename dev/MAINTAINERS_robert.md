@@ -57,6 +57,8 @@ checks is in section 5.
 | 14.6 | Primary setting effects: statistic of another kind than the change statistic | definition | which one? |
 | 14.7 | `transRecTrip2`: change statistic is half the change of the statistic | definition | parameter scale |
 | 14.8 | Brute-force check of all change statistics; generic alter-function effects and `XXW` | definition | elementary or whole change? |
+| 16 | ML: canceling pairs were deleted but never inserted in some positions; chains too short (also in 1.4.13 and 1.6.14) | **bug, fixed** in both branches; three questions | yes, all ML and `multi_siena()` results |
+| 17 | Method of moments: the scores of degree-dependent rate effects use the degree after the ministep | **bug, not fixed** | standard errors of models with these effects (size not measured) |
 
 ## 1. Effect definitions: description, manual and C++ code
 
@@ -1205,3 +1207,194 @@ Questions: is `reductionFactor` the right scaling (or should the posterior
 variance of the groups be subtracted, or no reduction at all)? Is 0.01
 suitable for parameters on very different scales? Since the prior then
 depends on the data, should `priorDf` be raised or lowered with it?
+
+## 16. ML: the sampler deletes canceling pairs that it never inserts (bug, fixed)
+
+**Where:** `src/model/ml/MLSimulation.cpp`, `MLSimulation::insertPermute()`
+and `deletePermute()`; `docs/manual/Siena_algorithms.tex`, procedures
+*MH_InsPermute* (step 3) and *MH_DelPermute* (step 2).
+
+**What the code did.** `insertPermute()` draws a random ministep A, then a
+variable and an actor for the new ministep that comes directly before A. If
+these were the variable and the actor of A, it stopped:
+
+```cpp
+if (pVariable == this->lvariables[pMiniStepA->variableId()]
+	&& actor == pMiniStepA->ego())
+{
+	return false;
+}
+```
+
+So the pair (i -> j), ..., (i -> j) was never inserted directly before
+another ministep of actor i. `deletePermute()` has no such condition: it draws
+from all consecutive canceling pairs (CCPs), also those whose first ministep
+is directly followed by a ministep of the same actor. Such pairs do occur in
+the chains, because *Permute* and other insertions change what follows a
+ministep. For them the deletion has no reverse step, but the acceptance
+probability assumes that it has one. Detailed balance does not hold, and the
+chains are too short. This is not a matter of too few steps: longer runs
+(`mult`, `n3`) converge to the wrong distribution.
+
+**How it probably came about.** The algorithm document has both conditions,
+but in *MH_DelPermute* the matching one is commented out in the LaTeX source,
+with a reason:
+
+```latex
+%            \item  If $\ms_a$ and $\ms_a.\nnm{succ}$ have the same
+%                   \textit{OptionSet}, then exit.
+%            }  unnecessary; then (\ms_a, \ms_b) would not be a CCP.
+```
+
+The reason is not right. The *OptionSet* is only the variable and the actor;
+a CCP is broken only by a ministep of the same *Option*, which includes the
+alter. With A = (i -> j) followed by (i -> h), A can still be the first
+ministep of a CCP. (For a behavior variable *OptionSet* and *Option* are the
+same, so there the reason holds and the error does not occur.)
+
+**Which versions.** The condition is in 1.4.13, 1.6.14, 1.7.0, 1.7.1 and 1.7.2.
+It was not introduced by the changes of 1.7.x: RSiena 1.6.14 and 1.7 gave the
+same wrong values, digit by digit, in a test with 5 actors. Versions before
+1.4.13 were not checked. `multi_siena()` uses the same steps, and so does the
+older `multiSiena`.
+
+**Checked.** For very small networks the likelihood can be calculated exactly,
+by enumerating all networks. The mean over the chains of the complete-data
+scores must be the exact score at the same parameters.
+`tests/ml_exact_likelihood.R`: 3 actors (64 networks), rate 3, outdegree -0.7,
+reciprocity 0.8, 10000 chains:
+
+| | rate | outdegree | reciprocity |
+|---|---|---|---|
+| exact score | -0.123 | -0.476 | -0.683 |
+| old code | -0.355 (0.020) | -0.569 (0.019) | -0.743 (0.010) |
+| corrected | -0.100 (0.020) | -0.483 (0.016) | -0.686 (0.016) |
+
+(Monte Carlo standard errors in parentheses.) The rate is affected most, as it
+depends on the length of the chain. With one tie missing at the end of the
+period the corrected code also agrees with the exact scores (rate -0.105 against
+-0.087, standard error 0.021; old code -0.375).
+
+In data of a usual size the error is smaller but not negligible. For s50
+(outdegree, reciprocity, transitive triplets), mean scores at the same fixed
+parameters, two runs of 1500 chains per version (standard errors about 0.13 for
+the rates and 3 for `outRate`):
+
+| | old code | corrected | SD of the scores |
+|---|---|---|---|
+| basic rates only: rate, period 1 | -0.53, -0.48 | -0.30, 0.05 | 2.5 |
+| basic rates only: rate, period 2 | -0.19, -0.30 | -0.20, -0.20 | 2.8 |
+| with `outRate`: effect `outRate` | -21.3, -22.1 | -8.8, -12.9 | 72 |
+
+For the first rate and for `outRate` the difference is about 0.15 standard
+deviations of the scores; for the second rate and the objective function
+parameters it is within the simulation error. The normal criteria for
+convergence do not show it, since the algorithm converges to the zero of the
+biased scores.
+
+**What I did.** The condition in `insertPermute()` is removed. The rest of the
+proposal needs no change: if the drawn option is that of A itself, the
+function already stops a few lines later (`pMiniStepD == pMiniStepA`), so the
+new pair is always a CCP and condition (C2) of the document holds. The
+alternative, to put the condition back into `deletePermute()`, would also
+restore detailed balance, but it leaves more proposals unused.
+
+**Effect on results.** All ML and `multi_siena()` results for networks change,
+also with only basic rates.
+
+**Questions.** (1) Do you agree with removing the condition, instead of adding
+it to `deletePermute()`? (2) `Siena_algorithms.tex` should be adapted: step 3
+of *MH_InsPermute* (no condition, pr_2 = 1), the note in step 6 that the
+different *OptionSet* implies (C2), and the commented lines in
+*MH_DelPermute*. I did not change the document. (3) Should there be a release
+of the 1.6 series with this correction?
+
+## 17. Method of moments: rate scores use the degree after the ministep (bug, not fixed)
+
+**Where:** `src/model/EpochSimulation.cpp`, `EpochSimulation::runStep()`, and
+`src/model/variables/DependentVariable.cpp`, both versions of
+`DependentVariable::accumulateRateScores()`.
+
+**What the code does.** `runStep()` calculates the rates, draws the variable
+and the actor i, carries out the ministep with `makeChange()`, and only then
+calls `accumulateRateScores()`. For a rate effect with statistic r(i, x) and
+rates lambda_i(x), the contribution of a ministep to the score must be
+
+    r(i, x) - tau * sum_h r(h, x) lambda_h(x)
+
+with x the state *before* the ministep, since that state determined the rate.
+The sum is calculated before the ministep, but r(i, x) is read from the
+network after it, e.g. `pNetwork->outDegree(selectedActor)`. If the ministep
+changes the degree of i, the two terms do not belong together, and the mean
+score is not 0.
+
+**Which effects.** Effects on the rate of a network that depend on degrees of
+the same network that the ministep can change:
+
+- directed networks: `outRate`, `outRateInv`, `outRateLog`, `recipRate`
+  (measured), and `recipRateInv`, `recipRateLog` (same code, not measured);
+- two-mode networks: `outRate`, `outRateInv`, `outRateLog` (same code, not
+  measured);
+- symmetric networks: `outRateInv` (measured), and `outRate`, `outRateLog`
+  (same code, not measured).
+
+Not affected: `inRate`, `inRateInv` and `inRateLog` of directed networks (a
+ministep of i does not change the indegree of i), effects of the degrees on
+the rate of a behavior variable (its ministep does not change the network),
+and maximum likelihood, which uses its own code
+(`tests/ml_rate_effects.R`). Diffusion rate effects are read after the
+ministep too; whether this matters was not checked.
+
+**Checked.** At the parameters of the simulation the mean score must be 0.
+`s501`, `s502`, basic rate, density and reciprocity at their starting values,
+rate effect 0.1, 2000 simulations:
+
+| Effect | mean score | mean / its standard error | mean / SD of the scores |
+|---|---|---|---|
+| `outRate` | 11.02 | 9.6 | 0.22 |
+| `outRateInv` | -1.40 | -10.0 | -0.22 |
+| `outRateLog` | 3.78 | 8.4 | 0.19 |
+| `recipRate` | -31.84 | -83.9 | -1.88 |
+| `inRate` | 0.17 | 0.1 | 0.00 |
+| `inRateLog` | 0.15 | 0.3 | 0.01 |
+
+The derivative is affected too. For `outRateInv` in a symmetric network
+(symmetrized s50 data with some isolates added, model type 2, 20000
+simulations) the derivative from the scores was 8.20, against 11.17 (standard
+error 0.26) from the difference of simulated means at two parameter values.
+
+**Effect on results.** The simulations and the targets are correct. The
+scores are used for the derivative matrix (unless `findiff = TRUE`), and so
+for the standard errors and the step sizes of the algorithm. For estimated
+models the size of the error in the standard errors was not measured. Earlier
+versions of RSiena were not run for this check.
+
+**What I did.** Nothing for these effects, since the correction changes
+results. The new effects `outIsoRate`, `inIsoRate` and `isoRate` (only in
+branch 1.7.2) first had the same error, with a mean score of `outIsoRate` 86
+standard errors from 0. They now store the statistics of all actors when the
+rates are calculated (`calculateScoreSumTerms()`), and the score uses these;
+the mean of `outIsoRate` is then 0.7 standard errors from 0. `tests/isolate_rate_effects.R`
+checks this.
+
+**To repeat** (for another effect, replace `outRate`):
+
+```r
+library(RSiena)
+net <- sienaDependent(array(c(s501, s502), dim = c(50, 50, 2)))
+dat <- sienaDataCreate(net)
+eff <- includeEffects(getEffects(dat), outRate, type = "rate")
+eff$initialValue[eff$include & eff$shortName == "outRate"] <- 0.1
+k <- which(eff$shortName[eff$include] == "outRate")
+alg <- sienaAlgorithmCreate(projname = NULL, seed = 1, nsub = 0, n3 = 2000,
+	cond = FALSE, findiff = FALSE)
+fit <- siena07(alg, data = dat, effects = eff, batch = TRUE)
+score <- fit$ssc[, 1, k]
+mean(score) / (sd(score) / sqrt(2000))    # 9.6; should be within about 3 of 0
+```
+
+**Suggestion.** Use the statistics from before the ministep for all these
+effects, in the same way as for the new ones.
+
+**Question.** Do you agree with this correction? It would go to branch 1.7.2,
+with a test and an entry in section 15 of the file there.

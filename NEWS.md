@@ -2,6 +2,17 @@
 
 Branch `robert`; details in `dev/STATE_robert.md` and `dev/CHANGES_robert.md`.
 
+## Maximum likelihood
+
+  * **Bug correction, changes results:** in maximum likelihood estimation
+    (`maxlike = TRUE`) and `multi_siena()` the Metropolis-Hastings steps deleted
+    canceling pairs of ministeps that they never inserted (directly before a
+    ministep of the same actor). The simulated chains were too short, which
+    affected mostly the rate parameters. The error was also in RSiena 1.4.13
+    and 1.6.14. The method of moments is not affected. Test against the exact
+    likelihood of a small network in `tests/ml_exact_likelihood.R`; details in
+    `dev/MAINTAINERS_robert.md`, section 16.
+
 ## Effects
 
   * New effects for the diversity D_i of a covariate V among the alters of
