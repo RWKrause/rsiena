@@ -13,9 +13,9 @@ myfit <- siena07(alg, data = d, effects = eff, batch = TRUE, silent = TRUE)
 tt <- test_time(myfit, excludedEffects = 7)
 ## the fixed effect was tested, and the excluded one too (the numbers were
 ## used as rows among the estimated effects)
-stopifnot(is.na(tt$EffectTest["3-cycles", "chi-sq."]),
-	is.na(tt$EffectTest["indegree - popularity", "chi-sq."]),
-	!is.na(tt$EffectTest["reciprocity", "chi-sq."]),
+stopifnot(is.na(tt$EffectTest["friendship: 3-cycles", "chi-sq."]),
+	is.na(tt$EffectTest["friendship: indegree - popularity", "chi-sq."]),
+	!is.na(tt$EffectTest["friendship: reciprocity", "chi-sq."]),
 	identical(tt$RequestedExclusions, c(FALSE, FALSE, FALSE, TRUE, TRUE)))
 ## the name of the fit (was "x")
 stopifnot(tt$sienaFitName == "myfit")

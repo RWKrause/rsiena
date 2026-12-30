@@ -493,3 +493,8 @@ Tests `interpret_size_last_wave.R`, `multi_siena_initial.R`. Not in the
 manual (RSiena_Manual.tex) yet.
 
 **Questions round (2026-12-11):** all answered. 1.7.2 29f4e9a (negative categories, items 29-31: behavior category sizes, sameXV rounding, sharedToU signed sqrt); robert 1b0e2ef (negative categories). Speed vs 497ca70: MoM about equal or faster, ML +4% (noise). Not pushed.
+
+**2026-12-30 (1.7.2, uncommitted):** `effectName` always starts with
+"<dependent variable>: " except for basic rates (added in `createEffects()`,
+not in `allEffects.csv`), and all names in an effects object are different. `tests/effect_names.R`. Does not change estimates, so
+it should also go to branch `robert`.

@@ -43,8 +43,8 @@ Effect &\multicolumn{2}{c}{par.}&\multicolumn{2}{c }{ (s.e.) }  \\[0.5ex]
 basic rate parameter mynet1  &   3 & 070 & (0 & 555)\\
 \hline
 \rule{0pt}{2ex}\relax
-outdegree (density)          & --1 & 142$^{\ast\ast\ast}$ & (0 & 285)\\
-reciprocity                  &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
+mynet1: outdegree (density)  & --1 & 142$^{\ast\ast\ast}$ & (0 & 285)\\
+mynet1: reciprocity          &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
 \hline
 \multicolumn{5}{l}{\footnotesize{$^\dagger$ $p$ $<$ 0.1;
 				$^\ast$ $p$ $<$ 0.05; $^{\ast\ast}$ $p$ $<$ 0.01;
@@ -54,26 +54,28 @@ reciprocity                  &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
 \multicolumn{5}{l}{\footnotesize{Overall maximum convergence ratio 0.24.}}
 \end{tabular}
 > (myeff <- set_effect(myeff, list(transTrip, cycle4)))
-  effectNumber effectName          shortName include fix   test  initialValue
-1  23          transitive triplets transTrip TRUE    FALSE FALSE          0  
-2 251          4 cycles (#)        cycle4    TRUE    FALSE FALSE          0  
-  parm
-1 0   
-2 1   
+  effectNumber effectName                  shortName include fix   test 
+1  23          mynet1: transitive triplets transTrip TRUE    FALSE FALSE
+2 251          mynet1: 4 cycles (#)        cycle4    TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
+2          0   1   
   effectName                  include fix   test  initialValue parm
 1 basic rate parameter mynet1 TRUE    FALSE FALSE    4.80941   0   
-2 outdegree (density)         TRUE    FALSE FALSE   -0.56039   0   
-3 reciprocity                 TRUE    FALSE FALSE    0.00000   0   
-4 transitive triplets         TRUE    FALSE FALSE    0.00000   0   
-5 4 cycles (#)                TRUE    FALSE FALSE    0.00000   1   
+2 mynet1: outdegree (density) TRUE    FALSE FALSE   -0.56039   0   
+3 mynet1: reciprocity         TRUE    FALSE FALSE    0.00000   0   
+4 mynet1: transitive triplets TRUE    FALSE FALSE    0.00000   0   
+5 mynet1: 4 cycles (#)        TRUE    FALSE FALSE    0.00000   1   
 > (myeff <- set_effect(myeff, cycle4, include=FALSE))
-  effectNumber effectName   shortName include fix   test  initialValue parm
-1 251          4 cycles (1) cycle4    FALSE   FALSE FALSE          0   1   
+  effectNumber effectName           shortName include fix   test  initialValue
+1 251          mynet1: 4 cycles (1) cycle4    FALSE   FALSE FALSE          0  
+  parm
+1 1   
   effectName                  include fix   test  initialValue parm
 1 basic rate parameter mynet1 TRUE    FALSE FALSE    4.80941   0   
-2 outdegree (density)         TRUE    FALSE FALSE   -0.56039   0   
-3 reciprocity                 TRUE    FALSE FALSE    0.00000   0   
-4 transitive triplets         TRUE    FALSE FALSE    0.00000   0   
+2 mynet1: outdegree (density) TRUE    FALSE FALSE   -0.56039   0   
+3 mynet1: reciprocity         TRUE    FALSE FALSE    0.00000   0   
+4 mynet1: transitive triplets TRUE    FALSE FALSE    0.00000   0   
 > ##test4
 > print('test4')
 [1] "test4"
@@ -83,16 +85,16 @@ reciprocity                  &   1 & 736$^{\ast\ast\ast}$ & (0 & 514)\\
 > ans
 Estimates, standard errors and convergence t-ratios
 
-                              Estimate   Standard   Convergence 
-                                           Error      t-ratio   
+                                      Estimate   Standard   Convergence 
+                                                   Error      t-ratio   
 
 Rate parameters: 
-  0       Rate parameter       2.9533  ( 0.4791   )             
+  0       Rate parameter               2.9533  ( 0.4791   )             
 
 Other parameters: 
-  1. eval outdegree (density) -1.7534  ( 0.2358   )   -0.0834   
-  2. eval reciprocity          1.2997  ( 0.5033   )   -0.1789   
-  3. eval transitive triplets  0.3194  ( 0.0656   )   -0.0896   
+  1. eval mynet1: outdegree (density) -1.7534  ( 0.2358   )   -0.0834   
+  2. eval mynet1: reciprocity          1.2997  ( 0.5033   )   -0.1789   
+  3. eval mynet1: transitive triplets  0.3194  ( 0.0656   )   -0.0896   
 
 Overall maximum convergence ratio:    0.1834 
 
@@ -114,8 +116,8 @@ Estimates, standard errors and convergence t-ratios
                                       Estimate   Standard   Convergence 
                                                    Error      t-ratio   
   1. rate basic rate parameter mynet1  3.0198  ( 0.5691   )   -0.0973   
-  2. eval outdegree (density)         -1.1275  ( 0.2091   )   -0.1174   
-  3. eval reciprocity                  1.7130  ( 0.4671   )   -0.3867   
+  2. eval mynet1: outdegree (density) -1.1275  ( 0.2091   )   -0.1174   
+  3. eval mynet1: reciprocity          1.7130  ( 0.4671   )   -0.3867   
 
 Overall maximum convergence ratio:    0.4386 
 
@@ -123,65 +125,65 @@ Overall maximum convergence ratio:    0.4386
 Total of 388 iteration steps.
 
 > (myeff <- set_effect(myeff, list(recip, inPop)))
-  effectNumber effectName            shortName include fix   test  initialValue
-1 17           reciprocity           recip     TRUE    FALSE FALSE          0  
-2 80           indegree - popularity inPop     TRUE    FALSE FALSE          0  
-  parm
-1 0   
-2 0   
-  effectName                  include fix   test  initialValue parm
-1 basic rate parameter mynet1 TRUE    FALSE FALSE    4.80941   0   
-2 outdegree (density)         TRUE    FALSE FALSE   -0.56039   0   
-3 reciprocity                 TRUE    FALSE FALSE    0.00000   0   
-4 indegree - popularity       TRUE    FALSE FALSE    0.00000   0   
+  effectNumber effectName                    shortName include fix   test 
+1 17           mynet1: reciprocity           recip     TRUE    FALSE FALSE
+2 80           mynet1: indegree - popularity inPop     TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
+2          0   0   
+  effectName                    include fix   test  initialValue parm
+1 basic rate parameter mynet1   TRUE    FALSE FALSE    4.80941   0   
+2 mynet1: outdegree (density)   TRUE    FALSE FALSE   -0.56039   0   
+3 mynet1: reciprocity           TRUE    FALSE FALSE    0.00000   0   
+4 mynet1: indegree - popularity TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, outAct, fix=TRUE, test=TRUE))
-  effectNumber effectName           shortName include fix  test initialValue
-1 126          outdegree - activity outAct    TRUE    TRUE TRUE          0  
-  parm
-1 0   
-  effectName                  include fix   test  initialValue parm
-1 basic rate parameter mynet1 TRUE    FALSE FALSE    4.80941   0   
-2 outdegree (density)         TRUE    FALSE FALSE   -0.56039   0   
-3 reciprocity                 TRUE    FALSE FALSE    0.00000   0   
-4 indegree - popularity       TRUE    FALSE FALSE    0.00000   0   
-5 outdegree - activity        TRUE    TRUE  TRUE     0.00000   0   
+  effectNumber effectName                   shortName include fix  test
+1 126          mynet1: outdegree - activity outAct    TRUE    TRUE TRUE
+  initialValue parm
+1          0   0   
+  effectName                    include fix   test  initialValue parm
+1 basic rate parameter mynet1   TRUE    FALSE FALSE    4.80941   0   
+2 mynet1: outdegree (density)   TRUE    FALSE FALSE   -0.56039   0   
+3 mynet1: reciprocity           TRUE    FALSE FALSE    0.00000   0   
+4 mynet1: indegree - popularity TRUE    FALSE FALSE    0.00000   0   
+5 mynet1: outdegree - activity  TRUE    TRUE  TRUE     0.00000   0   
 > (myeff <- set_interaction(myeff, list(recip, inPop), fix=TRUE, test=TRUE))
-  effectNumber effectName                          shortName include fix  
-1  17          reciprocity                         recip     TRUE    FALSE
-2  80          indegree - popularity               inPop     TRUE    FALSE
-3 297          reciprocity x indegree - popularity unspInt   TRUE    TRUE 
-  test  initialValue parm effect1 effect2
-1 FALSE          0   0     0       0     
-2 FALSE          0   0     0       0     
-3 TRUE           0   0    17      80     
-  effectName                          include fix   test  initialValue parm
-1 basic rate parameter mynet1         TRUE    FALSE FALSE    4.80941   0   
-2 outdegree (density)                 TRUE    FALSE FALSE   -0.56039   0   
-3 reciprocity                         TRUE    FALSE FALSE    0.00000   0   
-4 indegree - popularity               TRUE    FALSE FALSE    0.00000   0   
-5 outdegree - activity                TRUE    TRUE  TRUE     0.00000   0   
-6 reciprocity x indegree - popularity TRUE    TRUE  TRUE     0.00000   0   
-  effect1 effect2
-1  0       0     
-2  0       0     
-3  0       0     
-4  0       0     
-5  0       0     
-6 17      80     
+  effectNumber effectName                                  shortName include
+1  17          mynet1: reciprocity                         recip     TRUE   
+2  80          mynet1: indegree - popularity               inPop     TRUE   
+3 297          mynet1: reciprocity x indegree - popularity unspInt   TRUE   
+  fix   test  initialValue parm effect1 effect2
+1 FALSE FALSE          0   0     0       0     
+2 FALSE FALSE          0   0     0       0     
+3 TRUE  TRUE           0   0    17      80     
+  effectName                                  include fix   test  initialValue
+1 basic rate parameter mynet1                 TRUE    FALSE FALSE    4.80941  
+2 mynet1: outdegree (density)                 TRUE    FALSE FALSE   -0.56039  
+3 mynet1: reciprocity                         TRUE    FALSE FALSE    0.00000  
+4 mynet1: indegree - popularity               TRUE    FALSE FALSE    0.00000  
+5 mynet1: outdegree - activity                TRUE    TRUE  TRUE     0.00000  
+6 mynet1: reciprocity x indegree - popularity TRUE    TRUE  TRUE     0.00000  
+  parm effect1 effect2
+1 0     0       0     
+2 0     0       0     
+3 0     0       0     
+4 0     0       0     
+5 0     0       0     
+6 0    17      80     
 > alg_alg <- set_algorithm_saom(cond=FALSE, seed=5, n3=50, nsub=2)
 > ans <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg, returnDeps=TRUE)
 > ans
 Estimates, standard errors and convergence t-ratios
 
-                                              Estimate   Standard   Convergence 
-                                                           Error      t-ratio   
-  1. rate basic rate parameter mynet1          3.0424  ( 0.9594   )   -0.1552   
-  2. eval outdegree (density)                 -1.4955  ( 0.7696   )    0.0287   
-  3. eval reciprocity                          1.8151  ( 0.6975   )    0.1263   
-  4. eval indegree - popularity                0.0584  ( 0.1312   )    0.0686   
-  5. eval outdegree - activity                 0.0000  (     NA   )   -0.8654   
-  6. eval reciprocity x indegree - popularity  0.0000  (     NA   )    0.6026   
+                                                      Estimate   Standard   Convergence 
+                                                                   Error      t-ratio   
+  1. rate basic rate parameter mynet1                  3.0424  ( 0.9594   )   -0.1552   
+  2. eval mynet1: outdegree (density)                 -1.4955  ( 0.7696   )    0.0287   
+  3. eval mynet1: reciprocity                          1.8151  ( 0.6975   )    0.1263   
+  4. eval mynet1: indegree - popularity                0.0584  ( 0.1312   )    0.0686   
+  5. eval mynet1: outdegree - activity                 0.0000  (     NA   )   -0.8654   
+  6. eval mynet1: reciprocity x indegree - popularity  0.0000  (     NA   )    0.6026   
 
 Overall maximum convergence ratio:    0.2770 
 
@@ -193,8 +195,8 @@ Total of 612 iteration steps.
 
 > test_parameter(ans, method='score')
 Tested effects:
- outdegree - activity eval 
- reciprocity x indegree - popularity eval 
+ mynet1: outdegree - activity eval 
+ mynet1: reciprocity x indegree - popularity eval 
 chi-squared = 10.97, d.f. = 2; two-sided p = 0.004. 
 > (goft <- test_gof(ans, IndegreeDistribution, verbose=TRUE, varName="mynet1",
 +           tested=NULL))
@@ -204,9 +206,9 @@ Calculating auxiliary statistics for period  1 .
 
   > Completed  50  calculations
 
-Estimating test statistic for model including outdegree - activity
+Estimating test statistic for model including mynet1: outdegree - activity
 
-Estimating test statistic for model including reciprocity x indegree - popularity
+Estimating test statistic for model including mynet1: reciprocity x indegree - popularity
 
 Siena Goodness of Fit ( IndegreeDistribution ), all periods
 =====
@@ -226,25 +228,25 @@ Calculated joint MHD = ( 3.36 ) for current model.
 
 One-step estimates and predicted Mahalanobis distances for modified models.
 
-**Model including outdegree - activity 
-                                    one-step
-basic rate parameter mynet1            2.650
-outdegree (density)                   -3.229
-reciprocity                            1.791
-indegree - popularity                  0.061
-outdegree - activity                   0.128
-reciprocity x indegree - popularity    0.000
-MHD                                    3.082
+**Model including mynet1: outdegree - activity 
+                                            one-step
+basic rate parameter mynet1                    2.650
+mynet1: outdegree (density)                   -3.229
+mynet1: reciprocity                            1.791
+mynet1: indegree - popularity                  0.061
+mynet1: outdegree - activity                   0.128
+mynet1: reciprocity x indegree - popularity    0.000
+MHD                                            3.082
 
-**Model including reciprocity x indegree - popularity 
-                                    one-step
-basic rate parameter mynet1           -2.971
-outdegree (density)                    9.367
-reciprocity                          -26.976
-indegree - popularity                 -1.789
-outdegree - activity                   0.000
-reciprocity x indegree - popularity    6.609
-MHD                                   46.442
+**Model including mynet1: reciprocity x indegree - popularity 
+                                            one-step
+basic rate parameter mynet1                   -2.971
+mynet1: outdegree (density)                    9.367
+mynet1: reciprocity                          -26.976
+mynet1: indegree - popularity                 -1.789
+mynet1: outdegree - activity                   0.000
+mynet1: reciprocity x indegree - popularity    6.609
+MHD                                           46.442
 
 -----> ##test6
 > mynet1 <- as_dependent_rsiena(array(c(tmp3,tmp4),dim=c(32,32,2)))
@@ -261,8 +263,8 @@ Estimates, standard errors and convergence t-ratios
                                       Estimate   Standard   Convergence 
                                                    Error      t-ratio   
   1. rate basic rate parameter mynet1  3.0198  ( 0.5691   )   -0.0973   
-  2. eval outdegree (density)         -1.1275  ( 0.2091   )   -0.1174   
-  3. eval reciprocity                  1.7130  ( 0.4671   )   -0.3867   
+  2. eval mynet1: outdegree (density) -1.1275  ( 0.2091   )   -0.1174   
+  3. eval mynet1: reciprocity          1.7130  ( 0.4671   )   -0.3867   
 
 Overall maximum convergence ratio:    0.4386 
 
@@ -270,30 +272,32 @@ Overall maximum convergence ratio:    0.4386
 Total of 388 iteration steps.
 
 > myeff <- set_effect(myeff, recip, include=FALSE)
-  effectNumber effectName  shortName include fix   test  initialValue parm
-1 17           reciprocity recip     FALSE   FALSE FALSE          0   0   
+  effectNumber effectName          shortName include fix   test  initialValue
+1 17           mynet1: reciprocity recip     FALSE   FALSE FALSE          0  
+  parm
+1 0   
 > myeff <- set_effect(myeff, recip, type="endow")
-  effectNumber effectName  shortName include fix   test  initialValue parm
-1 18           reciprocity recip     TRUE    FALSE FALSE          0   0   
-  type 
-1 endow
+  effectNumber effectName                  shortName include fix   test 
+1 18           mynet1: reciprocity (endow) recip     TRUE    FALSE FALSE
+  initialValue parm type 
+1          0   0    endow
 > myeff <- set_effect(myeff, recip, type="creation")
-  effectNumber effectName  shortName include fix   test  initialValue parm
-1 19           reciprocity recip     TRUE    FALSE FALSE          0   0   
-  type    
-1 creation
+  effectNumber effectName                     shortName include fix   test 
+1 19           mynet1: reciprocity (creation) recip     TRUE    FALSE FALSE
+  initialValue parm type    
+1          0   0    creation
 > alg_alg <- set_algorithm_saom(cond=FALSE, seed=5, n3=50, nsub=2)
 > ans <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg)
 > ans
 Estimates, standard errors and convergence t-ratios
 
-                                       Estimate   Standard   Convergence 
-                                                    Error      t-ratio   
-  1. rate  basic rate parameter mynet1  3.2037  ( 0.7959   )    0.0117   
-  2. eval  outdegree (density)         -1.1100  ( 0.2160   )    0.2028   
-  3. endow reciprocity                  2.4576  ( 0.6958   )    0.0000   
-  4. creat reciprocity                  0.9772  ( 0.8937   )   -0.0088   
+                                          Estimate   Standard   Convergence 
+                                                       Error      t-ratio   
+  1. rate  basic rate parameter mynet1     3.2037  ( 0.7959   )    0.0117   
+  2. eval  mynet1: outdegree (density)    -1.1100  ( 0.2160   )    0.2028   
+  3. endow mynet1: reciprocity (endow)     2.4576  ( 0.6958   )    0.0000   
+  4. creat mynet1: reciprocity (creation)  0.9772  ( 0.8937   )   -0.0088   
 
 Overall maximum convergence ratio:    0.2566 
 
@@ -302,7 +306,7 @@ Total of 595 iteration steps.
 
 > test_parameter(ans, method='same', tested=3, tested2=4)
 Tested effects:
- reciprocity endow  ==  reciprocity creation 
+ mynet1: reciprocity endow  ==  mynet1: reciprocity creation 
 chi-squared = 1.52, d.f. = 1; standard error = 1.202; one-sided Z = 1.23; two-sided p = 0.218. 
 > ##test7
 > mynet1 <- as_dependent_rsiena(array(c(tmp3,tmp4),dim=c(32,32,2)))
@@ -320,8 +324,8 @@ Estimates, standard errors and convergence t-ratios
                                       Estimate   Standard   Convergence 
                                                    Error      t-ratio   
   1. rate basic rate parameter mynet1  3.0591  ( 0.6416   )    0.0106   
-  2. eval outdegree (density)         -1.1450  ( 0.1639   )   -0.0612   
-  3. eval reciprocity                  1.7681  ( 0.3874   )    0.0769   
+  2. eval mynet1: outdegree (density) -1.1450  ( 0.1639   )   -0.0612   
+  3. eval mynet1: reciprocity          1.7681  ( 0.3874   )    0.0769   
 
 Overall maximum convergence ratio:    0.1380 
 
@@ -337,15 +341,15 @@ Total of 588 iteration steps.
 > ans
 Estimates, standard errors and convergence t-ratios
 
-                              Estimate   Standard   Convergence 
-                                           Error      t-ratio   
+                                      Estimate   Standard   Convergence 
+                                                   Error      t-ratio   
 
 Rate parameters: 
-  0       Rate parameter       3.1505  ( 0.4774   )             
+  0       Rate parameter               3.1505  ( 0.4774   )             
 
 Other parameters: 
-  1. eval outdegree (density) -1.1472  ( 0.2246   )   -0.0311   
-  2. eval reciprocity          1.8028  ( 0.4532   )   -0.0069   
+  1. eval mynet1: outdegree (density) -1.1472  ( 0.2246   )   -0.0311   
+  2. eval mynet1: reciprocity          1.8028  ( 0.4532   )   -0.0069   
 
 Overall maximum convergence ratio:    0.0360 
 
@@ -358,13 +362,13 @@ Total of 322 iteration steps.
 > mydata <- make_data_rsiena(mynet1, mynet2)
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, linear, depvar="mynet2", initialValue=0.34699930338)
-  effectNumber effectName          shortName include fix   test  initialValue
-1 601          mynet2 linear shape linear    TRUE    FALSE FALSE      0.347  
+  effectNumber effectName           shortName include fix   test  initialValue
+1 601          mynet2: linear shape linear    TRUE    FALSE FALSE      0.347  
   parm
 1 0   
 > myeff <- set_effect(myeff, avAlt, depvar="mynet2", covar1="mynet1")
-  effectNumber effectName           shortName include fix   test  initialValue
-1 759          mynet2 average alter avAlt     TRUE    FALSE FALSE          0  
+  effectNumber effectName            shortName include fix   test  initialValue
+1 759          mynet2: average alter avAlt     TRUE    FALSE FALSE          0  
   parm
 1 0   
 > ##test10
@@ -385,15 +389,15 @@ Rate parameters:
 
 Other parameters: 
 Network Dynamics 
-  1.  eval outdegree (density)                    -2.3913  ( 0.0975   )    0.0906   
-  2.  eval reciprocity                             2.8698  ( 0.2220   )    0.1073   
+  1.  eval mynet1: outdegree (density)            -2.3913  ( 0.0975   )    0.0906   
+  2.  eval mynet1: reciprocity                     2.8698  ( 0.2220   )    0.1073   
 
 Behavior Dynamics
   3.  rate rate mynet2 (period 1)                  1.2689  ( 1.1717   )   -0.0772   
   4.  rate rate mynet2 (period 2)                  1.6974  ( 2.1304   )    0.0253   
-  5.  eval mynet2 linear shape                     0.4371  ( 0.5900   )   -0.0391   
-  6.  eval mynet2 quadratic shape                 -0.5566  ( 0.5986   )    0.0188   
-  7.  eval mynet2 average alter                    1.2848  ( 1.6650   )    0.0042   
+  5.  eval mynet2: linear shape                    0.4371  ( 0.5900   )   -0.0391   
+  6.  eval mynet2: quadratic shape                -0.5566  ( 0.5986   )    0.0188   
+  7.  eval mynet2: average alter                   1.2848  ( 1.6650   )    0.0042   
 
 Overall maximum convergence ratio:    0.1481 
 
@@ -414,15 +418,15 @@ Estimates, standard errors and convergence t-ratios
 Network Dynamics 
   1. rate constant mynet1 rate (period 1)  5.9609  ( 1.0328   )    0.1582   
   2. rate constant mynet1 rate (period 2)  4.5993  ( 0.8131   )    0.0531   
-  3. eval outdegree (density)             -2.3805  ( 0.1343   )    0.0268   
-  4. eval reciprocity                      2.8455  ( 0.2840   )    0.0363   
+  3. eval mynet1: outdegree (density)     -2.3805  ( 0.1343   )    0.0268   
+  4. eval mynet1: reciprocity              2.8455  ( 0.2840   )    0.0363   
 
 Behavior Dynamics
   5. rate rate mynet2 (period 1)           1.2525  ( 0.4668   )   -0.3548   
   6. rate rate mynet2 (period 2)           1.8061  ( 0.3492   )    0.2479   
-  7. eval mynet2 linear shape              0.3727  ( 0.2649   )   -0.1504   
-  8. eval mynet2 quadratic shape          -0.5577  ( 0.2171   )    0.2893   
-  9. eval mynet2 average alter             1.1833  ( 0.6218   )    0.2040   
+  7. eval mynet2: linear shape             0.3727  ( 0.2649   )   -0.1504   
+  8. eval mynet2: quadratic shape         -0.5577  ( 0.2171   )    0.2893   
+  9. eval mynet2: average alter            1.1833  ( 0.6218   )    0.2040   
 
 Overall maximum convergence ratio:    0.6102 
 
@@ -446,13 +450,13 @@ Total of 340 iteration steps.
 > mydata <- make_data_rsiena(mynet1, myvar1, nodeSets=list(senders, receivers))
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, inPop)
-  effectNumber effectName            shortName include fix   test  initialValue
-1 19           indegree - popularity inPop     TRUE    FALSE FALSE          0  
-  parm
-1 0   
+  effectNumber effectName                    shortName include fix   test 
+1 19           mynet1: indegree - popularity inPop     TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
 > myeff <- set_effect(myeff, altInDist2, covar1="myvar1", parameter=1)
-  effectNumber effectName             shortName  include fix   test 
-1 126          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
+  effectNumber effectName                     shortName  include fix   test 
+1 126          mynet1: myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
   initialValue parm
 1          0   1   
 > alg_alg <- set_algorithm_saom(seed=1, n3=50, nsub=2)
@@ -461,17 +465,17 @@ Total of 340 iteration steps.
 > ans
 Estimates, standard errors and convergence t-ratios
 
-                                   Estimate   Standard   Convergence 
-                                                Error      t-ratio   
+                                          Estimate   Standard   Convergence 
+                                                       Error      t-ratio   
 
 Rate parameters: 
-  0.1      Rate parameter period 1  3.6549  (  0.5402  )             
-  0.2      Rate parameter period 2  2.7936  (  0.4046  )             
+  0.1      Rate parameter period 1         3.6549  (  0.5402  )             
+  0.2      Rate parameter period 2         2.7936  (  0.4046  )             
 
 Other parameters: 
-  1.  eval outdegree (density)      2.6894  (  5.1633  )    0.7569   
-  2.  eval indegree - popularity   -3.4982  (  3.1025  )    0.8662   
-  3.  eval myvar1 in-alter dist 2  33.4085  ( 10.8879  )   -2.1192   
+  1.  eval mynet1: outdegree (density)     2.6894  (  5.1633  )    0.7569   
+  2.  eval mynet1: indegree - popularity  -3.4982  (  3.1025  )    0.8662   
+  3.  eval mynet1: myvar1 in-alter dist 2 33.4085  ( 10.8879  )   -2.1192   
 
 Overall maximum convergence ratio:    7.2880 
 
@@ -483,25 +487,25 @@ Total of 588 iteration steps.
 Joint significance test of time heterogeneity:
 chi-squared =   4.24, d.f. = 3, p= 0.2365, 
 where H0: The following parameters are zero:
- (1) (*)Dummy2:outdegree (density)
- (2) (*)Dummy2:indegree - popularity
- (3) (*)Dummy2:myvar1 in-alter dist 2
+ (1) (*)Dummy2:mynet1: outdegree (density)
+ (2) (*)Dummy2:mynet1: indegree - popularity
+ (3) (*)Dummy2:mynet1: myvar1 in-alter dist 2
 
 Individual significance tests and one-step estimators:
-                                 Initial Est. One Step Est. p-Value  
-outdegree (density)                 2.6894      15.2890        0.6020
-indegree - popularity              -3.4982     -16.1684        0.2600
-myvar1 in-alter dist 2             33.4085     142.5361        0.0020
-(*)Dummy2:outdegree (density)       0.0000     -17.8685        0.5020
-(*)Dummy2:indegree - popularity     0.0000      22.3587        0.1800
-(*)Dummy2:myvar1 in-alter dist 2    0.0000    -214.6286        0.0520
+                                         Initial Est. One Step Est. p-Value  
+mynet1: outdegree (density)                 2.6894      15.2890        0.6020
+mynet1: indegree - popularity              -3.4982     -16.1684        0.2600
+mynet1: myvar1 in-alter dist 2             33.4085     142.5361        0.0020
+(*)Dummy2:mynet1: outdegree (density)       0.0000     -17.8685        0.5020
+(*)Dummy2:mynet1: indegree - popularity     0.0000      22.3587        0.1800
+(*)Dummy2:mynet1: myvar1 in-alter dist 2    0.0000    -214.6286        0.0520
 
 Effect-wise joint significance tests
 (i.e. each effect across all dummies):
-                       chi-sq. df p-value
-outdegree (density)       0.45  1   0.502
-indegree - popularity     1.80  1   0.180
-myvar1 in-alter dist 2    3.77  1   0.052
+                               chi-sq. df p-value
+mynet1: outdegree (density)       0.45  1   0.502
+mynet1: indegree - popularity     1.80  1   0.180
+mynet1: myvar1 in-alter dist 2    3.77  1   0.052
 
 Period-wise joint significance tests
 (i.e. each period across all parameters):
@@ -510,9 +514,9 @@ Period 1    4.24  3   0.236
 Period 2    4.24  3   0.236
 
 Use the following indices for plotting:
-  (1) outdegree (density)
-  (2) indegree - popularity
-  (3) myvar1 in-alter dist 2
+  (1) mynet1: outdegree (density)
+  (2) mynet1: indegree - popularity
+  (3) mynet1: myvar1 in-alter dist 2
 
 If you would like to fit time dummies to your model,
 use the includeTimeDummy function.
@@ -530,28 +534,30 @@ Type "?test_time" for more information on this output.
 > mydata <- make_data_rsiena(mynet1, myvar1, nodeSets=list(senders, receivers))
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, altInDist2, covar1="myvar1", parameter=1)
-  effectNumber effectName             shortName  include fix   test 
-1 125          myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
+  effectNumber effectName                     shortName  include fix   test 
+1 125          mynet1: myvar1 in-alter dist 2 altInDist2 TRUE    FALSE FALSE
   initialValue parm
 1          0   1   
 > myeff <- set_effect(myeff, egoX, covar1="myvar1")
-  effectNumber effectName shortName include fix   test  initialValue parm
-1 104          myvar1 ego egoX      TRUE    FALSE FALSE          0   0   
+  effectNumber effectName         shortName include fix   test  initialValue
+1 104          mynet1: myvar1 ego egoX      TRUE    FALSE FALSE          0  
+  parm
+1 0   
 > alg_alg <- set_algorithm_saom(seed=1, n3=50, nsub=2)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
 Estimates, standard errors and convergence t-ratios
 
-                                 Estimate   Standard   Convergence 
-                                              Error      t-ratio   
+                                         Estimate   Standard   Convergence 
+                                                      Error      t-ratio   
 
 Rate parameters: 
-  0       Rate parameter          1.8747  ( 0.3077   )             
+  0       Rate parameter                  1.8747  ( 0.3077   )             
 
 Other parameters: 
-  1. eval outdegree (density)    -1.8071  ( 0.1798   )    0.0536   
-  2. eval myvar1 ego              0.3003  ( 0.1138   )   -0.0517   
-  3. eval myvar1 in-alter dist 2 -0.0569  ( 0.1678   )   -0.0475   
+  1. eval mynet1: outdegree (density)    -1.8071  ( 0.1798   )    0.0536   
+  2. eval mynet1: myvar1 ego              0.3003  ( 0.1138   )   -0.0517   
+  3. eval mynet1: myvar1 in-alter dist 2 -0.0569  ( 0.1678   )   -0.0475   
 
 Overall maximum convergence ratio:    0.0766 
 
@@ -565,10 +571,10 @@ Total of 588 iteration steps.
 > dataset <- make_data_rsiena(net)
 > myeff <- make_specification(dataset)
 > myeff <- set_effect(myeff, inPop)
-  effectNumber effectName            shortName include fix   test  initialValue
-1 80           indegree - popularity inPop     TRUE    FALSE FALSE          0  
-  parm
-1 0   
+  effectNumber effectName                 shortName include fix   test 
+1 80           net: indegree - popularity inPop     TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
 > alg_alg <- set_algorithm_saom(maxlike=TRUE, cond=FALSE, seed=15, n3=20, nsub=1,
 +          diagonalize=0, mult=1)
 > (ans  <- siena(data=dataset, effects=myeff, batch=TRUE, silent=TRUE,
@@ -577,12 +583,12 @@ Estimated by Maximum Likelihood
 
 Estimates, standard errors and convergence t-ratios
 
-                                   Estimate   Standard   Convergence 
-                                                Error      t-ratio   
-  1. rate basic rate parameter net  3.5260  ( 0.4534   )   0.2251    
-  2. eval outdegree (density)      -1.4296  ( 0.3495   )   3.6632    
-  3. eval reciprocity               1.8667  ( 0.2447   )   2.7222    
-  4. eval indegree - popularity     0.0846  ( 0.0441   )   4.0184    
+                                     Estimate   Standard   Convergence 
+                                                  Error      t-ratio   
+  1. rate basic rate parameter net    3.5260  ( 0.4534   )   0.2251    
+  2. eval net: outdegree (density)   -1.4296  ( 0.3495   )   3.6632    
+  3. eval net: reciprocity            1.8667  ( 0.2447   )   2.7222    
+  4. eval net: indegree - popularity  0.0846  ( 0.0441   )   4.0184    
 
 Overall maximum convergence ratio:    5.4701 
 
@@ -597,57 +603,57 @@ Total of 266 iteration steps.
 > mydata <- make_data_rsiena(mynet1, mynet2)
 > myeff <- make_specification(mydata)
 > (myeff <- set_effect(myeff, transTrip))
-  effectNumber effectName          shortName include fix   test  initialValue
-1 25           transitive triplets transTrip TRUE    FALSE FALSE          0  
-  parm
-1 0   
+  effectNumber effectName                  shortName include fix   test 
+1 25           mynet1: transitive triplets transTrip TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
   name   effectName                      include fix   test  initialValue parm
 1 mynet1 constant mynet1 rate (period 1) TRUE    FALSE FALSE    4.69604   0   
 2 mynet1 constant mynet1 rate (period 2) TRUE    FALSE FALSE    4.32885   0   
-3 mynet1 outdegree (density)             TRUE    FALSE FALSE   -1.46770   0   
-4 mynet1 reciprocity                     TRUE    FALSE FALSE    0.00000   0   
-5 mynet1 transitive triplets             TRUE    FALSE FALSE    0.00000   0   
+3 mynet1 mynet1: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0   
+4 mynet1 mynet1: reciprocity             TRUE    FALSE FALSE    0.00000   0   
+5 mynet1 mynet1: transitive triplets     TRUE    FALSE FALSE    0.00000   0   
 6 mynet2 rate mynet2 (period 1)          TRUE    FALSE FALSE    0.70571   0   
 7 mynet2 rate mynet2 (period 2)          TRUE    FALSE FALSE    0.84939   0   
-8 mynet2 mynet2 linear shape             TRUE    FALSE FALSE    0.32237   0   
-9 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
+8 mynet2 mynet2: linear shape            TRUE    FALSE FALSE    0.32237   0   
+9 mynet2 mynet2: quadratic shape         TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, list(egoX, simX), covar1="mynet2"))
-  effectNumber effectName        shortName include fix   test  initialValue
-1 317          mynet2 ego        egoX      TRUE    FALSE FALSE          0  
-2 366          mynet2 similarity simX      TRUE    FALSE FALSE          0  
-  parm
-1 0   
-2 0   
+  effectNumber effectName                shortName include fix   test 
+1 317          mynet1: mynet2 ego        egoX      TRUE    FALSE FALSE
+2 366          mynet1: mynet2 similarity simX      TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
+2          0   0   
    name   effectName                      include fix   test  initialValue parm
 1  mynet1 constant mynet1 rate (period 1) TRUE    FALSE FALSE    4.69604   0   
 2  mynet1 constant mynet1 rate (period 2) TRUE    FALSE FALSE    4.32885   0   
-3  mynet1 outdegree (density)             TRUE    FALSE FALSE   -1.46770   0   
-4  mynet1 reciprocity                     TRUE    FALSE FALSE    0.00000   0   
-5  mynet1 transitive triplets             TRUE    FALSE FALSE    0.00000   0   
-6  mynet1 mynet2 ego                      TRUE    FALSE FALSE    0.00000   0   
-7  mynet1 mynet2 similarity               TRUE    FALSE FALSE    0.00000   0   
+3  mynet1 mynet1: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0   
+4  mynet1 mynet1: reciprocity             TRUE    FALSE FALSE    0.00000   0   
+5  mynet1 mynet1: transitive triplets     TRUE    FALSE FALSE    0.00000   0   
+6  mynet1 mynet1: mynet2 ego              TRUE    FALSE FALSE    0.00000   0   
+7  mynet1 mynet1: mynet2 similarity       TRUE    FALSE FALSE    0.00000   0   
 8  mynet2 rate mynet2 (period 1)          TRUE    FALSE FALSE    0.70571   0   
 9  mynet2 rate mynet2 (period 2)          TRUE    FALSE FALSE    0.84939   0   
-10 mynet2 mynet2 linear shape             TRUE    FALSE FALSE    0.32237   0   
-11 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
+10 mynet2 mynet2: linear shape            TRUE    FALSE FALSE    0.32237   0   
+11 mynet2 mynet2: quadratic shape         TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- set_effect(myeff, avSim, depvar="mynet2", covar1="mynet1"))
-  effectNumber effectName                shortName include fix   test 
-1 652          mynet2 average similarity avSim     TRUE    FALSE FALSE
+  effectNumber effectName                 shortName include fix   test 
+1 652          mynet2: average similarity avSim     TRUE    FALSE FALSE
   initialValue parm
 1          0   0   
    name   effectName                      include fix   test  initialValue parm
 1  mynet1 constant mynet1 rate (period 1) TRUE    FALSE FALSE    4.69604   0   
 2  mynet1 constant mynet1 rate (period 2) TRUE    FALSE FALSE    4.32885   0   
-3  mynet1 outdegree (density)             TRUE    FALSE FALSE   -1.46770   0   
-4  mynet1 reciprocity                     TRUE    FALSE FALSE    0.00000   0   
-5  mynet1 transitive triplets             TRUE    FALSE FALSE    0.00000   0   
-6  mynet1 mynet2 ego                      TRUE    FALSE FALSE    0.00000   0   
-7  mynet1 mynet2 similarity               TRUE    FALSE FALSE    0.00000   0   
+3  mynet1 mynet1: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0   
+4  mynet1 mynet1: reciprocity             TRUE    FALSE FALSE    0.00000   0   
+5  mynet1 mynet1: transitive triplets     TRUE    FALSE FALSE    0.00000   0   
+6  mynet1 mynet1: mynet2 ego              TRUE    FALSE FALSE    0.00000   0   
+7  mynet1 mynet1: mynet2 similarity       TRUE    FALSE FALSE    0.00000   0   
 8  mynet2 rate mynet2 (period 1)          TRUE    FALSE FALSE    0.70571   0   
 9  mynet2 rate mynet2 (period 2)          TRUE    FALSE FALSE    0.84939   0   
-10 mynet2 mynet2 linear shape             TRUE    FALSE FALSE    0.32237   0   
-11 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
-12 mynet2 mynet2 average similarity       TRUE    FALSE FALSE    0.00000   0   
+10 mynet2 mynet2: linear shape            TRUE    FALSE FALSE    0.32237   0   
+11 mynet2 mynet2: quadratic shape         TRUE    FALSE FALSE    0.00000   0   
+12 mynet2 mynet2: average similarity      TRUE    FALSE FALSE    0.00000   0   
 > (myeff <- includeGMoMStatistics(myeff, simX_gmm, covar1="mynet2"))
     name shortName type include
 1 mynet1  simX_gmm  gmm    TRUE
@@ -658,16 +664,16 @@ Total of 266 iteration steps.
    name   effectName                      include fix   test  initialValue parm
 1  mynet1 constant mynet1 rate (period 1) TRUE    FALSE FALSE    4.69604   0   
 2  mynet1 constant mynet1 rate (period 2) TRUE    FALSE FALSE    4.32885   0   
-3  mynet1 outdegree (density)             TRUE    FALSE FALSE   -1.46770   0   
-4  mynet1 reciprocity                     TRUE    FALSE FALSE    0.00000   0   
-5  mynet1 transitive triplets             TRUE    FALSE FALSE    0.00000   0   
-6  mynet1 mynet2 ego                      TRUE    FALSE FALSE    0.00000   0   
-7  mynet1 mynet2 similarity               TRUE    FALSE FALSE    0.00000   0   
+3  mynet1 mynet1: outdegree (density)     TRUE    FALSE FALSE   -1.46770   0   
+4  mynet1 mynet1: reciprocity             TRUE    FALSE FALSE    0.00000   0   
+5  mynet1 mynet1: transitive triplets     TRUE    FALSE FALSE    0.00000   0   
+6  mynet1 mynet1: mynet2 ego              TRUE    FALSE FALSE    0.00000   0   
+7  mynet1 mynet1: mynet2 similarity       TRUE    FALSE FALSE    0.00000   0   
 8  mynet2 rate mynet2 (period 1)          TRUE    FALSE FALSE    0.70571   0   
 9  mynet2 rate mynet2 (period 2)          TRUE    FALSE FALSE    0.84939   0   
-10 mynet2 mynet2 linear shape             TRUE    FALSE FALSE    0.32237   0   
-11 mynet2 mynet2 quadratic shape          TRUE    FALSE FALSE    0.00000   0   
-12 mynet2 mynet2 average similarity       TRUE    FALSE FALSE    0.00000   0   
+10 mynet2 mynet2: linear shape            TRUE    FALSE FALSE    0.32237   0   
+11 mynet2 mynet2: quadratic shape         TRUE    FALSE FALSE    0.00000   0   
+12 mynet2 mynet2: average similarity      TRUE    FALSE FALSE    0.00000   0   
    type
 1  rate
 2  rate
@@ -686,17 +692,17 @@ Total of 266 iteration steps.
    name   effectName                      Statistic
 1  mynet1 constant mynet1 rate (period 1) Regular  
 2  mynet1 constant mynet1 rate (period 2) Regular  
-3  mynet1 outdegree (density)             Regular  
-4  mynet1 reciprocity                     Regular  
-5  mynet1 transitive triplets             Regular  
-6  mynet1 mynet2 ego                      Regular  
-7  mynet1 mynet2 similarity               Regular  
+3  mynet1 mynet1: outdegree (density)     Regular  
+4  mynet1 mynet1: reciprocity             Regular  
+5  mynet1 mynet1: transitive triplets     Regular  
+6  mynet1 mynet1: mynet2 ego              Regular  
+7  mynet1 mynet1: mynet2 similarity       Regular  
 8  mynet2 rate mynet2 (period 1)          Regular  
 9  mynet2 rate mynet2 (period 2)          Regular  
-10 mynet2 mynet2 linear shape             Regular  
-11 mynet2 mynet2 quadratic shape          Regular  
-12 mynet2 mynet2 average similarity       Regular  
-13 mynet1 mynet2 similarity               GMoM     
+10 mynet2 mynet2: linear shape            Regular  
+11 mynet2 mynet2: quadratic shape         Regular  
+12 mynet2 mynet2: average similarity      Regular  
+13 mynet1 mynet1: mynet2 similarity (gmm) GMoM     
 > alg_alg <- set_algorithm_saom(gmm=TRUE, seed=6, n3=100, nsub=1)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
@@ -709,18 +715,18 @@ Estimates, standard errors and convergence t-ratios
 Network Dynamics 
    1. rate constant mynet1 rate (period 1)  6.0551  ( 1.1776   )   -0.8189   
    2. rate constant mynet1 rate (period 2)  4.4442  ( 0.9095   )   -1.0722   
-   3. eval outdegree (density)             -2.6805  ( 0.1668   )    1.0327   
-   4. eval reciprocity                      2.8025  ( 0.2246   )    2.2473   
-   5. eval transitive triplets              0.4882  ( 0.0902   )   -0.8059   
-   6. eval mynet2 ego                       0.0533  ( 0.0936   )   -0.1062   
-   7. eval mynet2 similarity                1.0646  ( 0.5834   )    0.7941   
+   3. eval mynet1: outdegree (density)     -2.6805  ( 0.1668   )    1.0327   
+   4. eval mynet1: reciprocity              2.8025  ( 0.2246   )    2.2473   
+   5. eval mynet1: transitive triplets      0.4882  ( 0.0902   )   -0.8059   
+   6. eval mynet1: mynet2 ego               0.0533  ( 0.0936   )   -0.1062   
+   7. eval mynet1: mynet2 similarity        1.0646  ( 0.5834   )    0.7941   
 
 Behavior Dynamics
    8. rate rate mynet2 (period 1)           1.1405  ( 0.4861   )   -0.0478   
    9. rate rate mynet2 (period 2)           1.7991  ( 0.7831   )   -0.4770   
-  10. eval mynet2 linear shape              0.4309  ( 0.1578   )   -0.1089   
-  11. eval mynet2 quadratic shape          -0.1855  ( 0.1175   )   -0.3538   
-  12. eval mynet2 average similarity        0.7442  ( 1.5187   )    0.5710   
+  10. eval mynet2: linear shape             0.4309  ( 0.1578   )   -0.1089   
+  11. eval mynet2: quadratic shape         -0.1855  ( 0.1175   )   -0.3538   
+  12. eval mynet2: average similarity       0.7442  ( 1.5187   )    0.5710   
 
 Overall maximum convergence ratio:    3.2236 
 
@@ -759,14 +765,22 @@ Range              -5.9 - 7.051
 > (myeff <- make_specification(mydata, onePeriodSde = TRUE))
 SDE init parameters:  -0.1124194 1.154606 0.9011711 
 SDE par stand errors: 0.04908118 0.1316103 0.09260299 
-  name     effectName                  include fix   test  initialValue parm
-1 friend   basic rate parameter friend TRUE    FALSE FALSE    4.69604   0   
-2 friend   outdegree (density)         TRUE    FALSE FALSE   -1.48852   0   
-3 friend   reciprocity                 TRUE    FALSE FALSE    0.00000   0   
-4 sde      scale parameter period 1    TRUE    TRUE  FALSE    1.00000   0   
-5 behavior wiener (behavior.behavior)  TRUE    FALSE FALSE    0.90117   0   
-6 behavior feedback from behavior      TRUE    FALSE FALSE   -0.11242   0   
-7 behavior intercept                   TRUE    FALSE FALSE    1.15461   0   
+  name     effectName                           include fix   test 
+1 friend   basic rate parameter friend          TRUE    FALSE FALSE
+2 friend   friend: outdegree (density)          TRUE    FALSE FALSE
+3 friend   friend: reciprocity                  TRUE    FALSE FALSE
+4 sde      scale parameter period 1             TRUE    TRUE  FALSE
+5 behavior behavior: wiener (behavior.behavior) TRUE    FALSE FALSE
+6 behavior behavior: feedback from behavior     TRUE    FALSE FALSE
+7 behavior behavior: intercept                  TRUE    FALSE FALSE
+  initialValue parm
+1    4.69604   0   
+2   -1.48852   0   
+3    0.00000   0   
+4    1.00000   0   
+5    0.90117   0   
+6   -0.11242   0   
+7    1.15461   0   
 > alg_alg <- set_algorithm_saom(seed=321, n3=20, nsub=1)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
@@ -774,18 +788,18 @@ SDE init parameters:  -0.1124194 1.154606 0.9011711
 SDE par stand errors: 0.04908118 0.1316103 0.09260299 
 Estimates, standard errors and convergence t-ratios
 
-                                      Estimate   Standard   Convergence 
-                                                   Error      t-ratio   
+                                               Estimate   Standard   Convergence 
+                                                            Error      t-ratio   
 Network Dynamics 
-  1. rate basic rate parameter friend  5.5099  (  0.8485  )   -0.0877   
-  2. eval outdegree (density)         -2.2966  (  0.2386  )   -0.5415   
-  3. eval reciprocity                  2.5195  (  0.2701  )   -0.1904   
+  1. rate basic rate parameter friend           5.5099  (  0.8485  )   -0.0877   
+  2. eval friend: outdegree (density)          -2.2966  (  0.2386  )   -0.5415   
+  3. eval friend: reciprocity                   2.5195  (  0.2701  )   -0.1904   
 
 Continuous Behavior Dynamics
-  4. eval wiener (behavior.behavior)   0.9136  ( 14.2368  )   -0.0380   
-  5. eval feedback from behavior      -0.1140  (  0.0646  )    0.4156   
-  6. eval intercept                    1.1575  (  0.1694  )   -0.0605   
-  7. rate scale parameter period 1     1.0000  (      NA  )   -0.0380   
+  4. eval behavior: wiener (behavior.behavior)  0.9136  ( 14.2368  )   -0.0380   
+  5. eval behavior: feedback from behavior     -0.1140  (  0.0646  )    0.4156   
+  6. eval behavior: intercept                   1.1575  (  0.1694  )   -0.0605   
+  7. rate scale parameter period 1              1.0000  (      NA  )   -0.0380   
 
 Overall maximum convergence ratio:    1.1534 
 
@@ -829,16 +843,16 @@ uponly:  mybeh:    all periods
 > myeff <- make_specification(mydata)
 > (myeff <- set_effect(myeff, avExposure, type="rate", depvar="mybeh",
 +          covar1="mynet", parameter=2))
-  effectNumber effectName                            shortName  include fix  
-1 585          average exposure effect on rate mybeh avExposure TRUE    FALSE
+  effectNumber effectName                             shortName  include fix  
+1 585          mybeh: average exposure effect on rate avExposure TRUE    FALSE
   test  initialValue parm
 1 FALSE          0   2   
-  name  effectName                            include fix   test  initialValue
-1 mynet basic rate parameter mynet            TRUE    FALSE FALSE    4.69604  
-2 mynet outdegree (density)                   TRUE    FALSE FALSE   -1.48852  
-3 mynet reciprocity                           TRUE    FALSE FALSE    0.00000  
-4 mybeh rate mybeh period 1                   TRUE    FALSE FALSE    0.26000  
-5 mybeh average exposure effect on rate mybeh TRUE    FALSE FALSE    0.00000  
+  name  effectName                             include fix   test  initialValue
+1 mynet basic rate parameter mynet             TRUE    FALSE FALSE    4.69604  
+2 mynet mynet: outdegree (density)             TRUE    FALSE FALSE   -1.48852  
+3 mynet mynet: reciprocity                     TRUE    FALSE FALSE    0.00000  
+4 mybeh rate mybeh period 1                    TRUE    FALSE FALSE    0.26000  
+5 mybeh mybeh: average exposure effect on rate TRUE    FALSE FALSE    0.00000  
   parm
 1 0   
 2 0   
@@ -850,16 +864,16 @@ uponly:  mybeh:    all periods
 +          control_algo=alg_alg))
 Estimates, standard errors and convergence t-ratios
 
-                                                Estimate   Standard   Convergence 
-                                                             Error      t-ratio   
+                                                 Estimate   Standard   Convergence 
+                                                              Error      t-ratio   
 Network Dynamics 
-  1. rate basic rate parameter mynet             5.0309  ( 1.8002   )    3.1556   
-  2. eval outdegree (density)                   -1.5767  ( 0.1300   )    1.7004   
-  3. eval reciprocity                            0.4639  ( 0.3817   )   -6.0068   
+  1. rate basic rate parameter mynet              5.0309  ( 1.8002   )    3.1556   
+  2. eval mynet: outdegree (density)             -1.5767  ( 0.1300   )    1.7004   
+  3. eval mynet: reciprocity                      0.4639  ( 0.3817   )   -6.0068   
 
 Behavior Dynamics
-  4. rate rate mybeh period 1                    0.3731  ( 0.2364   )   -1.2577   
-  5. rate average exposure effect on rate mybeh  0.4511  ( 1.4274   )   -3.5793   
+  4. rate rate mybeh period 1                     0.3731  ( 0.2364   )   -1.2577   
+  5. rate mybeh: average exposure effect on rate  0.4511  ( 1.4274   )   -3.5793   
 
 Overall maximum convergence ratio:   13.9256 
 
@@ -877,24 +891,26 @@ Total of 290 iteration steps.
 > mygroup <- make_group_rsiena(list(mydata,mydata2))
 > myeff <- make_specification(mygroup)
 > myeff <- set_effect(myeff, simX, covar1="cova")
-  effectNumber effectName      shortName include fix   test  initialValue parm
-1 366          cova similarity simX      TRUE    FALSE FALSE          0   0   
+  effectNumber effectName              shortName include fix   test 
+1 366          mynet1: cova similarity simX      TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
 > alg_alg <- set_algorithm_saom(seed=1293, n3=10, nsub=1)
 > (ans  <- siena(data=mygroup, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
 Estimates, standard errors and convergence t-ratios
 
-                                   Estimate   Standard   Convergence 
-                                                Error      t-ratio   
+                                       Estimate   Standard   Convergence 
+                                                    Error      t-ratio   
 
 Rate parameters: 
-  0.1      Rate parameter period 1  3.1050  ( 0.4096   )             
-  0.2      Rate parameter period 2  3.4061  ( 0.5843   )             
+  0.1      Rate parameter period 1      3.1050  ( 0.4096   )             
+  0.2      Rate parameter period 2      3.4061  ( 0.5843   )             
 
 Other parameters: 
-  1.  eval outdegree (density)     -1.1485  ( 1.1638   )   -0.4229   
-  2.  eval reciprocity              1.8147  ( 0.9422   )   -0.1142   
-  3.  eval cova similarity          0.0027  ( 1.9694   )   -0.4641   
+  1.  eval mynet1: outdegree (density) -1.1485  ( 1.1638   )   -0.4229   
+  2.  eval mynet1: reciprocity          1.8147  ( 0.9422   )   -0.1142   
+  3.  eval mynet1: cova similarity      0.0027  ( 1.9694   )   -0.4641   
 
 Overall maximum convergence ratio:    0.5163 
 
@@ -910,48 +926,48 @@ Total of 285 iteration steps.
 > mydata <- make_data_rsiena(mynet, alc, smoke)
 > myeff <- make_specification(mydata)
 > myeff <- set_effect(myeff, gwespFF)
-  effectNumber effectName             shortName include fix   test 
-1 58           GWESP I -> K -> J (69) gwespFF   TRUE    FALSE FALSE
+  effectNumber effectName                    shortName include fix   test 
+1 58           mynet: GWESP I -> K -> J (69) gwespFF   TRUE    FALSE FALSE
   initialValue parm
 1          0   69  
 > myeff <- set_effect(myeff, gwespFF, parameter=20)
-  effectNumber effectName             shortName include fix   test 
-1 58           GWESP I -> K -> J (20) gwespFF   TRUE    FALSE FALSE
+  effectNumber effectName                    shortName include fix   test 
+1 58           mynet: GWESP I -> K -> J (20) gwespFF   TRUE    FALSE FALSE
   initialValue parm
 1          0   20  
 > myeff <- set_effect(myeff, outTrunc, parameter=2, include=FALSE)
-  effectNumber effectName         shortName include fix   test  initialValue
-1 153          outdegree-trunc(2) outTrunc  FALSE   FALSE FALSE          0  
-  parm
-1 2   
+  effectNumber effectName                shortName include fix   test 
+1 153          mynet: outdegree-trunc(2) outTrunc  FALSE   FALSE FALSE
+  initialValue parm
+1          0   2   
 > myeff <- set_interaction(myeff, list(outTrunc, egoX, egoX), covar1=c("",
 +          "smoke", "alc"))
-  effectNumber effectName                               shortName include fix  
-1 153          outdegree-trunc(2)                       outTrunc  FALSE   FALSE
-2 317          alc ego                                  egoX      FALSE   FALSE
-3 558          smoke ego                                egoX      FALSE   FALSE
-4 781          smoke ego x alc ego x outdegree-trunc(2) unspInt   TRUE    FALSE
-  test  initialValue parm effect1 effect2 effect3
-1 FALSE          0   2      0       0       0    
-2 FALSE          0   0      0       0       0    
-3 FALSE          0   0      0       0       0    
-4 FALSE          0   0    153     558     317    
+  effectNumber effectName                                      shortName
+1 153          mynet: outdegree-trunc(2)                       outTrunc 
+2 317          mynet: alc ego                                  egoX     
+3 558          mynet: smoke ego                                egoX     
+4 781          mynet: smoke ego x alc ego x outdegree-trunc(2) unspInt  
+  include fix   test  initialValue parm effect1 effect2 effect3
+1 FALSE   FALSE FALSE          0   2      0       0       0    
+2 FALSE   FALSE FALSE          0   0      0       0       0    
+3 FALSE   FALSE FALSE          0   0      0       0       0    
+4 TRUE    FALSE FALSE          0   0    153     558     317    
 > alg_alg <- set_algorithm_saom(seed=1943, n3=20, nsub=1)
 > (ans  <- siena(data=mydata, effects=myeff, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg))
 Estimates, standard errors and convergence t-ratios
 
-                                                   Estimate   Standard   Convergence 
-                                                                Error      t-ratio   
+                                                          Estimate   Standard   Convergence 
+                                                                       Error      t-ratio   
 
 Rate parameters: 
-  0       Rate parameter                            6.5214  ( 1.2176   )             
+  0       Rate parameter                                   6.5214  ( 1.2176   )             
 
 Other parameters: 
-  1. eval outdegree (density)                      -2.7629  ( 0.1541   )    0.0529   
-  2. eval reciprocity                               2.2463  ( 0.2132   )   -0.0283   
-  3. eval GWESP I -> K -> J (20)                    1.6860  ( 0.2467   )    0.0164   
-  4. eval smoke ego x alc ego x outdegree-trunc(2)  0.4931  ( 0.2613   )   -0.0452   
+  1. eval mynet: outdegree (density)                      -2.7629  ( 0.1541   )    0.0529   
+  2. eval mynet: reciprocity                               2.2463  ( 0.2132   )   -0.0283   
+  3. eval mynet: GWESP I -> K -> J (20)                    1.6860  ( 0.2467   )    0.0164   
+  4. eval mynet: smoke ego x alc ego x outdegree-trunc(2)  0.4931  ( 0.2613   )   -0.0452   
 
 Overall maximum convergence ratio:    0.2486 
 
@@ -1001,16 +1017,16 @@ Total of 297 iteration steps.
 8 0    eval
 
  Regular and GMoM statistics
-  name   effectName                        Statistic
-1 mynet1 basic rate parameter mynet1       Regular  
-2 mynet1 mynet1: outdegree (density)       Regular  
-3 mynet1 mynet1: reciprocity               Regular  
-4 mynet1 mynet1: from mynet2 agreement (0) Regular  
-5 mynet2 basic rate parameter mynet2       Regular  
-6 mynet2 mynet2: outdegree (density)       Regular  
-7 mynet2 mynet2: reciprocity               Regular  
-8 mynet2 mynet2: mynet1                    Regular  
-9 mynet1 mynet1: from mynet2 agreement (#) GMoM     
+  name   effectName                              Statistic
+1 mynet1 basic rate parameter mynet1             Regular  
+2 mynet1 mynet1: outdegree (density)             Regular  
+3 mynet1 mynet1: reciprocity                     Regular  
+4 mynet1 mynet1: from mynet2 agreement (0)       Regular  
+5 mynet2 basic rate parameter mynet2             Regular  
+6 mynet2 mynet2: outdegree (density)             Regular  
+7 mynet2 mynet2: reciprocity                     Regular  
+8 mynet2 mynet2: mynet1                          Regular  
+9 mynet1 mynet1: from mynet2 agreement (#) (gmm) GMoM     
 > alg_alg <- set_algorithm_saom(seed=1293, n3=50, nsub=2)
 > (ans  <- siena(data=mydata, effects=myeff[myeff$type != "gmm", ], batch=TRUE,
 +          silent=TRUE, control_algo=alg_alg))
@@ -1088,10 +1104,10 @@ Total of 590 iteration steps.
 > mymodel <- make_specification(mydata)
 > ## TransitiveTriplets model
 > mymodel <- set_effect(mymodel, transTrip, depvar="mynet")
-  effectNumber effectName          shortName include fix   test  initialValue
-1 24           transitive triplets transTrip TRUE    FALSE FALSE          0  
-  parm
-1 0   
+  effectNumber effectName                 shortName include fix   test 
+1 24           mynet: transitive triplets transTrip TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
 > # Test returnChangeContributions when running siena directly ----
 > 
 > alg_out <- set_output_saom(returnChangeContributions=TRUE)
@@ -1447,30 +1463,30 @@ attr(,"networkType")
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.4653    0.4968    0.5148    0.5309    0.5467  
-  2. eval reciprocity                               0.3774    0.3620    0.3477    0.3389    0.3303  
-  3. eval transitive triplets                       0.1572    0.1412    0.1376    0.1302    0.1231  
+  1. eval mynet: outdegree (density)                0.4653    0.4968    0.5148    0.5309    0.5467  
+  2. eval mynet: reciprocity                        0.3774    0.3620    0.3477    0.3389    0.3303  
+  3. eval mynet: transitive triplets                0.1572    0.1412    0.1376    0.1302    0.1231  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.5463    0.5566    0.5635    0.5528    0.5652  
-  2. eval reciprocity                               0.3305    0.3243    0.3182    0.3177    0.3153  
-  3. eval transitive triplets                       0.1231    0.1190    0.1183    0.1295    0.1194  
+  1. eval mynet: outdegree (density)                0.5463    0.5566    0.5635    0.5528    0.5652  
+  2. eval mynet: reciprocity                        0.3305    0.3243    0.3182    0.3177    0.3153  
+  3. eval mynet: transitive triplets                0.1231    0.1190    0.1183    0.1295    0.1194  
 
 
 
 Period 2:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.5416    0.5483    0.5569    0.5573    0.5660  
-  2. eval reciprocity                               0.3102    0.3113    0.3115    0.3127    0.3060  
-  3. eval transitive triplets                       0.1483    0.1404    0.1316    0.1299    0.1280  
+  1. eval mynet: outdegree (density)                0.5416    0.5483    0.5569    0.5573    0.5660  
+  2. eval mynet: reciprocity                        0.3102    0.3113    0.3115    0.3127    0.3060  
+  3. eval mynet: transitive triplets                0.1483    0.1404    0.1316    0.1299    0.1280  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.5600    0.5690    0.5745    0.5756    0.5715  
-  2. eval reciprocity                               0.3090    0.3046    0.3035    0.3055    0.3027  
-  3. eval transitive triplets                       0.1310    0.1264    0.1220    0.1189    0.1258  
+  1. eval mynet: outdegree (density)                0.5600    0.5690    0.5745    0.5756    0.5715  
+  2. eval mynet: reciprocity                        0.3090    0.3046    0.3035    0.3055    0.3027  
+  3. eval mynet: transitive triplets                0.1310    0.1264    0.1220    0.1189    0.1258  
 
 > ### Unconditional Estimation with model rerun
 > mycontrols2 <- sienaAlgorithmCreate(nsub=2, n3=60, cond=FALSE, seed = 84)
@@ -1479,14 +1495,14 @@ If you use this algorithm object, siena07 will create/use an output file Siena.t
 > mydata2 <- make_data_rsiena(mynet2)
 > mymodel2 <- make_specification(mydata2)
 > mymodel2 <- set_effect(mymodel2, list(density, recip, transTies))
-  effectNumber effectName          shortName include fix   test  initialValue
-1 14           outdegree (density) density   TRUE    FALSE FALSE   -0.56039  
-2 17           reciprocity         recip     TRUE    FALSE FALSE    0.00000  
-3 46           transitive ties     transTies TRUE    FALSE FALSE    0.00000  
-  parm
-1 0   
-2 0   
-3 0   
+  effectNumber effectName                  shortName include fix   test 
+1 14           mynet2: outdegree (density) density   TRUE    FALSE FALSE
+2 17           mynet2: reciprocity         recip     TRUE    FALSE FALSE
+3 46           mynet2: transitive ties     transTies TRUE    FALSE FALSE
+  initialValue parm
+1   -0.56039   0   
+2    0.00000   0   
+3    0.00000   0   
 > alg_alg <- set_algorithm_saom(cond=FALSE, seed=84, n3=60, nsub=2)
 > ans2  <- siena(data=mydata2, effects=mymodel2, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg)
@@ -1503,15 +1519,15 @@ If you use this algorithm object, siena07 will create/use an output file Siena.t
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.4121    0.4207    0.4081    0.3986    0.3921  
-  2. eval reciprocity                               0.2259    0.2241    0.2113    0.2093    0.2058  
-  3. eval transitive ties                           0.3621    0.3552    0.3806    0.3922    0.4021  
+  1. eval mynet2: outdegree (density)               0.4121    0.4207    0.4081    0.3986    0.3921  
+  2. eval mynet2: reciprocity                       0.2259    0.2241    0.2113    0.2093    0.2058  
+  3. eval mynet2: transitive ties                   0.3621    0.3552    0.3806    0.3922    0.4021  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.3987    0.3832    0.3991    0.3891    0.3750  
-  2. eval reciprocity                               0.2057    0.1974    0.1964    0.1936    0.1906  
-  3. eval transitive ties                           0.3956    0.4194    0.4045    0.4173    0.4344  
+  1. eval mynet2: outdegree (density)               0.3987    0.3832    0.3991    0.3891    0.3750  
+  2. eval mynet2: reciprocity                       0.2057    0.1974    0.1964    0.1936    0.1906  
+  3. eval mynet2: transitive ties                   0.3956    0.4194    0.4045    0.4173    0.4344  
 
 > ### Don't use ans but previously estimated coefficients ----
 > RIDynamics3 <- interpret_size_dynamics(data=mydata2, 
@@ -1529,15 +1545,15 @@ Period 1:
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.4121    0.4207    0.4081    0.3986    0.3921  
-  2. eval reciprocity                               0.2259    0.2241    0.2113    0.2093    0.2058  
-  3. eval transitive ties                           0.3621    0.3552    0.3806    0.3922    0.4021  
+  1. eval mynet2: outdegree (density)               0.4121    0.4207    0.4081    0.3986    0.3921  
+  2. eval mynet2: reciprocity                       0.2259    0.2241    0.2113    0.2093    0.2058  
+  3. eval mynet2: transitive ties                   0.3621    0.3552    0.3806    0.3922    0.4021  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.3987    0.3832    0.3991    0.3891    0.3750  
-  2. eval reciprocity                               0.2057    0.1974    0.1964    0.1936    0.1906  
-  3. eval transitive ties                           0.3956    0.4194    0.4045    0.4173    0.4344  
+  1. eval mynet2: outdegree (density)               0.3987    0.3832    0.3991    0.3891    0.3750  
+  2. eval mynet2: reciprocity                       0.2057    0.1974    0.1964    0.1936    0.1906  
+  3. eval mynet2: transitive ties                   0.3956    0.4194    0.4045    0.4173    0.4344  
 
 > ## Conditional Estimation ----
 > alg_alg <- set_algorithm_saom(cond=TRUE, condvarno=1, seed=4242, n3=60, nsub=2)
@@ -1556,15 +1572,15 @@ Period 1:
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.4134    0.4059    0.4030    0.3946    0.4026  
-  2. eval reciprocity                               0.2421    0.2330    0.2234    0.2155    0.1993  
-  3. eval transitive ties                           0.3445    0.3611    0.3736    0.3899    0.3981  
+  1. eval mynet2: outdegree (density)               0.4134    0.4059    0.4030    0.3946    0.4026  
+  2. eval mynet2: reciprocity                       0.2421    0.2330    0.2234    0.2155    0.1993  
+  3. eval mynet2: transitive ties                   0.3445    0.3611    0.3736    0.3899    0.3981  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.3764    0.3907    0.3774    0.3711    0.3761  
-  2. eval reciprocity                               0.2053    0.1978    0.1957    0.1941    0.1976  
-  3. eval transitive ties                           0.4183    0.4115    0.4269    0.4348    0.4263  
+  1. eval mynet2: outdegree (density)               0.3764    0.3907    0.3774    0.3711    0.3761  
+  2. eval mynet2: reciprocity                       0.2053    0.1978    0.1957    0.1941    0.1976  
+  3. eval mynet2: transitive ties                   0.4183    0.4115    0.4269    0.4348    0.4263  
 
 > ##test23
 > ## Test interpret_size_dynamics with behavior variable ----
@@ -1573,16 +1589,16 @@ Period 1:
 > mydata3 <- make_data_rsiena(mynet3, mybeh)
 > mymodel3 <- make_specification(mydata3)
 > mymodel3 <- set_effect(mymodel3, list(density, recip, transTies, transTrip))
-  effectNumber effectName          shortName include fix   test  initialValue
-1 16           outdegree (density) density   TRUE    FALSE FALSE    -1.4677  
-2 19           reciprocity         recip     TRUE    FALSE FALSE     0.0000  
-3 25           transitive triplets transTrip TRUE    FALSE FALSE     0.0000  
-4 48           transitive ties     transTies TRUE    FALSE FALSE     0.0000  
-  parm
-1 0   
-2 0   
-3 0   
-4 0   
+  effectNumber effectName                  shortName include fix   test 
+1 16           mynet3: outdegree (density) density   TRUE    FALSE FALSE
+2 19           mynet3: reciprocity         recip     TRUE    FALSE FALSE
+3 25           mynet3: transitive triplets transTrip TRUE    FALSE FALSE
+4 48           mynet3: transitive ties     transTies TRUE    FALSE FALSE
+  initialValue parm
+1    -1.4677   0   
+2     0.0000   0   
+3     0.0000   0   
+4     0.0000   0   
 > print('test23')
 [1] "test23"
 > alg_out <- set_output_saom(returnChangeContributions=TRUE)
@@ -1616,26 +1632,26 @@ Period 1:
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval mybeh linear shape                        0.5173    0.5310    0.5307    0.5376    0.5346  
-  2. eval mybeh quadratic shape                     0.4827    0.4690    0.4693    0.4624    0.4654  
+  1. eval mybeh: linear shape                       0.5173    0.5310    0.5307    0.5376    0.5346  
+  2. eval mybeh: quadratic shape                    0.4827    0.4690    0.4693    0.4624    0.4654  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval mybeh linear shape                        0.5435    0.5361    0.5501    0.5483    0.5381  
-  2. eval mybeh quadratic shape                     0.4565    0.4639    0.4499    0.4517    0.4619  
+  1. eval mybeh: linear shape                       0.5435    0.5361    0.5501    0.5483    0.5381  
+  2. eval mybeh: quadratic shape                    0.4565    0.4639    0.4499    0.4517    0.4619  
 
 
 
 Period 2:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval mybeh linear shape                        0.5411    0.5302    0.5425    0.5279    0.5484  
-  2. eval mybeh quadratic shape                     0.4589    0.4698    0.4575    0.4721    0.4516  
+  1. eval mybeh: linear shape                       0.5411    0.5302    0.5425    0.5279    0.5484  
+  2. eval mybeh: quadratic shape                    0.4589    0.4698    0.4575    0.4721    0.4516  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval mybeh linear shape                        0.5465    0.5373    0.5509    0.5386    0.5431  
-  2. eval mybeh quadratic shape                     0.4535    0.4627    0.4491    0.4614    0.4569  
+  1. eval mybeh: linear shape                       0.5465    0.5373    0.5509    0.5386    0.5431  
+  2. eval mybeh: quadratic shape                    0.4535    0.4627    0.4491    0.4614    0.4569  
 
 > net_steps <- Filter(function(ministep) getDepvarName(ministep)  == "mynet3", 
 +      ans4$changeContributions[[1]][[1]][[1]]) 
@@ -1653,48 +1669,48 @@ Period 2:
 Period 1:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.4615    0.5097    0.5230    0.5388    0.5582  
-  2. eval reciprocity                               0.3205    0.2887    0.2818    0.2765    0.2665  
-  3. eval transitive triplets                       0.0784    0.0739    0.0717    0.0698    0.0667  
-  4. eval transitive ties                           0.1396    0.1278    0.1235    0.1149    0.1086  
+  1. eval mynet3: outdegree (density)               0.4615    0.5097    0.5230    0.5388    0.5582  
+  2. eval mynet3: reciprocity                       0.3205    0.2887    0.2818    0.2765    0.2665  
+  3. eval mynet3: transitive triplets               0.0784    0.0739    0.0717    0.0698    0.0667  
+  4. eval mynet3: transitive ties                   0.1396    0.1278    0.1235    0.1149    0.1086  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.5585    0.5665    0.5592    0.5810    0.5753  
-  2. eval reciprocity                               0.2627    0.2573    0.2618    0.2449    0.2491  
-  3. eval transitive triplets                       0.0677    0.0676    0.0710    0.0705    0.0738  
-  4. eval transitive ties                           0.1111    0.1086    0.1080    0.1036    0.1018  
+  1. eval mynet3: outdegree (density)               0.5585    0.5665    0.5592    0.5810    0.5753  
+  2. eval mynet3: reciprocity                       0.2627    0.2573    0.2618    0.2449    0.2491  
+  3. eval mynet3: transitive triplets               0.0677    0.0676    0.0710    0.0705    0.0738  
+  4. eval mynet3: transitive ties                   0.1111    0.1086    0.1080    0.1036    0.1018  
 
 
 
 Period 2:
                                                     int 1     int 2     int 3     int 4     int 5     
  
-  1. eval outdegree (density)                       0.5144    0.5448    0.5465    0.5537    0.5609  
-  2. eval reciprocity                               0.2793    0.2627    0.2706    0.2623    0.2645  
-  3. eval transitive triplets                       0.0815    0.0760    0.0722    0.0740    0.0712  
-  4. eval transitive ties                           0.1248    0.1165    0.1107    0.1100    0.1034  
+  1. eval mynet3: outdegree (density)               0.5144    0.5448    0.5465    0.5537    0.5609  
+  2. eval mynet3: reciprocity                       0.2793    0.2627    0.2706    0.2623    0.2645  
+  3. eval mynet3: transitive triplets               0.0815    0.0760    0.0722    0.0740    0.0712  
+  4. eval mynet3: transitive ties                   0.1248    0.1165    0.1107    0.1100    0.1034  
 
                                                     int 6     int 7     int 8     int 9     int 10    
  
-  1. eval outdegree (density)                       0.5679    0.5806    0.5724    0.5718    0.5739  
-  2. eval reciprocity                               0.2561    0.2561    0.2531    0.2509    0.2506  
-  3. eval transitive triplets                       0.0721    0.0677    0.0727    0.0740    0.0745  
-  4. eval transitive ties                           0.1039    0.0955    0.1018    0.1033    0.1011  
+  1. eval mynet3: outdegree (density)               0.5679    0.5806    0.5724    0.5718    0.5739  
+  2. eval mynet3: reciprocity                       0.2561    0.2561    0.2531    0.2509    0.2506  
+  3. eval mynet3: transitive triplets               0.0721    0.0677    0.0727    0.0740    0.0745  
+  4. eval mynet3: transitive ties                   0.1039    0.0955    0.1018    0.1033    0.1011  
 
 > ##test24
 > mynet1 <- as_dependent_rsiena(array(c(tmp3,tmp4),dim=c(32,32,2)))
 > mydata <- make_data_rsiena(mynet1)
 > myeff<- make_specification(mydata)
 > myeff <- set_effect(myeff, list(recip, inPop, outAct))
-  effectNumber effectName            shortName include fix   test  initialValue
-1  17          reciprocity           recip     TRUE    FALSE FALSE          0  
-2  80          indegree - popularity inPop     TRUE    FALSE FALSE          0  
-3 126          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
-  parm
-1 0   
-2 0   
-3 0   
+  effectNumber effectName                    shortName include fix   test 
+1  17          mynet1: reciprocity           recip     TRUE    FALSE FALSE
+2  80          mynet1: indegree - popularity inPop     TRUE    FALSE FALSE
+3 126          mynet1: outdegree - activity  outAct    TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
+2          0   0   
+3          0   0   
 > thv <- matrix(NA, 10, 5)
 > thv[,1] <- 3 +0.1*(1:10)
 > thv[,2] <- c(-2, -2.4, -2.3, -2.5, -2 + (1:6)*0.15)
@@ -1709,13 +1725,13 @@ Period 2:
 +               control_algo=myalg, batch=TRUE, silent=TRUE))
 Parameter values used for simulations
 
-                                      Mean      Standard      
-                                        value   Deviation     
-  1. rate basic rate parameter mynet1  3.910  ( 0.2234    )   
-  2. eval outdegree (density)         -1.241  ( 0.3541    )   
-  3. eval reciprocity                  2.000  ( 0.0000    )   
-  4. eval indegree - popularity        0.182  ( 0.0447    )   
-  5. eval outdegree - activity         0.038  ( 0.0447    )   
+                                        Mean      Standard      
+                                          value   Deviation     
+  1. rate basic rate parameter mynet1    3.910  ( 0.2234    )   
+  2. eval mynet1: outdegree (density)   -1.241  ( 0.3541    )   
+  3. eval mynet1: reciprocity            2.000  ( 0.0000    )   
+  4. eval mynet1: indegree - popularity  0.182  ( 0.0447    )   
+  5. eval mynet1: outdegree - activity   0.038  ( 0.0447    )   
 
 Simulated means and standard deviations
   1. Amount of network change                                  81.400    9.891 
@@ -1741,44 +1757,44 @@ Effects documentation written to file effects.html .
 > mydata <- make_data_rsiena(mynet)
 > mymodel <- make_specification(mydata)
 > mymodel <- set_effect(mymodel, list(outAct, inPop), depvar="mynet")
-  effectNumber effectName            shortName include fix   test  initialValue
-1  80          indegree - popularity inPop     TRUE    FALSE FALSE          0  
-2 126          outdegree - activity  outAct    TRUE    FALSE FALSE          0  
-  parm
-1 0   
-2 0   
+  effectNumber effectName                   shortName include fix   test 
+1  80          mynet: indegree - popularity inPop     TRUE    FALSE FALSE
+2 126          mynet: outdegree - activity  outAct    TRUE    FALSE FALSE
+  initialValue parm
+1          0   0   
+2          0   0   
 > alg_alg <- set_algorithm_saom(cond=FALSE, seed=288, n3=50, nsub=1)
 > ans  <- siena(data=mydata, effects=mymodel, batch=TRUE, silent=TRUE,
 +          control_algo=alg_alg)
 > (RI <- interpret_size(ans, data=mydata))
-  effect                       par.            s.e.           p   
-1 outdegree (density)        -2.3235    ***   0.5147        <0.001
-2 reciprocity                 2.4677    ***   0.3294        <0.001
-3 indegree - popularity       0.0718          0.0987        0.47  
-4 outdegree - activity       -0.0313          0.0887        0.72  
+  effect                              par.            s.e.           p   
+1 mynet: outdegree (density)        -2.3235    ***   0.5147        <0.001
+2 mynet: reciprocity                 2.4677    ***   0.3294        <0.001
+3 mynet: indegree - popularity       0.0718          0.0987        0.47  
+4 mynet: outdegree - activity       -0.0313          0.0887        0.72  
 
 Signif. codes:  '.'  p < 0.1; '*' p < 0.05; '**' p < 0.01; '***' p < 0.001. 
 
-****    Dependent variable  mynet                       **** 
+****    Dependent variable  mynet                              **** 
 
  Observation moments:
-                                period 1   overall
+                                       period 1   overall
 
 Semi-standardized parameter estimates:
 
-  1. eval outdegree (density)   -1.0133    -1.0133   
-  2. eval reciprocity            0.5244     0.5244   
-  3. eval indegree - popularity  0.1502     0.1502   
-  4. eval outdegree - activity  -0.0825    -0.0825   
+  1. eval mynet: outdegree (density)   -1.0133    -1.0133   
+  2. eval mynet: reciprocity            0.5244     0.5244   
+  3. eval mynet: indegree - popularity  0.1502     0.1502   
+  4. eval mynet: outdegree - activity  -0.0825    -0.0825   
 
 sigma (average within-ego standard deviation of change statistics):
 
-  1. eval outdegree (density)    0.4361     0.4361   
-  2. eval reciprocity            0.2125     0.2125   
-  3. eval indegree - popularity  2.0910     2.0910   
-  4. eval outdegree - activity   2.6380     2.6380   
+  1. eval mynet: outdegree (density)    0.4361     0.4361   
+  2. eval mynet: reciprocity            0.2125     0.2125   
+  3. eval mynet: indegree - popularity  2.0910     2.0910   
+  4. eval mynet: outdegree - activity   2.6380     2.6380   
 
-R_H ('degree of certainty')     0.2442     0.2442   
+R_H ('degree of certainty')            0.2442     0.2442   
 > ##test27
 > print('test27')
 [1] "test27"
@@ -1803,15 +1819,15 @@ R_H ('degree of certainty')     0.2442     0.2442
 > (myeff <- make_specification(mygroup))
 SDE init parameters:  -0.1292816 0.9785233 0.8320437 1.580063 
 SDE par stand errors: 0.03604445 0.1675669 0.1395666 0.2768361 
-  name     effectName                      include fix   test  initialValue
-1 friend   constant friend rate (period 1) TRUE    FALSE FALSE    4.69604  
-2 friend   constant friend rate (period 3) TRUE    FALSE FALSE    4.32885  
-3 friend   outdegree (density)             TRUE    FALSE FALSE   -1.46770  
-4 friend   reciprocity                     TRUE    FALSE FALSE    0.00000  
-5 sde      scale parameter (period 1)      TRUE    FALSE FALSE    0.83204  
-6 sde      scale parameter (period 3)      TRUE    FALSE FALSE    1.58006  
-7 behavior feedback from behavior          TRUE    FALSE FALSE   -0.12928  
-8 behavior intercept                       TRUE    FALSE FALSE    0.97852  
+  name     effectName                       include fix   test  initialValue
+1 friend   constant friend rate (period 1)  TRUE    FALSE FALSE    4.69604  
+2 friend   constant friend rate (period 3)  TRUE    FALSE FALSE    4.32885  
+3 friend   friend: outdegree (density)      TRUE    FALSE FALSE   -1.46770  
+4 friend   friend: reciprocity              TRUE    FALSE FALSE    0.00000  
+5 sde      scale parameter (period 1)       TRUE    FALSE FALSE    0.83204  
+6 sde      scale parameter (period 3)       TRUE    FALSE FALSE    1.58006  
+7 behavior behavior: feedback from behavior TRUE    FALSE FALSE   -0.12928  
+8 behavior behavior: intercept              TRUE    FALSE FALSE    0.97852  
   parm
 1 0   
 2 0   
@@ -1828,19 +1844,19 @@ SDE init parameters:  -0.1292816 0.9785233 0.8320437 1.580063
 SDE par stand errors: 0.03604445 0.1675669 0.1395666 0.2768361 
 Estimates, standard errors and convergence t-ratios
 
-                                          Estimate   Standard   Convergence 
-                                                       Error      t-ratio   
+                                           Estimate   Standard   Convergence 
+                                                        Error      t-ratio   
 Network Dynamics 
-  1. rate constant friend rate (period 1)  5.7888  ( 8.7616   )   -0.4737   
-  2. rate constant friend rate (period 3)  4.5470  ( 0.8518   )    0.3197   
-  3. eval outdegree (density)             -2.3773  ( 0.2083   )   -0.1139   
-  4. eval reciprocity                      2.8418  ( 0.3964   )   -0.0782   
+  1. rate constant friend rate (period 1)   5.7888  ( 8.7616   )   -0.4737   
+  2. rate constant friend rate (period 3)   4.5470  ( 0.8518   )    0.3197   
+  3. eval friend: outdegree (density)      -2.3773  ( 0.2083   )   -0.1139   
+  4. eval friend: reciprocity               2.8418  ( 0.3964   )   -0.0782   
 
 Continuous Behavior Dynamics
-  5. eval feedback from behavior          -0.1253  ( 0.0430   )    0.1544   
-  6. eval intercept                        0.9550  ( 0.1012   )    0.2548   
-  7. rate scale parameter (period 1)       0.8589  ( 0.0304   )    0.3494   
-  8. rate scale parameter (period 3)       1.6120  ( 0.0611   )    0.2391   
+  5. eval behavior: feedback from behavior -0.1253  ( 0.0430   )    0.1544   
+  6. eval behavior: intercept               0.9550  ( 0.1012   )    0.2548   
+  7. rate scale parameter (period 1)        0.8589  ( 0.0304   )    0.3494   
+  8. rate scale parameter (period 3)        1.6120  ( 0.0611   )    0.2391   
 
 Overall maximum convergence ratio:    1.0965 
 
@@ -1854,4 +1870,4 @@ Total of 307 iteration steps.
 > 
 > proc.time()
    user  system elapsed 
-  19.32    0.50   20.25 
+  41.26    0.96   44.12 

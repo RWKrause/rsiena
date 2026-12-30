@@ -593,25 +593,27 @@ fixUpEffectNames <- function(effects)
         }
         inters
     }
-    ## the name of the interaction of the rows inters: the names of the
-    ## effects joined by " x ", without the variable name after the first
-    interactionName <- function(inters, prefix, twoway, mark)
+    ## the name of the interaction of the rows inters: the variable name,
+    ## the names of the effects joined by " x ", and the type (typeSuffix)
+    interactionName <- function(inters, twoway, mark)
     {
-        tmpnames <- inters$effectName
-        tmpnames[-1] <- sub(prefix, "", tmpnames[-1])
+        prefix <- paste0(inters$name[1], ": ")
+        tmpnames <- dropTypeSuffix(inters$effectName, inters$type)
+        has <- startsWith(tmpnames, prefix)
+        tmpnames[has] <- substring(tmpnames[has], nchar(prefix) + 1)
         tmpname <- paste(tmpnames, collapse = " x ")
         if (mark)
         {
             if (twoway && nchar(tmpname) < 38)
             {
-                tmpname <- paste("int. ", tmpname)
+                tmpname <- paste("int.", tmpname)
             }
             if (!twoway)
             {
                 tmpname <- paste("i3.", tmpname)
             }
         }
-        tmpname
+        paste0(prefix, tmpname, typeSuffix(inters$type[1]))
     }
     ##validate user-specified network interactions
     selected <- selectInteractions("unspInt")
@@ -647,8 +649,7 @@ fixUpEffectNames <- function(effects)
                 {
                     inters <- rbind(inters[egos, ], inters[-egos, ])
                 }
-                interactionName(inters, paste0(inters$name[1], ": "), twoway,
-                    FALSE)
+                interactionName(inters, twoway, FALSE)
             })
         effects[selected, c("effectName", "functionName")] <- unspIntNames
     }
@@ -677,8 +678,7 @@ fixUpEffectNames <- function(effects)
                         stop("invalid continuous interaction specification: ",
                             "only effects with interactionType OK are allowed")
                     }
-                    interactionName(inters, paste0("behavior ", inters$name[1],
-                        " "), y$effect3 == 0, TRUE)
+                    interactionName(inters, y$effect3 == 0, TRUE)
                 })
             effects[selected, c("effectName", "functionName")] <- unspIntNames
         }

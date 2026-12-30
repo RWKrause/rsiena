@@ -60,6 +60,9 @@ sienaTimeTest <- function (x, effects=NULL, excludedEffects=NULL,
 	nWaves <- length(waveNumbers)
 
 	fitEffects <- x$requestedEffects
+	## (the type is added to the names below)
+	fitEffects$effectName <- dropTypeSuffix(fitEffects$effectName,
+		fitEffects$type)
 
 	## There must be more than 2 periods (more than 1 wave)
 	## to do a time test!
@@ -889,6 +892,8 @@ sienaTimeFix <- function(effects, data=NULL, getDocumentation=FALSE)
 			netType=effects$netType[i][1])
 		tmprows <- tmprows[tmprows$shortName==shortName &
 			tmprows$type %in% effects$type[i], ]
+		tmprows$effectName <- paste0(tmprows$effectName,
+			typeSuffix(tmprows$type))
 		tmprows$fix <- fix
 		tmprows$include <- include
 		tmprows$effectNumber <- max(newEffects$effectNumber) +

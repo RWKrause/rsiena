@@ -299,9 +299,16 @@ EvaluateTestStatistic<- function(maxlike, test, redundant, dfra, msf, fra)
 
 ##@theEfNames internal RSiena function getting estimated effect names
 theEfNames <- function(ans){
+	# (the type is added below)
+	ans$requestedEffects$effectName <- dropTypeSuffix(
+		ans$requestedEffects$effectName, ans$requestedEffects$type)
 	if(length(unique(ans$requestedEffects$name)) > 1)
 	{
-		res <- paste(ans$requestedEffects$name, ans$requestedEffects$effectName, sep=': ')
+		# effectName starts with the name of the dependent variable, except
+		# for basic rates and in results of earlier versions
+		res <- ans$requestedEffects$effectName
+		prefix <- paste0(ans$requestedEffects$name, ': ')
+		res <- ifelse(startsWith(res, prefix), res, paste0(prefix, res))
 	}
 	else
 	{

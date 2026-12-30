@@ -42,6 +42,12 @@ createEffects <- function(effectGroup, xName=NULL, yName=NULL, zName = NULL,
 			stop("missing effect name in group ", effectGroup)
 		}
 		effects <- substituteNames(effects, xName, yName, zName)
+		# All names start with "<dependent variable>: ", except those of the
+		# basic rates (and the scale parameters of continuous variables).
+		# The names in allEffects.csv do not contain the dependent variable.
+		prefixed <- !(effects$shortName %in% c("Rate", "scale"))
+		effects$effectName[prefixed] <-
+			paste0(name, ": ", effects$effectName[prefixed])
 		effects$effectGroup <- NULL
 		nn <- nrow(effects)
 		# ignore the endowment field of 'gmm' type effects
@@ -75,6 +81,23 @@ createEffects <- function(effectGroup, xName=NULL, yName=NULL, zName = NULL,
 		effects <- data.frame(name=effectsname, effects, stringsAsFactors=FALSE)
 	}
 	effects
+}
+
+##@typeSuffix DataCreate the end of effectName for the types other than
+## evaluation (and rate), so that each effect has its own name
+typeSuffix <- function(type)
+{
+	ifelse(type %in% c("endow", "creation", "gmm"), paste0(" (", type, ")"), "")
+}
+
+##@dropTypeSuffix DataCreate effectName without the end given by typeSuffix,
+## for where the type is added in another way
+dropTypeSuffix <- function(effectName, type)
+{
+	suffix <- typeSuffix(type)
+	has <- nzchar(suffix) & endsWith(effectName, suffix)
+	ifelse(has, substr(effectName, 1, nchar(effectName) - nchar(suffix)),
+		effectName)
 }
 
 ##@DoubleAttributesChecked utility function for getEffects
@@ -472,11 +495,9 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 			}
 		}
 		if ((nOneModes + nBipartites) > 1) ## add the network name
-		{
+		{	# (createEffects adds it to effectName, always)
 			objEffects$functionName <- paste(varname, ': ',
 				objEffects$functionName, sep = '')
-			objEffects$effectName <- paste(varname, ': ',
-				objEffects$effectName, sep = '')
 		}
 
 		## replace the text for endowment and creation effects
@@ -858,7 +879,7 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 		## set defaults
 		if (!(attr(depvar,'allUpOnly') || attr(depvar, 'allDownOnly')))
 		{
-			objEffects[grepl("linear shape", objEffects$effectName) &
+			objEffects[objEffects$shortName == "linear" &
 				objEffects$type == 'eval',
 				c('include', 'initialValue','untrimmedValue')]  <-
 				list(TRUE, starts$tendency, starts$untrimmed)
@@ -869,23 +890,14 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 		}
 		if (attr(depvar, "range") >= 2)
 		{
-			objEffects[grepl("quadratic shape", objEffects$effectName) &
-				objEffects$type == 'eval' &
-				objEffects$shortName != 'quad_cc' & objEffects$shortName != 'quad_nc','include'] <- TRUE
+			objEffects[objEffects$shortName == "quad" &
+				objEffects$type == 'eval', 'include'] <- TRUE
 			## no starting value for quadratic effect
 		}
 
 		rateEffects[1:observations, 'include'] <- TRUE
 		rateEffects[1:noPeriods, 'initialValue'] <- starts$startRate
 		rateEffects$basicRate[1:observations] <- TRUE
-
-		## alter the text for endowment and creation names
-		objEffects$effectName[objEffects$type == 'endow'] <-
-			sub('behavior', 'dec. beh.',
-				objEffects$effectName[objEffects$type == 'endow'])
-		objEffects$effectName[objEffects$type == 'creation'] <-
-			sub('behavior', 'inc. beh.',
-				objEffects$effectName[objEffects$type == 'creation'])
 
 		list(effects = rbind(rateEffects = rateEffects,
 				objEffects = objEffects), starts=starts)
@@ -1356,11 +1368,9 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 			}
 		}
 		if ((nOneModes + nBipartites) > 1) ## add the network name
-		{
+		{	# (createEffects adds it to effectName, always)
 			objEffects$functionName <- paste(varname, ': ',
 				objEffects$functionName, sep = '')
-			objEffects$effectName <- paste(varname, ': ',
-				objEffects$effectName, sep = '')
 		}
 
 		objEffects$functionName[objEffects$type == 'endow'] <-
@@ -1561,6 +1571,15 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 								zName=covarname,
 								groupName=groupName, group=group,
 								netType=netType, name=name)
+					}
+					if ((nOneModes + nBipartites) > 1) ## add the network name
+					{
+						covBehRateEffects$functionName <-
+							paste0(covBehRateEffects$functionName,
+								" (", names(xx$depvars)[j], ")")
+						covBehRateEffects$effectName <-
+							paste0(covBehRateEffects$effectName,
+								" (", names(xx$depvars)[j], ")")
 					}
 					covRateEffects <- rbind(covRateEffects, covBehRateEffects)
 				}
@@ -2042,6 +2061,14 @@ getEffects <- function(x, nintn = 10, behNintn=4, getDocumentation=FALSE, onePer
 	}
 	effects <- do.call(rbind, effects)
 	effects <- cbind(effects, effectNumber=seq_len(nrow(effects)))
+	## All effects have different names: the unspecified interactions are
+	## numbered, and the type is added if it is not evaluation or rate.
+	unspecified <- which(effects$shortName %in%
+		c("unspInt", "behUnspInt", "contUnspInt"))
+	effects$effectName[unspecified] <- paste(effects$effectName[unspecified],
+		ave(unspecified, effects$name[unspecified], effects$type[unspecified],
+			FUN=seq_along))
+	effects$effectName <- paste0(effects$effectName, typeSuffix(effects$type))
 	cl <- class(effects)
 	if (groupx)
 		class(effects) <- c('sienaGroupEffects','sienaEffects', cl)

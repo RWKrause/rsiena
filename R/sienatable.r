@@ -291,6 +291,8 @@ siena_table <- function(x, type='tex',
 		condvarno <- x$condvarno
 	}
 
+	# (the type is added below, as creation or maintenance)
+	effects$effectName <- dropTypeSuffix(effects$effectName, effects$type)
 	effects$effectName <- fromObjectToText(effects$effectName, type=type)
 	extraType <- effects$type
 	extraType <- vapply(extraType, function(tp){switch(tp,
