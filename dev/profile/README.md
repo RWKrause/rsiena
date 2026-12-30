@@ -3,7 +3,7 @@
 A sampling profiler for the C++ code of RSiena, for the build that users get
 with `install_lto()`: link-time and profile-guided optimization and the AVX2
 paths, plus debug information and without stripping. Results of December
-2026 are in `dev/CHANGES_robert.md`, section 21.
+2026 are in `dev/CHANGES_1.7.0.md`, section 21.
 
 | File | What it does |
 |---|---|

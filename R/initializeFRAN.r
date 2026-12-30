@@ -936,7 +936,7 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 				z$localML <- x$localML
 			}
 
-			## Locality of the effects for localML (branch robert):
+			## Locality of the effects for localML (branch 1.7.0):
 			## 2 local: a tie flip i -> j changes the tie flip probabilities
 			##   of ego k only if k is near i or j (MLSimulation::
 			##   neighbourhoodChange); column local of allEffects;
@@ -945,7 +945,7 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 			##   probabilities of k are then updated from these;
 			## 0 non-local.
 			## (each checked in a test build that compared every update
-			## with the full computation; dev/CHANGES_robert.md 14)
+			## with the full computation; dev/CHANGES_1.7.0.md 14)
 			alterLocalEffects <- c("inPop", "inPopSqrt", "outPop",
 				"outPopSqrt", "reciPop", "inInAss", "inOutAss", "outInAss",
 				"outOutAss", "balance", "inStructEq", "nbrDist2", "sharedPop",

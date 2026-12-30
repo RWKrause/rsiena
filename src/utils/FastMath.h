@@ -8,7 +8,7 @@
  * The Windows (UCRT) std::exp costs about 27 ns per call, and the MinGW
  * std::log uses the x87 instruction fyl2x. fastExp and fastLog are
  * polynomial versions (Cephes) with a maximum relative error of 1-2 ulp
- * (checked against std::exp and std::log, dev/CHANGES_robert.md 16). They are
+ * (checked against std::exp and std::log, dev/CHANGES_1.7.0.md 16). They are
  * not bit-identical to std::exp and std::log. Results agree to the last bits
  * except where a random decision falls exactly on a probability boundary.
  *

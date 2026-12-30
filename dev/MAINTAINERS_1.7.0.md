@@ -1,18 +1,18 @@
-# Notes for the RSiena maintainers (branch `robert`, December 2026)
+# Notes for the RSiena maintainers (branch `1.7.0`, December 2026)
 
-These are the points from the review of branch `robert` that need a decision
+These are the points from the review of branch `1.7.0` that need a decision
 of the maintainers: questions about the model, effect definitions that do not
 agree with the manual, and TODO notes in the code that I could not resolve
 without knowing what was intended. Everything that could be fixed without
 such a decision is fixed in the branch (see `NEWS.md` and
-`dev/CHANGES_robert.md`).
+`dev/CHANGES_1.7.0.md`).
 
-Corrections of effects that change results are kept apart: branch `robert`
+Corrections of effects that change results are kept apart: branch `1.7.0`
 (version 1.7.0) does not have them; branch `1.7.2` is 1.7.0 plus one commit
 with these corrections, their tests and their NEWS entries, so that they can
 be checked separately.
 
-Each point gives where it is (file and line in branch `robert` as of
+Each point gives where it is (file and line in branch `1.7.0` as of
 10 December 2026), the exact text of the note if there is one, what the code
 does, what I found and how I checked it, and a suggestion. "Checked" means run
 against the package built from this branch; the R code to repeat the main
@@ -596,7 +596,7 @@ statistics, which I did not trace further.
 
 No test and no example of the package uses a settings model, and the
 following were broken without anyone noticing. They are fixed in branch
-`robert`, with `tests/data_setup.R`:
+`1.7.0`, with `tests/data_setup.R`:
 
 - `getEffects()` (and `make_specification()`) stopped for every data set
   with settings, since version 1.3.12 (October 2022):
@@ -655,7 +655,7 @@ needs your decision and a NEWS entry.
 
 ## 5. How to repeat the main checks
 
-Built from branch `robert`; internal functions with `RSiena:::`.
+Built from branch `1.7.0`; internal functions with `RSiena:::`.
 
 ```r
 library(RSiena)
@@ -767,7 +767,7 @@ blocks that were safe to judge (in `NetworkVariable.cpp`,
 already removed (see NEWS).
 
 **Question.** Can these be removed? If a block should stay, a line saying
-why would help the next reader. Lines are those of branch `robert` on 10
+why would help the next reader. Lines are those of branch `1.7.0` on 10
 December 2026.
 
 **Blocks of 3 or more lines** (47 blocks, 212 lines):

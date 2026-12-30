@@ -1,4 +1,4 @@
-# Changes on branch `robert` against RSiena 1.6.14
+# Changes on branch `1.7.0` against RSiena 1.6.14
 
 Base: commit `2c36ea4` (RSiena 1.6.14, "Merge pull request #155"); for the
 Bayesian code, multiSiena 1.2.40.
@@ -6,7 +6,7 @@ Bayesian code, multiSiena 1.2.40.
 This document lists what is different from the base, grouped by where the
 change is and what it does. For each change it gives the place (file,
 function, line), the reason, the effect on results and how it was checked.
-Line numbers are those of the current files. `dev/STATE_robert.md` is the
+Line numbers are those of the current files. `dev/STATE_1.7.0.md` is the
 short overview of the same changes.
 
 Version: 1.7.0. Sections 1 to 13 were first submitted as version 1.7,
@@ -27,7 +27,7 @@ Contents
 10. Benchmarks
 11. Development tools in `dev/verify`
 12. Potential bugs (found, not changed)
-13. Upstream branches merged into `robert`
+13. Upstream branches merged into `1.7.0`
 
 Later sections (14 to 27) follow in the order of the work; for maximum
 likelihood: 14 (localML), 26 (correction of the sampler, changes results), 27
@@ -666,7 +666,7 @@ and 4 of 5 `effects_identity.R` groups identical).
   `extract_posteriorMeans`, `test_parameter`, `simulate`, ADS, `prevBayes`,
   `multi_glue` and `multiGOF` handle it.
 
-### 7.6 Bugs fixed (numbered as the potential bugs, section 12, and in `dev/STATE_robert.md`)
+### 7.6 Bugs fixed (numbered as the potential bugs, section 12, and in `dev/STATE_1.7.0.md`)
 | # | what was wrong | fix |
 |---|---|---|
 | 10 | `prevBayes` stopped ("object 'endPhase1' not found") | computed for both branches; crash only |
@@ -979,7 +979,7 @@ uses; the change of s_i comes from the C++ actor statistics (data whose
 second observation is the first with and without the tie i→j), or for
 behaviour from the manual's formula, first checked against the C++
 statistic. Controls (density, transTrip, inPop) agree on all toggles. Every
-listed bug prints "BUG REPRODUCED". `dev/STATE_robert.md` section 8 explains
+listed bug prints "BUG REPRODUCED". `dev/STATE_1.7.0.md` section 8 explains
 the output.
 
 ---
@@ -989,7 +989,7 @@ the output.
 These are in the original code. They are not changed, because fixing them
 changes results; they are for the maintainers. "Contribution" is what the
 simulation uses for a change, s_i the effect as the manual defines it. The
-numbers are kept stable (`bugs_repro.R` and `dev/STATE_robert.md` use
+numbers are kept stable (`bugs_repro.R` and `dev/STATE_1.7.0.md` use
 them); the bugs that were fixed are in sections 4, 6.3 and 7.6.
 
 ### A. Clear bugs (the code does not do what its statistic and the manual say)
@@ -1087,12 +1087,12 @@ cycle3 counts each cycle once).
 
 ---
 
-## 13. Upstream branches merged into `robert`
+## 13. Upstream branches merged into `1.7.0`
 
 All branches of `stocnet/rsiena` (remote `upstream`) and `RWKrause/rsiena`
-(`origin`) were compared with `robert`, so that merging `robert` back
-needs no further merges of these branches. A backup of `robert` before
-the merges is the local branch `robert-before-upstream-merges`.
+(`origin`) were compared with `1.7.0`, so that merging `1.7.0` back
+needs no further merges of these branches. A backup of `1.7.0` before
+the merges is the local branch `1.7.0-before-upstream-merges`.
 
 ### 13.1 `upstream/develop` (RSiena 1.6.15, merge `db4bdd9`)
 
@@ -1107,7 +1107,7 @@ the merges is the local branch `robert-before-upstream-merges`.
 - Results: the s50 estimate is identical to before the merge; the tests
   `set_effect.R` and `varcovar.R` pass.
 
-### 13.1a Released RSiena 1.6.15 (tag `v1.6.15`; merge `2ea652f` on `robert`, `9dd5bc3` on `1.7.2`)
+### 13.1a Released RSiena 1.6.15 (tag `v1.6.15`; merge `2ea652f` on `1.7.0`, `9dd5bc3` on `1.7.2`)
 
 `develop` received more commits before 1.6.15 was released (10 December
 2026): `combi_sienaFit()`, `write_result(fileName = "")` to the console,
@@ -1180,7 +1180,7 @@ Effect checker (11.1) on all 1433 evaluation effects: see 13.4.
 | `upstream/lessLocal` | its commits are all in `lessLocal-pr` |
 | `origin/patch-1` | 2024 reformatting of `sienaprint.r`, superseded |
 | `origin/tidymodels` | 2021 unfinished `tidy()` stub with tibble / generics dependencies |
-| `gh-pages`, `extract-contributions`, `nynke`, `temp-patch`, dependabot branches | nothing that `robert` does not have |
+| `gh-pages`, `extract-contributions`, `nynke`, `temp-patch`, dependabot branches | nothing that `1.7.0` does not have |
 
 Points found in a trial merge of `sienaMargins` (undone), for its later
 merge:
@@ -1837,7 +1837,7 @@ actor, while `deletePermute()` does delete such pairs. Detailed balance did not
 hold and the simulated chains were too short, for every number of steps. The
 condition is removed. The error is older than this branch (it is in 1.4.13 and
 1.6.14); how it came about and the questions for the maintainers are in
-`dev/MAINTAINERS_robert.md`, section 16.
+`dev/MAINTAINERS_1.7.0.md`, section 16.
 
 **Effect on results:** all ML and `multi_siena()` results for networks change,
 also those with only basic rates. The method of moments is not affected.

@@ -291,7 +291,7 @@ ltoTrain <- function(tlib)
 
 ##@ltoTraining Utilities the estimations run for profile-guided optimization
 ## Run in a separate R with the instrumented RSiena attached. Uses other
-## effects and seeds than the timings in dev/CHANGES_robert.md 21.
+## effects and seeds than the timings in dev/CHANGES_1.7.0.md 21.
 ltoTraining <- function()
 {
 	old <- setwd(tempdir())

@@ -1,5 +1,5 @@
 ## Statistical comparison of multi_siena versions (results cannot be
-## bit-identical to multiSiena 1.2.40, see CHANGES_robert.md step 25).
+## bit-identical to multiSiena 1.2.40, see CHANGES_1.7.0.md step 25).
 ## Model B of multi_baseline.R with longer chains, for several seeds;
 ## saves posterior means and standard deviations of mu, eta and Sigma.
 ##

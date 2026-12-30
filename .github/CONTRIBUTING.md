@@ -175,7 +175,7 @@ Give each colored part a heading, so that it can be read without color.
 ### Speed: ideas that were tried and did not help
 
 Before you work on the speed of the simulation, read these results in
-[dev/CHANGES_robert.md](../dev/CHANGES_robert.md). Each idea was implemented, checked and measured,
+[dev/CHANGES_1.7.0.md](../dev/CHANGES_1.7.0.md). Each idea was implemented, checked and measured,
 and then removed because the gain was too small for the code it needs.
 
 - A cache of the chain likelihood for `multi_siena` and ML (section 15.1):

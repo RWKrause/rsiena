@@ -124,7 +124,7 @@ index 91f980f..e0077b6 100644
 +// kind of interaction2" (kinds: - none, cov covariate, beh behavior, net
 +// network, dyad dyadic covariate). Established with RSIENA_FASTPATH=probe
 +// on several data sets and checked with RSIENA_FASTPATH=check (see
-+// dev/CHANGES_robert.md); effects not listed are computed for all alters.
++// dev/CHANGES_1.7.0.md); effects not listed are computed for all alters.
 +int tableClass(const string & key)
 +{
 +	static const std::unordered_map<string, int> table = {

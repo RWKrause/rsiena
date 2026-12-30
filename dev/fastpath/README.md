@@ -1,7 +1,7 @@
 # Fast paths by contribution class: tried, identical results, not worth it
 
 Summary: do not implement this again expecting a large gain. Full details
-are in `dev/CHANGES_robert.md`, section 18 (RSiena 1.7.0, December 2026).
+are in `dev/CHANGES_1.7.0.md`, section 18 (RSiena 1.7.0, December 2026).
 
 ## The idea
 

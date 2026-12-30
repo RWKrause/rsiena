@@ -1,4 +1,4 @@
-## Speed of RSiena 1.6.14 and 1.7.0 on the same models (dev/CHANGES_robert.md
+## Speed of RSiena 1.6.14 and 1.7.0 on the same models (dev/CHANGES_1.7.0.md
 ## section 22). Uses only functions that are in both versions; multi_siena is
 ## taken from multiSiena if that is installed in one of the libraries (for
 ## 1.6.14: multiSiena 1.2.40).
