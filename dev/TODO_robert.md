@@ -40,6 +40,16 @@ endowment, creation; manual and NEWS updated; `tests/squared_degree_effects.R`
 checks targets and change contributions against R. New effects, no change of
 existing results: could also go to `robert`.
 
+## 0d. Zero-degree rate effects: done 2026-12-29 (uncommitted, on 1.7.2)
+
+`outIsoRate`, `inIsoRate`, `isoRate` for network and behavior rates; manual,
+NEWS, `tests/isolate_rate_effects.R`. No change of existing results.
+Open: `EpochSimulation::runStep` updates the rate scores after the ministep,
+so the method of moments scores of `outRate`, `outRateInv`, `outRateLog`,
+`recipRate` etc. use the degree after the change; their mean is not 0 (s50,
+2000 simulations: 0.2 SD for the outdegree effects, -1.9 SD for `recipRate`).
+The new effects use the degrees before the change. See MAINTAINERS, section 18.
+
 ## 1. Bayesian estimation for a single group
 
 Now `multi_siena()` stops with "needs data for two or more groups" when the

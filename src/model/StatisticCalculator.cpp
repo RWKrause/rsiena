@@ -1457,6 +1457,22 @@ void StatisticCalculator::calculateNetworkRateStatistics(
 						log(pOneModeNetwork->reciprocalDegree(iter.ego()) + 1) *
 						iter.value();
 				}
+				else if (effectName == "outIsoRate")
+				{
+					statistic += (pStructural->outDegree(iter.ego()) == 0) *
+						iter.value();
+				}
+				else if (effectName == "inIsoRate")
+				{
+					statistic += (pStructural->inDegree(iter.ego()) == 0) *
+						iter.value();
+				}
+				else if (effectName == "isoRate")
+				{
+					statistic += (pStructural->outDegree(iter.ego()) == 0 &&
+						pStructural->inDegree(iter.ego()) == 0) *
+						iter.value();
+				}
 				else
 				{
 					throw domain_error("Unexpected rate effect " + effectName);
@@ -1678,6 +1694,22 @@ void StatisticCalculator::calculateBehaviorRateStatistics(
 						(OneModeNetwork *) pStructural;
 					statistic +=
 						log(pOneModeNetwork->reciprocalDegree(i) + 1) *
+						difference[i];
+				}
+				else if (effectName == "outIsoRate")
+				{
+					statistic += (pStructural->outDegree(i) == 0) *
+						difference[i];
+				}
+				else if (effectName == "inIsoRate")
+				{
+					statistic += (pStructural->inDegree(i) == 0) *
+						difference[i];
+				}
+				else if (effectName == "isoRate")
+				{
+					statistic += (pStructural->outDegree(i) == 0 &&
+						pStructural->inDegree(i) == 0) *
 						difference[i];
 				}
 				else

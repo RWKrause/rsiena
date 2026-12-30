@@ -32,7 +32,10 @@ enum StructuralRateEffectType
 	INVERSE_IN_DEGREE_RATE,
 	LOG_IN_DEGREE_RATE,
 	INVERSE_RECIPROCAL_DEGREE_RATE,
-	LOG_RECIPROCAL_DEGREE_RATE
+	LOG_RECIPROCAL_DEGREE_RATE,
+	OUT_ISOLATE_RATE,
+	IN_ISOLATE_RATE,
+	ISOLATE_RATE
 };
 
 
@@ -51,7 +54,8 @@ class EffectValueTable;
 /**
  * Encapsulates the information necessary for calculating the contributions
  * of a structural rate effect. This includes the effect type (out-degree,
- * in-degree, reciprocal degree, and inverse out-degree), the network variable
+ * in-degree, reciprocal degree, their inverses and logarithms, and indicators
+ * of zero degrees), the network variable
  * the effect depends on (i.e. the variable used to access the degrees
  * of actors), and the statistical parameter of the effect.
  */
@@ -68,6 +72,8 @@ public:
 	double parameter() const;
 
 private:
+	int isolateIndicator(int i) const;
+
 	// The network variable this effect depends on
 	const NetworkVariable * lpVariable;
 

@@ -15138,6 +15138,21 @@ reciprocated degrees.
  \[ \exp\big(\alpha_h \, \ln(x_{i(r)} +1)\big) \,=\,
                  \big(x_{i(r)} +1\big)^{\alpha_h} \ . \]
 
+ \item zero outdegree effect  \texttt{(outIsoRate)} \\
+ This effect multiplies the factor $\lambda^{\rm net}_{i3}$ by
+ $\exp(\alpha_h)$ for actors with outdegree 0, i.e., by
+ \[ \exp\big(\alpha_h \, I\{x_{i+} = 0\}\big) \ , \]
+ where $I\{A\}$ is 1 if $A$ is true and 0 otherwise.
+ \item zero indegree effect  \texttt{(inIsoRate)} \\
+ This effect multiplies the factor $\lambda^{\rm net}_{i3}$ by
+ \[ \exp\big(\alpha_h \, I\{x_{+i} = 0\}\big) \ . \]
+ Not for two-mode networks.
+ \item isolate effect  \texttt{(isoRate)} \\
+ This effect multiplies the factor $\lambda^{\rm net}_{i3}$ by
+ \[ \exp\big(\alpha_h \, I\{x_{i+} = x_{+i} = 0\}\big) \ . \]
+ Not for two-mode networks. For non-directed networks this is the only
+ one of these three effects, and it refers to actors with degree 0.
+
  The exponential link function and logarithmic transformation collaborate
  to produce direct proportionality to (outdegree + 1) or (indegree + 1),
  respectively, in case the parameter is $\alpha_h=1$.
@@ -16740,6 +16755,16 @@ is a factor
 if the associated parameter is denoted $\alpha_h$ for some $h$,
 and similarly for the contributions of the in-degrees and the
 reciprocated degrees.
+
+There are also effects of having a zero outdegree \texttt{(outIsoRate)},
+a zero indegree \texttt{(inIsoRate)}, or both \texttt{(isoRate)},
+contributing the respective factors
+ \[ \exp\big(\alpha_h \, I\{x_{i+} = 0\}\big)\,, \phantom{ab}
+    \exp\big(\alpha_h \, I\{x_{+i} = 0\}\big)\,, \phantom{ab}
+    \exp\big(\alpha_h \, I\{x_{i+} = x_{+i} = 0\}\big)\,, \]
+where $I\{A\}$ is 1 if $A$ is true and 0 otherwise.
+For two-mode networks only \texttt{outIsoRate} is available, and
+for non-directed networks only \texttt{isoRate}.
 
  \item The dependence on actor covariates or behavioral variables
  \texttt{(RateX)} with values $v_{hi}$ multiplies the rate by a factor

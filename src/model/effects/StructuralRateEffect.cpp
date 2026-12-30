@@ -86,6 +86,11 @@ double StructuralRateEffect::value(int i) const
 		case LOG_RECIPROCAL_DEGREE_RATE:
 			return this->lpTable->value(
 				(((OneModeNetwork *) pNetwork)->reciprocalDegree(i)));
+
+		case OUT_ISOLATE_RATE:
+		case IN_ISOLATE_RATE:
+		case ISOLATE_RATE:
+			return this->lpTable->value(this->isolateIndicator(i));
 	}
 
 	throw std::logic_error("Unexpected structural rate effect type");
@@ -123,9 +128,34 @@ double StructuralRateEffect::statistic(int i) const
 		case LOG_RECIPROCAL_DEGREE_RATE:
 			return logarithmer(
 				((OneModeNetwork *) pNetwork)->reciprocalDegree(i));
+		case OUT_ISOLATE_RATE:
+		case IN_ISOLATE_RATE:
+		case ISOLATE_RATE:
+			return this->isolateIndicator(i);
 	}
 
 	throw std::logic_error("Unexpected structural rate effect type");
+}
+
+/**
+ * Returns 1 if the given actor has outdegree 0 (OUT_ISOLATE_RATE), indegree 0
+ * (IN_ISOLATE_RATE), or both (ISOLATE_RATE), and 0 otherwise.
+ */
+int StructuralRateEffect::isolateIndicator(int i) const
+{
+	const Network * pNetwork = this->lpVariable->pNetwork();
+
+	switch (this->ltype)
+	{
+		case OUT_ISOLATE_RATE:
+			return pNetwork->outDegree(i) == 0;
+		case IN_ISOLATE_RATE:
+			return pNetwork->inDegree(i) == 0;
+		case ISOLATE_RATE:
+			return pNetwork->outDegree(i) == 0 && pNetwork->inDegree(i) == 0;
+		default:
+			throw std::logic_error("Not an isolate rate effect");
+	}
 }
 
 /**

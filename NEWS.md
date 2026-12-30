@@ -3,6 +3,17 @@
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change
 results, kept apart so that they can be checked separately.
 
+## Maximum likelihood
+
+  * **Bug correction, changes results:** in maximum likelihood estimation
+    (`maxlike = TRUE`) and `multi_siena()` the Metropolis-Hastings steps deleted
+    canceling pairs of ministeps that they never inserted (directly before a
+    ministep of the same actor). The simulated chains were too short, which
+    affected mostly the rate parameters. The error was also in RSiena 1.4.13
+    and 1.6.14. The method of moments is not affected. Test against the exact
+    likelihood of a small network in `tests/ml_exact_likelihood.R`; details in
+    `dev/MAINTAINERS_robert.md`, section 17.
+
 ## Effects
 
   * New network effects with squared centered degrees: `outAct2`, `inAct2`,
@@ -15,6 +26,11 @@ results, kept apart so that they can be checked separately.
     s_i = z_i (degree_i - d)^2, with the degree centered by its average over
     all waves; also for endowment and creation functions.
     Test in `tests/squared_degree_effects.R`.
+  * New binary rate effects for actors with zero degrees: `outIsoRate`
+    (outdegree 0), `inIsoRate` (indegree 0) and `isoRate` (both 0), for
+    network and behavior variables. For two-mode networks only `outIsoRate`,
+    for symmetric networks only `isoRate` (degree 0). Also for maximum
+    likelihood estimation. Test in `tests/isolate_rate_effects.R`.
 
 ## Functionality
 

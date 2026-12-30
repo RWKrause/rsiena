@@ -378,6 +378,39 @@ namespace siena
 					this->llogreciprocalDegreeScores[pVariable] = 0;
 					this->llogreciprocalDegreeSumTerm[pVariable] = 0;
 				}
+				else if (effectName == "outIsoRate" ||
+					effectName == "inIsoRate" || effectName == "isoRate")
+				{
+					StructuralRateEffectType type = ISOLATE_RATE;
+					if (effectName == "outIsoRate")
+					{
+						type = OUT_ISOLATE_RATE;
+					}
+					else if (effectName == "inIsoRate")
+					{
+						type = IN_ISOLATE_RATE;
+					}
+
+					if (type == ISOLATE_RATE && !pVariable->oneModeNetwork())
+					{
+						throw std::invalid_argument(
+							"One-mode network variable expected");
+					}
+
+					if (this->lpActorSet != (type == IN_ISOLATE_RATE ?
+							pVariable->pReceivers() : pVariable->pSenders()))
+					{
+						throw std::invalid_argument("Mismatch of actor sets");
+					}
+
+					this->lstructuralRateEffects.push_back(
+						new StructuralRateEffect(pVariable, type, parameter));
+					IsolateRateScore isolateScore;
+					isolateScore.pNetworkVariable = pVariable;
+					isolateScore.effectName = effectName;
+					isolateScore.pEffect = this->lstructuralRateEffects.back();
+					this->lisolateRateScores.push_back(isolateScore);
+				}
 				else
 				{
 					throw domain_error("Unexpected rate effect " + effectName);
@@ -1218,6 +1251,16 @@ namespace siena
 			iter->second -= this->llogreciprocalDegreeSumTerm[iter->first] * tau;
 		}
 
+		for (IsolateRateScore & rScore : this->lisolateRateScores)
+		{
+			if (this == pSelectedVariable)
+			{
+				rScore.score += rScore.statistics[selectedActor];
+			}
+
+			rScore.score -= rScore.sumTerm * tau;
+		}
+
 		// Update scores for diffusion rate parameters
 
 		const vector<EffectInfo *> &rRateEffects =
@@ -1417,6 +1460,16 @@ namespace siena
 				}
 				iter->second -= tau *
 								this->llogInDegreeModelBSumTerm[iter->first];
+			}
+
+			for (IsolateRateScore & rScore : this->lisolateRateScores)
+			{
+				if (this == pSelectedVariable && this->successfulChange())
+				{
+					rScore.score += rScore.statistics[selectedActor] +
+						rScore.statistics[alter];
+				}
+				rScore.score -= tau * rScore.modelBSumTerm;
 			}
 		}
 	}
@@ -1676,6 +1729,24 @@ namespace siena
 				timesRate += logarithmer(pNetwork->reciprocalDegree(i)) * this->lrate[i];
 			}
 			this->llogreciprocalDegreeSumTerm[iter->first] = timesRate;
+		}
+
+		for (IsolateRateScore & rScore : this->lisolateRateScores)
+		{
+			double timesRate = 0;
+			double timesRateSquared = 0;
+			rScore.statistics.resize(this->n());
+			for (int i = 0; i < this->n(); i++)
+			{
+				rScore.statistics[i] = rScore.pEffect->statistic(i);
+				double contribution =
+					rScore.statistics[i] * this->lrate[i];
+				timesRate += contribution;
+				timesRateSquared += contribution * this->lrate[i];
+			}
+			rScore.sumTerm = timesRate;
+			rScore.modelBSumTerm = 2 *
+				(this->ltotalRate * timesRate - timesRateSquared);
 		}
 
 		// Update scores for diffusion rate parameters.
@@ -1991,6 +2062,26 @@ namespace siena
 				"part of the model.");
 		}
 		return iter->second;
+	}
+
+	/**
+	 * Returns the score of a rate effect of zero degrees.
+	 * @param[in] effectName outIsoRate, inIsoRate or isoRate
+	 */
+	double DependentVariable::isolateRateScore(
+		const NetworkVariable *pNetworkVariable,
+		const string &effectName) const
+	{
+		for (const IsolateRateScore & rScore : this->lisolateRateScores)
+		{
+			if (rScore.pNetworkVariable == pNetworkVariable &&
+				rScore.effectName == effectName)
+			{
+				return rScore.score;
+			}
+		}
+		throw invalid_argument("Unknown network: The given " + effectName +
+			" effect is not part of the model.");
 	}
 
 	// ----------------------------------------------------------------------------

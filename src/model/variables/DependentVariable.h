@@ -161,6 +161,8 @@ public:
 	double logInDegreeScore(const NetworkVariable * pNetwork) const;
 	double inversereciprocalDegreeScore(const NetworkVariable * pNetwork) const;
 	double logreciprocalDegreeScore(const NetworkVariable * pNetwork) const;
+	double isolateRateScore(const NetworkVariable * pNetwork,
+		const std::string & effectName) const;
 
 	// Diffusion effects
 	std::map<const EffectInfo *, double> ldiffusionscores;
@@ -310,6 +312,23 @@ private:
 		DiffusionRateEffect * pDiffusionEffect {};
 	};
 	std::vector<RateEffectTerm> lrateEffectTerms;
+
+	// Scores for the rate effects of zero degrees (outIsoRate, inIsoRate,
+	// isoRate), with the sum terms for the scores (also for model type B).
+	struct IsolateRateScore
+	{
+		const NetworkVariable * pNetworkVariable {};
+		std::string effectName;
+		const StructuralRateEffect * pEffect {};
+		// The statistics of all actors when the rates were calculated. The
+		// scores are updated after the ministep, which may have changed the
+		// degree of the selected actor.
+		std::vector<double> statistics;
+		double score {};
+		double sumTerm {};
+		double modelBSumTerm {};
+	};
+	std::vector<IsolateRateScore> lisolateRateScores;
 
 	// The evaluation function for this variable
 	Function * lpEvaluationFunction;

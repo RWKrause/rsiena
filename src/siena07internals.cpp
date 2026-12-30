@@ -1787,7 +1787,10 @@ void parseStatisticSpecs(SEXP EFFECTSLIST, vector<StatisticSpec> * rSpecs)
 
 	static const char * structuralNames[] = {"outRate", "inRate",
 		"recipRate", "outRateInv", "outRateLog", "inRateInv", "inRateLog",
-		"recipRateInv", "recipRateLog"};
+		"recipRateInv", "recipRateLog", "outIsoRate", "inIsoRate",
+		"isoRate"};
+	const int nStructuralNames =
+		sizeof(structuralNames) / sizeof(structuralNames[0]);
 	static const char * diffusionNames[] = {"avExposure", "totExposure",
 		"susceptAvIn", "infectIn", "infectDeg", "infectOut", "susceptAvCovar",
 		"infectCovar", "anyInExposureDist2", "totInExposureDist2",
@@ -1851,7 +1854,7 @@ void parseStatisticSpecs(SEXP EFFECTSLIST, vector<StatisticSpec> * rSpecs)
 				else if (strcmp(rateType, "structural") == 0)
 				{
 					spec.kind = StatisticSpec::STRUCTURAL_RATE;
-					for (int k = 0; k < 9; k++)
+					for (int k = 0; k < nStructuralNames; k++)
 					{
 						if (strcmp(effectName, structuralNames[k]) == 0)
 						{
@@ -2024,6 +2027,12 @@ void computeStatistics(const vector<StatisticSpec> & rSpecs,
 				case 8:
 					score = pVariable->
 						logreciprocalDegreeScore(pNetworkVariable);
+					break;
+				case 9:
+				case 10:
+				case 11:
+					score = pVariable->isolateRateScore(pNetworkVariable,
+						spec.effectName);
 					break;
 				default:
 					throw runtime_error("Unexpected rate effect " +

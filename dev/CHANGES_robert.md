@@ -29,12 +29,17 @@ Contents
 12. Potential bugs (found, not changed)
 13. Upstream branches merged into `robert`
 
+Later sections (14 to 27) follow in the order of the work; for maximum
+likelihood: 14 (localML), 26 (correction of the sampler, changes results), 27
+(rate effects).
+
 ---
 
 ## 1. Effect on results
 
 | what | results |
 |---|---|
+| **All ML and `multi_siena()` estimation of networks** (section 26) | **changed on purpose** (bug fix); the rows below on ML describe the state before section 26 |
 | Default call (no `nbrNodes`): all code changes of sections 2, 3, 6 | bit-identical to 1.6.14 (same random numbers, same theta, se, `sf`), except below |
 | `fastExp` and the reciprocal normalisation (3.2) | the continuous behaviour model (ex4) differs in the last bits (≤ 7e-12); all other test models identical |
 | avDeg; sameXTransTrip, diffXTransTrip, sameXTransRecTrip, diffXTransRecTrip with non-integer covariates (section 4) | **changed on purpose** (bug fixes); models without these effects are not affected |
@@ -1827,3 +1832,183 @@ and 12.8 s), so differences of a few percent are not significant. The normal
 build was slower here than in section 22 for behaviour and two networks
 (4.39 and 13.00 s there), with the same estimates; the changes since then
 made ML faster on s50 (section 23), so most likely the state of the machine.
+
+## 26. ML: `insertPermute` and `deletePermute` are each other's reverse (1.7.0 and 1.7.2, changes results)
+
+`MLSimulation::insertPermute()` (`src/model/ml/MLSimulation.cpp`) did not
+insert a canceling pair directly before a ministep of the same variable and
+actor, while `deletePermute()` does delete such pairs. Detailed balance did not
+hold and the simulated chains were too short, for every number of steps. The
+condition is removed. The error is older than this branch (it is in 1.4.13 and
+1.6.14); how it came about and the questions for the maintainers are in
+`dev/MAINTAINERS_robert.md`, section 17.
+
+**Effect on results:** all ML and `multi_siena()` results for networks change,
+also those with only basic rates. The method of moments is not affected.
+
+**Check:** `tests/ml_exact_likelihood.R` compares the scores with those of the
+exact likelihood for 3 actors (all 64 networks). It fails on the old code and
+passes now. The same comparison with one tie missing at the end of the period
+(not in the test) also agrees now (rate score -0.105, standard error 0.021;
+exact -0.087; old code -0.375).
+
+## 27. How ML handles rate effects (1.7.2)
+
+Until 1.7.0, ML estimation with rate effects other than the basic rates
+stopped with "Non constant rate effects are not yet implemented for maximum
+likelihood". The likelihood and the Metropolis-Hastings (MH) steps could already
+handle such rates; the scores and derivatives were missing. They were added in
+commit `a100224`. This section describes the whole path. The formulas are also
+in `docs/manual/simstats0c.tex`; equation numbers refer to Snijders, Koskinen
+and Schweinberger (2010, Annals of Applied Statistics 4, 567-588).
+
+### 27.1 The rate function
+The rate of actor i for variable v in state x, in the period with basic rate
+rho_v, is
+
+    lambda_vi(x) = rho_v * exp(sum_k alpha_k r_ik(x))
+
+and lambda(x) is the sum over all actors of all variables. The statistics
+r_ik come from `DependentVariable::rateEffectStatistic(k, i)`
+(`src/model/variables/DependentVariable.cpp`):
+
+| kind of effect | r_ik | examples |
+|---|---|---|
+| constant covariate | value of i | `RateX` |
+| changing covariate | value of i in this period | `RateX` |
+| behavior variable | current value of i | `RateX` with a behavior variable |
+| structural | function of the current degrees of i | `outRate`, `inRate`, `recipRate`, and their `Inv` and `Log` forms |
+| diffusion | exposure of i in the current state | `avExposure`, `totExposure`, `infectIn` |
+
+The rates are calculated by `calculateRates()`. If they cannot change within a
+period (`constantRates()`), this is done once per period, otherwise for each
+state that is visited.
+
+**Two cases.** `initializeFRAN()` sets `simpleRates` to `TRUE` if there are
+only basic rates. Any other rate effect sets it to `FALSE`, also a constant
+covariate, for which the rates do not change within a period.
+
+### 27.2 Complete-data likelihood
+A chain is the sequence of R ministeps of one period, without their times;
+x_r is the state before ministep r, i_r its actor and x_R the final state. The
+probability of a chain is the product of
+(a) the probability of each actor (and variable), lambda_{i_r}(x_r) / lambda(x_r),
+(b) the probability of each choice given the actor, and
+(c) kappa, the probability that exactly these R ministeps fall within the period.
+
+- **Only basic rates:** (a) and (c) together are Poisson probabilities, which
+  are exact: R_v log(rho_v) - n rho_v - log(R_v!) for each variable v.
+- **Other rate effects:** kappa has no simple form. The code uses the normal
+  approximation (21). The time of the last ministep is a sum of independent
+  exponential variables, with
+
+      mu = sum_r 1 / lambda(x_r),    sigma^2 = sum_r 1 / lambda(x_r)^2,
+
+  and the length of the period is 1, so that
+
+      log kappa = -log lambda(x_R) - log(2 pi sigma^2) / 2
+                  - (1 - mu)^2 / (2 sigma^2).
+
+`EpochSimulation::calculateLikelihood()` calculates the sum. Each `MiniStep`
+stores its log choice probability, its log probability (a) and 1 / lambda(x_r);
+the `Chain` keeps mu and sigma^2 up to date when ministeps are inserted or
+removed.
+
+**Accuracy of the approximation.** For constant rates it can be compared with
+the exact Poisson probability (difference of the logarithms):
+
+| expected number of ministeps | R one SD below | R as expected | R one SD above |
+|---|---|---|---|
+| 9 | -0.169 | 0.009 | 0.084 |
+| 50 | -0.053 | 0.002 | 0.040 |
+| 250 | -0.023 | 0.000 | 0.021 |
+
+So it is good for usual data, but not for very small networks or periods with
+few changes.
+
+### 27.3 Metropolis-Hastings steps
+The chains are drawn conditional on the observed waves. The acceptance
+probability is the ratio of the complete-data likelihoods times the ratio of
+the proposal probabilities.
+
+- A new ministep gets its variable and actor from the current rates
+  (`chooseVariable()`, `chooseActor()`) and its option from the choice
+  probabilities in the state where it is inserted. These two factors cancel
+  against the same factors of the new ministep in the likelihood.
+- The steps permute, insert and delete with permutation, and insert and delete
+  missing recalculate the rates and choice probabilities for all ministeps
+  between the first and the last changed position, because the states between
+  them change.
+- With `simpleRates` the factor for kappa is a ratio of Poisson terms, which
+  depends only on the number of ministeps. Without it the factor is
+
+      sqrt(sigma2 / sigma2_new) * exp((1 - mu)^2 / (2 sigma2)
+                                      - (1 - mu_new)^2 / (2 sigma2_new)).
+
+  The factor 1 / lambda(x_R) is left out; it cancels unless the final state
+  changes (missing data at the end; see `dev/MAINTAINERS_robert.md`, 17.1).
+- `cancelDiagonalMiniStep()` used the square root factor of an insertion; this
+  was corrected in 1.7.0.
+- `move()` (only with `prML = 2`) is not done if there are rate effects other
+  than the basic rates. This slows mixing, but does not change the
+  distribution.
+- Insert and delete with permutation: see the correction in section 26.
+
+### 27.4 Scores and second derivatives
+`MLSimulation::updateProbabilities()` goes through the chain once more and
+collects the terms; `rateTermsAtState()` gives the derivatives of the total
+rate in one state, G (first) and H (second). Write 1/l_r for
+1 / lambda(x_r), and d_r for the derivative of log lambda_{i_r}(x_r):
+1 / rho_v for the basic rate and r_{i_r k} for alpha_k (0 for the parameters of
+other variables). The score for a rate parameter is
+
+    sum_r (d_r - G(x_r) / l_r) - G(x_R) / l_R
+      + ((1 - mu) / sigma^2) mu'
+      + (-1 / (2 sigma^2) + (1 - mu)^2 / (2 sigma^4)) s',
+
+    with  mu' = -sum_r G(x_r) / l_r^2  and  s' = -2 sum_r G(x_r) / l_r^3.
+
+(s' is the derivative of sigma^2.) The first line is, for each ministep, the
+statistic of the actor who made it minus its expected value given the rates.
+The other lines come from the time available. The second derivatives follow in
+the same way and are given in `simstats0c.tex`.
+
+With `simpleRates` the scores are still R_v / rho_v - n, and the second
+derivatives -R_v / rho_v^2, so models without rate effects are not touched by
+this code.
+
+**Covariances between parameters.** In the complete data, rate parameters have
+no cross-derivatives with the parameters of the objective function, because
+the rates do not depend on those. The rate parameters of different dependent
+variables do have cross-derivatives, because all of them are part of
+lambda(x). Therefore `computeMLScores()` (`src/siena07internals.cpp`) returns
+for each rate effect its row over all rate effects of all variables, and
+`reformatDerivs()` (`R/maxlikec.r`) puts these rows into the matrix. Basic
+rates of other periods and groups get 0.
+
+### 27.5 Estimation and standard errors
+Nothing else in the estimation is special for rate effects. Robbins-Monro
+moves the parameters until the mean of the complete-data scores over the
+chains is 0, which is the ML equation. The covariance matrix is the inverse of
+the complete-data information minus the covariance matrix of the scores
+(phase 3, `R/phase3.r`). Both are large for rate effects, so phase 3 has to be
+long for good standard errors. `multi_siena()` uses the same likelihood, and
+the scores if it stores them (`storeScores = TRUE`, incidental basic rates).
+
+### 27.6 Not possible, or to be used with care
+- Settings, and symmetric networks of model type B: stop with an error.
+- `localML = TRUE` with rates that depend on the network: not refused, but
+  gives wrong results (`dev/MAINTAINERS_robert.md`, 17.1).
+- Very short chains, because of the normal approximation (27.2).
+- For rates that are constant within a period (constant covariates) the exact
+  Poisson probability could be used instead of (21); this is not done.
+
+### 27.7 Checks
+- `tests/ml_rate_effects.R`: s50 with `RateX` and `outRate`. Scores and second
+  derivatives agree with numerical derivatives of the log likelihood of the
+  same chain (relative tolerance 1e-5 and 1e-4). This checks the derivatives,
+  not the sampler. It passes before and after the correction of section 26.
+- `dev/ml_rate_sim`: 100 simulated data sets with `RateX`. The ML estimates in
+  `results_100.rds` were made **before the correction of section 26** and
+  should be repeated. Also, only 6 of the 100 ML runs had all t-ratios for
+  convergence below 0.15, so they say little about ML.

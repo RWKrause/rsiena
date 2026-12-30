@@ -1702,11 +1702,9 @@ bool MLSimulation::insertPermute(int c0)
 
     DependentVariable * pVariableInsert = pVariable;
 
-    if (pVariable == this->lvariables[pMiniStepA->variableId()]
-		&& actor == pMiniStepA->ego())
-    {
-		return false;
-    }
+    // The new pair may come directly before a ministep of the same actor:
+    // deletePermute removes such pairs too, so refusing them here would break
+    // detailed balance.
 
     if (!pVariable->pActorSet()->active(actor))
     {
