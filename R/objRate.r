@@ -20,6 +20,20 @@ setCentresObjRate <- function(effects, centres)
 {
 	use <- which(isObjRate(effects) & effects$name %in% names(centres))
 	effects$parm[use] <- as.integer(round(100 * centres[effects$name[use]]))
+	renameCentresObjRate(effects, use)
+}
+
+##@renameCentresObjRate objRate Put the centre in effect names for rows "use"
+## For the names in which "#" was already replaced by the former parameter.
+renameCentresObjRate <- function(effects, use)
+{
+	if (length(use) == 0)
+	{
+		return(effects)
+	}
+	effects$effectName[use] <- mapply(sub, "\\(centre -?[0-9]+/100",
+		paste0("(centre ", effects$parm[use], "/100"), effects$effectName[use],
+		USE.NAMES = FALSE)
 	effects
 }
 
@@ -68,7 +82,8 @@ startObjRate <- function(data, effects, x, nbrNodes = 1)
 			"successful; the given starting values are used.")
 		return(effects)
 	}
-	updateTheta(effects, fit)
+	## (without the note that objRate was not estimated)
+	suppressMessages(updateTheta(effects, fit))
 }
 
 ##@warnPhase1ObjRate objRate Warning for a short phase 1

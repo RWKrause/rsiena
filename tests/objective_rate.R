@@ -108,8 +108,13 @@ V <- sapply(list(s501, s502), function(x)
 	log(rowMeans(exp(D)))
 })
 stopifnot(e$parm[3] == round(100 * mean(V)))
+stopifnot(grepl(paste0("centre ", e$parm[3], "/100"), e$effectName[3],
+	fixed = TRUE), any(grepl(paste0("centre ", e$parm[3], "/100"),
+	capture.output(print(auto)), fixed = TRUE)))
 again <- updateTheta(setEffect(base, objRate, type = "rate"), auto)
 stopifnot(again$parm[again$shortName == "objRate" & again$include] == e$parm[3])
+stopifnot(grepl(paste0("centre ", e$parm[3], "/100"),
+	again$effectName[again$shortName == "objRate" & again$include], fixed = TRUE))
 
 ## 6. A warning if phase 1 is short, not with a longer phase 1 or prevAns.
 short <- function(n1, ...)

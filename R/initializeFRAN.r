@@ -2292,6 +2292,7 @@ copyTheta <- function(effects, prevAns, varName=NULL, onestepChanged=integer(0))
 	useCentre <- use & isObjRate(effects)
 	effects$parm[useCentre] <-
 		prevEffects$parm[match(efflist, oldlist)][useCentre]
+	effects <- renameCentresObjRate(effects, which(useCentre))
 	## GMoM statistics have no parameter; with varName, the other dependent
 	## variables are left out on purpose
 	missed <- effects$include & effects$type != "gmm" &
