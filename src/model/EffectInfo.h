@@ -47,9 +47,16 @@ public:
 	const std::string & effectType() const;
 	double parameter() const;
 	double internalEffectParameter() const;
+	void internalEffectParameter(double value);
 	const std::string & interactionName1() const;
 	const std::string & interactionName2() const;
 	const std::string & rateType() const;
+
+	// Whether the effect is local (column local of allEffects): a tie flip
+	// i -> j changes the change statistics of ego k only if k is i or j or
+	// has a tie with i or j, in any direction.
+	bool local() const { return this->llocal; }
+	void local(bool value) { this->llocal = value; }
 	const EffectInfo * pEffectInfo1() const;
 	const EffectInfo * pEffectInfo2() const;
 	const EffectInfo * pEffectInfo3() const;
@@ -81,6 +88,8 @@ private:
 
 	// Distinguishes between structural rate effects and covariate rate effects
 	std::string lrateType {};
+
+	bool llocal {};
 
 	// The interacting effect descriptions.
 	// Undefined for non-interaction effects.

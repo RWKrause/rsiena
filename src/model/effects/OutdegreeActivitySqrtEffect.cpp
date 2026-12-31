@@ -56,6 +56,8 @@ double OutdegreeActivitySqrtEffect::calculateContribution(int alter)
 	}
 }
 
+SIENA_NETWORK_BATCH_CONTRIBUTIONS(OutdegreeActivitySqrtEffect)
+
 
 /**
  * The contribution of the tie from the implicit ego to the given alter

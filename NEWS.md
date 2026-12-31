@@ -1,3 +1,43 @@
+# RSiena 1.7.3 (2026-12-31)
+
+Version 1.7.2 plus the objective-dependent rate (effect `objRate`).
+
+## Effects
+
+  * New rate effect `objRate` for directed one-mode networks, two-mode
+    networks and behavior variables: the rate depends on the objective
+    function. The rate of actor i is multiplied by exp(alpha (V_i - c)), where
+    V_i is the logarithm of the mean of exp(change of the objective function)
+    over all options of the actor, including "no change", and c is the
+    internal effect parameter divided by 100. alpha = 0 gives the usual
+    model. If the internal effect parameter is 0 (the default), `siena07` and
+    `siena` determine c themselves: a short method of moments estimation
+    without this effect gives starting values for the other parameters, and c
+    is the mean of V_i for these values, over the actors and all observed
+    waves except the last. This c is used in the whole estimation and
+    returned in `requestedEffects$parm`; `prevAns` and `updateTheta` take it
+    over. Give another internal effect parameter to choose c, or
+    `centreObjRate = FALSE` in the algorithm object to use c = 0; then start
+    from the converged estimates of the model without this effect
+    (`updateTheta`). A warning is given if phase 1 has fewer than 100
+    iterations; `n1 = 300` or higher is advised.
+    Method of moments and maximum likelihood; the scores for the parameters
+    of the objective function include the terms that come from the rates. Not
+    for symmetric networks, settings, and `localML`. The effect `objRateSq` is
+    the same model with another statistic for the method of moments, the sum
+    of the squared amounts of change of the actors.
+    Test in `tests/objective_rate.R`.
+  * Estimation with `objRate` is faster, with the same results: for directed
+    one-mode networks the objective function changes of all options of all
+    actors are kept in a table, in which after a tie change only those are
+    calculated again that can be different. This is used if all effects of the
+    objective function are local, or depend on the alter only through ties
+    near the alter (`alterLocalEffects` in `initializeFRAN.r`, e.g. `inPop`);
+    see `nearAlterEffects` in `NetworkVariable.cpp`. A build with
+    `-DOBJECTIVE_TABLE_CHECK` compares the table with the full calculation.
+    In maximum likelihood, the choice probabilities follow from the values
+    calculated for the rates.
+
 # RSiena 1.7.2 (2026-12-13)
 
 Branch `1.7.2`: version 1.7.0 plus corrections of effects that change

@@ -126,6 +126,14 @@ double EffectInfo::internalEffectParameter() const
 	return this->linternalEffectParameter;
 }
 
+/**
+ * Sets the internal effect parameter (used for the centre of objRate).
+ */
+void EffectInfo::internalEffectParameter(double value)
+{
+	this->linternalEffectParameter = value;
+}
+
 
 /**
  * Returns the name of this effect specifying its semantics.

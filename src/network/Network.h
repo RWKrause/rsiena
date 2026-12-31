@@ -108,6 +108,11 @@ public:
 	// (assignment, clear) and initially.
 	int lastChangeSender() const { return this->llastChangeSender; }
 	int lastChangeReceiver() const { return this->llastChangeReceiver; }
+	// The ties changed by the modifications after the given modification
+	// count, as (sender, receiver) pairs appended to pChanges. False if they
+	// are not known: more than RECENT_CHANGES ago, or a bulk change.
+	bool changesSince(int count,
+		std::vector<std::pair<int, int> > * pChanges) const;
 
 protected:
 	virtual int changeTieValue(int i, int j, int v, ChangeType type);
@@ -180,6 +185,13 @@ private:
 	int lmodificationCount {};
 	int llastChangeSender {-1};
 	int llastChangeReceiver {-1};
+
+	// The ties changed by the last modifications: the change that raised the
+	// count to c is at index c % RECENT_CHANGES
+	static const int RECENT_CHANGES = 32;
+	std::pair<int, int> lrecentChanges[RECENT_CHANGES];
+	// The count after the last bulk change
+	int lbulkChangeCount {};
 
 };
 

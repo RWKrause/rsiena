@@ -109,6 +109,7 @@ public:
 	virtual bool constrained() const;
 	virtual NetworkModelType networkModelType() const;
 	virtual BehaviorModelType behaviorModelType() const;
+	virtual int modificationCount() const = 0;
 	virtual bool networkModelTypeB() const;
 	virtual bool networkModelTypeDoubleStep() const;
 	virtual double networkDoubleStepProb() const;
@@ -207,6 +208,49 @@ public:
 	double rateEffectStatistic(unsigned k, int i) const;
 	bool rateDependsOnState() const;
 
+	// The objective-dependent rate (effect objRate): the rate of actor i is
+	// multiplied by exp(alpha * (V_i(x) - c)), where V_i is the log of the mean
+	// of exp(objective function change) over all options of i, including "no
+	// change" (see logMeanExpObjective), and c is a constant.
+	bool objectiveRate() const { return this->lpObjectiveRateEffect != 0; }
+	double objectiveRateValue(int i) const { return this->lobjectiveValues[i]; }
+	// The effects of the objective function, and the first and second
+	// derivatives of V_i with respect to their parameters (for the state for
+	// which calculateRates was called; only if scores or derivatives,
+	// respectively, are needed)
+	const std::vector<const EffectInfo *> & objectiveRateEffects();
+	const EffectInfo * pObjectiveRateEffect() const
+		{ return this->lpObjectiveRateEffect; }
+	const double * objectiveRateGradient(int i) const
+	{
+		return this->lobjectiveGradients.data() +
+			i * this->lobjectiveEffects.size();
+	}
+	const double * objectiveRateHessian(int i) const
+	{
+		return this->lobjectiveHessians.data() +
+			i * this->lobjectiveEffects.size() * this->lobjectiveEffects.size();
+	}
+	bool calculateObjectiveRateValues();
+	// Adds the values V_i (not centred) of the actors that can make a change
+	// in the current state to rSum, and their number to rCount.
+	void addObjectiveRateValues(double & rSum, int & rCount);
+	// Lets calculateObjectiveRateValues remember values of V_i, for use when
+	// the same state recurs (as often happens in maximum likelihood)
+	void rememberObjectiveRateValues();
+	bool remembersObjectiveRateValues() const
+		{ return this->lpObjectiveMemory != 0; }
+	// A hash code of the current state of this variable
+	virtual unsigned long long stateHash() = 0;
+	// A random-looking 64 bit number for x (the finalizer of splitmix64)
+	static unsigned long long hashCode(unsigned long long x)
+	{
+		x += 0x9e3779b97f4a7c15ULL;
+		x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+		x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+		return x ^ (x >> 31);
+	}
+
 	void incrementAcceptances(int stepType);
 	void incrementRejections(int stepType);
 	void incrementAborts(int stepType);
@@ -218,6 +262,50 @@ public:
 	inline const std::vector<DiffusionRateEffect*>& diffusionRateEffects() const;
 
 protected:
+	/**
+	 * Returns V_i(x) = log((1 / N) sum_j exp(D_ij)) for the current state x,
+	 * where D_ij is the change of the objective function of the given actor
+	 * for option j, options that are not permitted contribute 0 to the sum,
+	 * and N is the number of options, permitted or not (so that N is constant).
+	 * If gradient is not null, it receives the derivatives of V_i with respect
+	 * to the parameters of the evaluation, endowment and creation effects (in
+	 * this order): the expected change statistics of the choice of the actor.
+	 * If hessian is not null, it receives the second derivatives (row-major):
+	 * the covariances of the change statistics of the choice of the actor.
+	 */
+	virtual double logMeanExpObjective(int actor, double * gradient,
+		double * hessian = 0) = 0;
+
+	/**
+	 * Stores in *pValue V_i of the given actor in the current state, if it was
+	 * calculated for the rates in this state; otherwise returns false.
+	 */
+	bool currentLogMeanExpObjective(int actor, double * pValue) const;
+
+	/**
+	 * Calculates V_i for all actors, with gradients and second derivatives if
+	 * needed (null otherwise), by updating a table of all options of all
+	 * actors. If only this variable changed since the last call
+	 * (othersChanged false), this updates only entries that may be different.
+	 * Returns false, calculating nothing, if this is not possible for this
+	 * variable; then logMeanExpObjective is used.
+	 */
+	virtual bool updateObjectiveTable(bool othersChanged, double * values,
+		double * gradients, double * hessians)
+	{
+		return false;
+	}
+
+	/**
+	 * Finds the actors whose options may have other objective function changes
+	 * since this variable had the given modification count, if no other
+	 * variable changed. Returns false if this can be any actor.
+	 */
+	virtual bool affectedActors(int count, std::vector<char> * pAffected) const
+	{
+		return false;
+	}
+
 	inline EpochSimulation * pSimulation() const;
 	void simulatedDistance(int distance);
 	void invalidateRates();
@@ -236,6 +324,18 @@ private:
 		const std::vector<EffectInfo *> & rEffects) const;
 
 	bool constantRates() const;
+	bool updateObjectiveRateState(bool * pOthersChanged, int * pOwnCount);
+
+	/**
+	 * Returns a hash code of the part of the current state of this variable on
+	 * which V_i of the given actor depends (at least). To be called after
+	 * stateHash.
+	 */
+	virtual unsigned long long localStateHash(int actor) const = 0;
+	void accumulateObjectiveRateScores(double tau, bool selected,
+		int selectedActor);
+	void calculateObjectiveRateSumTerms();
+	void calculateSimpleObjectiveRates();
 	double calculateRate(int i);
 	double structuralRate(int i) const;
 	double diffusionRate(int i) const;
@@ -310,6 +410,7 @@ private:
 		const BehaviorVariable * pBehaviorVariable {};
 		const StructuralRateEffect * pStructuralEffect {};
 		DiffusionRateEffect * pDiffusionEffect {};
+		bool objective {};
 	};
 	std::vector<RateEffectTerm> lrateEffectTerms;
 
@@ -329,6 +430,44 @@ private:
 		double modelBSumTerm {};
 	};
 	std::vector<IsolateRateScore> lisolateRateScores;
+
+	// The objective-dependent rate effect (0 if not in the model), and V_i
+	// (logMeanExpObjective, minus lobjectiveCentre) per actor for the current
+	// state
+	const EffectInfo * lpObjectiveRateEffect {};
+	// The constant subtracted from V_i: the internal effect parameter / 100.
+	// It only changes the meaning of the basic rate, which is the rate for
+	// V_i equal to this constant (as centering a covariate does).
+	double lobjectiveCentre {};
+	std::vector<double> lobjectiveValues;
+	// The rates without the objective function (see
+	// calculateSimpleObjectiveRates), and exp(alpha times the values)
+	std::vector<double> lobjectiveConstantRates;
+	std::vector<double> lobjectiveFactors;
+	// The gradients of V_i: actors x effects (evaluation, endowment, creation)
+	std::vector<double> lobjectiveGradients;
+	// The second derivatives of V_i: actors x effects x effects
+	std::vector<double> lobjectiveHessians;
+	std::vector<const EffectInfo *> lobjectiveEffects;
+	// The modification counts of all variables for which the values (and
+	// gradients) were calculated
+	std::vector<int> lobjectiveStateCounts;
+	std::vector<char> laffectedActors;
+	bool lobjectiveValuesValid {};
+	bool lobjectiveGradientsValid {};
+	bool lobjectiveHessiansValid {};
+	// The remembered values of V_i: a table of (hash code, value), where a new
+	// value replaces an older one in the same place. The code includes the
+	// parameters, the model and data objects, the period, and the number
+	// lobjectiveMemoryNumber, which increases when the set of active actors
+	// changes. So the table (one per thread) can be used by all simulations.
+	// Null if values are not remembered.
+	std::vector<std::pair<unsigned long long, double> > *
+		lpObjectiveMemory {};
+	unsigned long long lobjectiveMemoryNumber {};
+	// Sum_i lambda_i V_i, and per effect Sum_i lambda_i dV_i / d parameter
+	double lobjectiveSumTerm {};
+	std::vector<double> lobjectiveGradientSumTerms;
 
 	// The evaluation function for this variable
 	Function * lpEvaluationFunction;

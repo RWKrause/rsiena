@@ -10,12 +10,15 @@
  *****************************************************************************/
 #include <R_ext/Print.h>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <stdexcept>
 
 #include "BehaviorVariable.h"
 #include "DependentVariable.h"
 #include "utils/Utils.h"
+#include "utils/FastMath.h"
 #include "utils/Random.h"
 #include "data/ActorSet.h"
 #include "data/ConstantCovariate.h"
@@ -508,6 +511,24 @@ namespace siena
 				}
 				term.pDiffusionEffect = this->ldiffusionRateEffects.back();
 			}
+			else if (rateType == "objective")
+			{
+				if (this->lpObjectiveRateEffect)
+				{
+					throw logic_error("More than one objective-dependent rate "
+						"effect for dependent variable " + this->name());
+				}
+				if (this->lnumberSettings > 0)
+				{
+					throw domain_error("The objective-dependent rate is not "
+						"implemented for settings.");
+				}
+				this->lpObjectiveRateEffect = pEffectInfo;
+				this->lobjectiveCentre =
+					pEffectInfo->internalEffectParameter() / 100.0;
+				this->lobjectiveValues.assign(this->n(), 0.0);
+				term.objective = true;
+			}
 			this->lrateEffectTerms.push_back(term);
 		}
 		// If there are no rate effects depending on changing covariates,
@@ -561,11 +582,58 @@ namespace siena
 		}
 	}
 
+	// The memories not in use now. They are lent to one variable at a time and
+	// kept until R ends. Not thread_local: with MinGW the destructor of a
+	// thread_local vector can crash when a worker thread ends.
+	namespace
+	{
+	typedef std::vector<std::pair<unsigned long long, double> > ObjectiveMemory;
+
+	std::mutex & objectiveMemoryMutex()
+	{
+		static std::mutex * pMutex = new std::mutex();
+		return *pMutex;
+	}
+
+	std::vector<ObjectiveMemory *> & freeObjectiveMemories()
+	{
+		static std::vector<ObjectiveMemory *> * pFree =
+			new std::vector<ObjectiveMemory *>();
+		return *pFree;
+	}
+
+	ObjectiveMemory * acquireObjectiveMemory()
+	{
+		{
+			std::lock_guard<std::mutex> lock(objectiveMemoryMutex());
+			std::vector<ObjectiveMemory *> & rFree = freeObjectiveMemories();
+			if (!rFree.empty())
+			{
+				ObjectiveMemory * pMemory = rFree.back();
+				rFree.pop_back();
+				return pMemory;
+			}
+		}
+		return new ObjectiveMemory(1 << 18,
+			std::pair<unsigned long long, double>(0, 0.0));
+	}
+
+	void releaseObjectiveMemory(ObjectiveMemory * pMemory)
+	{
+		if (pMemory)
+		{
+			std::lock_guard<std::mutex> lock(objectiveMemoryMutex());
+			freeObjectiveMemories().push_back(pMemory);
+		}
+	}
+	}
+
 	/**
 	 * Deallocates this dependent variable.
 	 */
 	DependentVariable::~DependentVariable()
 	{
+		releaseObjectiveMemory(this->lpObjectiveMemory);
 		if (lsettings != 0)
 		{
 			for (int i = 0; i < numberSettings(); i++)
@@ -731,6 +799,7 @@ namespace siena
 		// is called next time.
 
 		this->lvalidRates = false;
+		this->lobjectiveValuesValid = false;
 	}
 
 	// ----------------------------------------------------------------------------
@@ -743,11 +812,31 @@ namespace siena
 	void DependentVariable::calculateRates()
 	{
 		double sumRatesSquared = 0;
+		if (this->objectiveRate() && !this->symmetric() &&
+			this->lstructuralRateEffects.empty() &&
+			this->ldiffusionRateEffects.empty() &&
+			this->lbehaviorVariableParameters.empty())
+		{
+			this->calculateSimpleObjectiveRates();
+			return;
+		}
 		if (!this->constantRates() || !this->lvalidRates)
 		{
 			this->ltotalRate = 0;
 			this->lnonSettingsRate = 0;
 			int n = this->n();
+
+			if (this->objectiveRate())
+			{
+				this->calculateObjectiveRateValues();
+				const double alpha = this->lpObjectiveRateEffect->parameter();
+				this->lobjectiveFactors.resize(n);
+				for (int i = 0; i < n; i++)
+				{
+					this->lobjectiveFactors[i] = alpha * this->lobjectiveValues[i];
+				}
+				fastExpShifted(this->lobjectiveFactors.data(), n, 0);
+			}
 
 			for (int i = 0; i < n; i++)
 			{
@@ -782,12 +871,65 @@ namespace siena
 	}
 
 	/**
+	 * Calculates the rates if only the objective function and constant
+	 * components determine them: the same as calculateRates, but the constant
+	 * components are calculated only when the rates have become invalid, and
+	 * nothing is done if the state did not change.
+	 */
+	void DependentVariable::calculateSimpleObjectiveRates()
+	{
+		const int n = this->n();
+		const bool changed = this->calculateObjectiveRateValues();
+		if (!changed && this->lvalidRates)
+		{
+			return;
+		}
+		if (!this->lvalidRates)
+		{
+			this->lobjectiveConstantRates.assign(n, 0.0);
+			this->lnonSettingsRate = 0;
+			for (int i = 0; i < n; i++)
+			{
+				if (this->canMakeChange(i))
+				{
+					this->lobjectiveConstantRates[i] =
+						(this->basicRate() + this->settingRate()) *
+						this->lcovariateRates[i];
+					this->lnonSettingsRate += this->lcovariateRates[i];
+				}
+			}
+		}
+		const double alpha = this->lpObjectiveRateEffect->parameter();
+		this->lobjectiveFactors.resize(n);
+		double * factors = this->lobjectiveFactors.data();
+		for (int i = 0; i < n; i++)
+		{
+			factors[i] = alpha * this->lobjectiveValues[i];
+		}
+		fastExpShifted(factors, n, 0);
+		double total = 0;
+		for (int i = 0; i < n; i++)
+		{
+			this->lrate[i] = this->lobjectiveConstantRates[i] * factors[i];
+			total += this->lrate[i];
+		}
+		this->ltotalRate = total;
+		if (this->pSimulation()->needScores())
+		{
+			this->calculateScoreSumTerms();
+		}
+		this->lvalidRates = true;
+	}
+
+	/**
 	 * Ensures that the rates will be recalculated when the method
 	 * calculateRates() is called next time.
 	 */
 	void DependentVariable::invalidateRates()
 	{
 		this->lvalidRates = false;
+		this->lobjectiveValuesValid = false;
+		this->lobjectiveMemoryNumber++;
 	}
 
 	/**
@@ -806,6 +948,7 @@ namespace siena
 	{
 		return this->lstructuralRateEffects.empty() &&
 			   this->ldiffusionRateEffects.empty() &&
+			   !this->objectiveRate() &&
 			   this->lbehaviorVariableParameters.empty();
 	}
 
@@ -819,11 +962,329 @@ namespace siena
 		// of some effects depending on the structure of certain networks. The
 		// latter two components are precomputed for efficiency.
 
-		return (this->basicRate() + this->settingRate()) *
+		double rate = (this->basicRate() + this->settingRate()) *
 			   this->lcovariateRates[i] *
 			   this->behaviorVariableRate(i) *
 			   this->structuralRate(i) *
 			   this->diffusionRate(i);
+		if (this->objectiveRate())
+		{
+			rate *= this->lobjectiveFactors[i];
+		}
+		return rate;
+	}
+
+	/**
+	 * Returns whether any dependent variable changed since the values of the
+	 * objective-dependent rate were calculated, and stores the current
+	 * modification counts of the variables. *pOthersChanged receives whether
+	 * more than the state of this variable changed; if not, *pOwnCount is the
+	 * earlier modification count of this variable.
+	 */
+	bool DependentVariable::updateObjectiveRateState(bool * pOthersChanged,
+		int * pOwnCount)
+	{
+		const vector<DependentVariable *> & rVariables =
+			this->lpSimulation->rVariables();
+		bool changed = !this->lobjectiveValuesValid ||
+			!this->lpSimulation->rContinuousVariables().empty();
+		*pOthersChanged = changed;
+		*pOwnCount = -1;
+		this->lobjectiveStateCounts.resize(rVariables.size(), -1);
+		for (unsigned v = 0; v < rVariables.size(); v++)
+		{
+			int count = rVariables[v]->modificationCount();
+			if (count != this->lobjectiveStateCounts[v])
+			{
+				changed = true;
+				if (rVariables[v] == this)
+				{
+					*pOwnCount = this->lobjectiveStateCounts[v];
+				}
+				else
+				{
+					*pOthersChanged = true;
+				}
+				this->lobjectiveStateCounts[v] = count;
+			}
+		}
+		return changed;
+	}
+
+	/**
+	 * See DependentVariable.h.
+	 */
+	bool DependentVariable::currentLogMeanExpObjective(int actor,
+		double * pValue) const
+	{
+		const vector<DependentVariable *> & rVariables =
+			this->lpSimulation->rVariables();
+		if (!this->lobjectiveValuesValid || !this->canMakeChange(actor) ||
+			!this->lpSimulation->rContinuousVariables().empty())
+		{
+			return false;
+		}
+		for (unsigned v = 0; v < rVariables.size(); v++)
+		{
+			if (rVariables[v]->modificationCount() !=
+				this->lobjectiveStateCounts[v])
+			{
+				return false;
+			}
+		}
+		*pValue = this->lobjectiveValues[actor] + this->lobjectiveCentre;
+		return true;
+	}
+
+	/**
+	 * Returns the effects of the objective function, in the order of the
+	 * gradients of logMeanExpObjective. (These effects are created after
+	 * initializeRateFunction.)
+	 */
+	const std::vector<const EffectInfo *> &
+		DependentVariable::objectiveRateEffects()
+	{
+		if (this->lpObjectiveRateEffect && this->lobjectiveEffects.empty())
+		{
+			const Function * functions[3] = {this->lpEvaluationFunction,
+				this->lpEndowmentFunction, this->lpCreationFunction};
+			for (const Function * pFunction : functions)
+			{
+				for (const Effect * pEffect : pFunction->rEffects())
+				{
+					this->lobjectiveEffects.push_back(pEffect->pEffectInfo());
+				}
+			}
+			this->lobjectiveGradientSumTerms.assign(
+				this->lobjectiveEffects.size(), 0.0);
+		}
+		return this->lobjectiveEffects;
+	}
+
+	/**
+	 * Calculates V_i (logMeanExpObjective) for all actors i that can make a
+	 * change, and its gradients if scores are needed. The options of all
+	 * actors depend on the state of all variables, so this is done after
+	 * every change of the state; a ministep without a change needs nothing.
+	 * Returns whether anything was calculated.
+	 */
+	bool DependentVariable::calculateObjectiveRateValues()
+	{
+		const bool needGradients = this->lpSimulation->needScores() ||
+			this->lpSimulation->needDerivatives();
+		const bool needHessians = this->lpSimulation->needDerivatives();
+		bool othersChanged = false;
+		int ownCount = -1;
+		const bool changed =
+			this->updateObjectiveRateState(&othersChanged, &ownCount);
+		const bool more = (needGradients && !this->lobjectiveGradientsValid) ||
+			(needHessians && !this->lobjectiveHessiansValid);
+		if (!changed && !more)
+		{
+			return false;
+		}
+		const int n = this->n();
+		const size_t effectCount = this->objectiveRateEffects().size();
+		const size_t hessianSize = effectCount * effectCount;
+		if (needGradients)
+		{
+			this->lobjectiveGradients.resize(n * effectCount);
+		}
+		if (needHessians)
+		{
+			this->lobjectiveHessians.resize(n * hessianSize);
+		}
+		if (this->updateObjectiveTable(othersChanged,
+			this->lobjectiveValues.data(),
+			needGradients ? this->lobjectiveGradients.data() : 0,
+			needHessians ? this->lobjectiveHessians.data() : 0))
+		{
+			for (int i = 0; i < n; i++)
+			{
+				this->lobjectiveValues[i] = this->canMakeChange(i) ?
+					this->lobjectiveValues[i] - this->lobjectiveCentre : 0;
+			}
+			this->lobjectiveValuesValid = true;
+			this->lobjectiveGradientsValid = needGradients;
+			this->lobjectiveHessiansValid = needHessians;
+			return true;
+		}
+		bool onlySomeActors = false;
+		if (!more && !othersChanged)
+		{
+			this->laffectedActors.assign(n, 0);
+			onlySomeActors =
+				this->affectedActors(ownCount, &this->laffectedActors);
+		}
+		if (needHessians && !onlySomeActors)
+		{
+			this->lobjectiveHessians.assign(n * hessianSize, 0.0);
+		}
+		if (needGradients && !onlySomeActors)
+		{
+			this->lobjectiveGradients.assign(n * effectCount, 0.0);
+		}
+		const bool remember = this->lpObjectiveMemory &&
+			this->lpSimulation->rContinuousVariables().empty();
+		unsigned long long otherStates = 0;
+		if (remember)
+		{
+			otherStates = hashCode(this->lobjectiveMemoryNumber);
+			otherStates = hashCode(
+				otherStates + this->lpSimulation->pModel()->serialNumber());
+			otherStates = hashCode(otherStates +
+				(unsigned long long) (uintptr_t) this->pData());
+			otherStates = hashCode(otherStates + this->period());
+			// the remembered values are centred
+			unsigned long long centreBits;
+			memcpy(&centreBits, &this->lobjectiveCentre, sizeof(centreBits));
+			otherStates = hashCode(otherStates ^ centreBits);
+			for (const EffectInfo * pInfo : this->lobjectiveEffects)
+			{
+				const double parameter = pInfo->parameter();
+				unsigned long long bits;
+				memcpy(&bits, &parameter, sizeof(bits));
+				otherStates = hashCode(otherStates ^ bits);
+			}
+			for (DependentVariable * pVariable : this->lpSimulation->rVariables())
+			{
+				const unsigned long long hash = pVariable->stateHash();
+				if (pVariable != this)
+				{
+					otherStates = hashCode(otherStates ^ hash);
+				}
+			}
+		}
+		for (int i = 0; i < n; i++)
+		{
+			if (onlySomeActors && !this->laffectedActors[i])
+			{
+				continue;
+			}
+			std::pair<unsigned long long, double> * pMemory = 0;
+			if (remember && this->canMakeChange(i))
+			{
+				const unsigned long long code = hashCode(hashCode(
+					otherStates + i) ^ this->localStateHash(i));
+				pMemory = &(*this->lpObjectiveMemory)[
+					code % this->lpObjectiveMemory->size()];
+				if (pMemory->first == code && !needGradients)
+				{
+					this->lobjectiveValues[i] = pMemory->second;
+					continue;
+				}
+				pMemory->first = code;
+			}
+			if (this->canMakeChange(i))
+			{
+				this->lobjectiveValues[i] = this->logMeanExpObjective(i,
+					needGradients ?
+						this->lobjectiveGradients.data() + i * effectCount : 0,
+					needHessians ?
+						this->lobjectiveHessians.data() + i * hessianSize : 0) -
+					this->lobjectiveCentre;
+				if (pMemory)
+				{
+					pMemory->second = this->lobjectiveValues[i];
+				}
+			}
+			else
+			{
+				this->lobjectiveValues[i] = 0;
+			}
+		}
+		this->lobjectiveValuesValid = true;
+		this->lobjectiveGradientsValid = needGradients;
+		this->lobjectiveHessiansValid = needHessians;
+		return true;
+	}
+
+	/**
+	 * See DependentVariable.h.
+	 */
+	void DependentVariable::addObjectiveRateValues(double & rSum, int & rCount)
+	{
+		this->calculateObjectiveRateValues();
+		for (int i = 0; i < this->n(); i++)
+		{
+			if (this->canMakeChange(i))
+			{
+				rSum += this->lobjectiveValues[i] + this->lobjectiveCentre;
+				rCount++;
+			}
+		}
+	}
+
+	/**
+	 * See DependentVariable.h.
+	 */
+	void DependentVariable::rememberObjectiveRateValues()
+	{
+		if (this->objectiveRate())
+		{
+			if (!this->lpObjectiveMemory)
+			{
+				this->lpObjectiveMemory = acquireObjectiveMemory();
+			}
+		}
+	}
+
+	/**
+	 * Calculates the sum terms of the scores for the objective-dependent rate:
+	 * the derivatives of the total rate with respect to alpha, and (divided by
+	 * alpha) with respect to the parameters of the objective function.
+	 */
+	void DependentVariable::calculateObjectiveRateSumTerms()
+	{
+		const size_t effectCount = this->lobjectiveEffects.size();
+		this->lobjectiveSumTerm = 0;
+		std::fill(this->lobjectiveGradientSumTerms.begin(),
+			this->lobjectiveGradientSumTerms.end(), 0.0);
+		for (int i = 0; i < this->n(); i++)
+		{
+			const double rate = this->lrate[i];
+			this->lobjectiveSumTerm += rate * this->lobjectiveValues[i];
+			const double * gradient =
+				this->lobjectiveGradients.data() + i * effectCount;
+			for (size_t k = 0; k < effectCount; k++)
+			{
+				this->lobjectiveGradientSumTerms[k] += rate * gradient[k];
+			}
+		}
+	}
+
+	/**
+	 * Updates the scores for alpha and, as the rate depends on the objective
+	 * function, those for the parameters of the objective function. The values
+	 * used are those of the state in which the actor was chosen (they were
+	 * calculated by calculateRates before the change was made).
+	 */
+	void DependentVariable::accumulateObjectiveRateScores(double tau,
+		bool selected, int selectedActor)
+	{
+		const size_t effectCount = this->lobjectiveEffects.size();
+		const double alpha = this->lpObjectiveRateEffect->parameter();
+		double score = -tau * this->lobjectiveSumTerm;
+		const double * gradient = 0;
+		if (selected)
+		{
+			score += this->lobjectiveValues[selectedActor];
+			gradient = this->lobjectiveGradients.data() +
+				selectedActor * effectCount;
+		}
+		this->lpSimulation->score(this->lpObjectiveRateEffect,
+			this->lpSimulation->score(this->lpObjectiveRateEffect) + score);
+		for (size_t k = 0; k < effectCount; k++)
+		{
+			double term = -tau * this->lobjectiveGradientSumTerms[k];
+			if (selected)
+			{
+				term += gradient[k];
+			}
+			const EffectInfo * pInfo = this->lobjectiveEffects[k];
+			this->lpSimulation->score(pInfo,
+				this->lpSimulation->score(pInfo) + alpha * term);
+		}
 	}
 
 	/**
@@ -1261,6 +1722,12 @@ namespace siena
 			rScore.score -= rScore.sumTerm * tau;
 		}
 
+		if (this->objectiveRate())
+		{
+			this->accumulateObjectiveRateScores(tau,
+				this == pSelectedVariable, selectedActor);
+		}
+
 		// Update scores for diffusion rate parameters
 
 		const vector<EffectInfo *> &rRateEffects =
@@ -1480,6 +1947,11 @@ namespace siena
 	 */
 	void DependentVariable::calculateScoreSumTerms()
 	{
+		if (this->objectiveRate())
+		{
+			this->calculateObjectiveRateSumTerms();
+		}
+
 		// calculate score sum terms for covariate dependent rate parameters
 
 		for (std::map<const ConstantCovariate *,
@@ -1848,6 +2320,10 @@ namespace siena
 		if (term.pDiffusionEffect)
 		{
 			return term.pDiffusionEffect->calculateContribution(i);
+		}
+		if (term.objective)
+		{
+			return this->lobjectiveValues[i];
 		}
 		throw logic_error("Rate effect without a statistic for maximum "
 			"likelihood estimation");

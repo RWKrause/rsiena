@@ -136,6 +136,7 @@ Network & Network::operator=(const Network & rNetwork) {
 		this->lmodificationCount++;
 		this->llastChangeSender = -1;
 		this->llastChangeReceiver = -1;
+		this->lbulkChangeCount = this->lmodificationCount;
 	}
 
 	if (!isOneMode()) {
@@ -298,6 +299,13 @@ int Network::changeTieValue(int i, int j, int v, ChangeType type) {
 	this->lmodificationCount++;
 	this->llastChangeSender = i;
 	this->llastChangeReceiver = j;
+	this->lrecentChanges[this->lmodificationCount % RECENT_CHANGES] =
+		v == oldValue ? std::make_pair(-1, -1) : std::make_pair(i, j);
+	if (v && oldValue && v != oldValue)
+	{
+		// not the creation or withdrawal of a tie
+		this->lbulkChangeCount = this->lmodificationCount;
+	}
 
 	// Act on tie withdrawal or introduction.
 	if (oldValue && !v) {
@@ -350,6 +358,29 @@ int Network::searchTieValue(int i, int j) const {
 }
 
 /**
+ * See Network.h.
+ */
+bool Network::changesSince(int count,
+	std::vector<std::pair<int, int> > * pChanges) const
+{
+	if (count < this->lbulkChangeCount || count > this->lmodificationCount ||
+		this->lmodificationCount - count > RECENT_CHANGES)
+	{
+		return false;
+	}
+	for (int c = count + 1; c <= this->lmodificationCount; c++)
+	{
+		const std::pair<int, int> & rChange =
+			this->lrecentChanges[c % RECENT_CHANGES];
+		if (rChange.first >= 0)
+		{
+			pChanges->push_back(rChange);
+		}
+	}
+	return true;
+}
+
+/**
  * This method removes all ties from this network.
  */
 void Network::clear() {
@@ -371,6 +402,7 @@ void Network::clear() {
 	this->lmodificationCount++;
 	this->llastChangeSender = -1;
 	this->llastChangeReceiver = -1;
+	this->lbulkChangeCount = this->lmodificationCount;
 
 	// fire network clear event
 	fireNetworkClearEvent();

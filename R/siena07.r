@@ -118,6 +118,13 @@ siena <- function(data = NULL, effects = NULL,
 	}
 
 	time0 <-  proc.time()['elapsed']
+	if (autoCentreObjRate(effects, list(...)$prevAns, control_algo))
+	{
+		effects <- startObjRate(data, effects,
+			c(control_model, control_algo, control_out),
+			nbrNodes=if (length(cl)) 1 else nbrNodes)
+		control_algo$centreObjRate <- TRUE
+	}
 	z <- list() ## z is the object for all control information which may change.
 	z$newNames <- TRUE
 	z$thetaBound <- thetaBound
@@ -357,6 +364,14 @@ siena07 <- function(alg, batch = FALSE, verbose = FALSE, silent = FALSE,
 
 	time0 <-  proc.time()['elapsed']
 	x <- alg
+	startEffects <- NULL
+	dots <- list(...)
+	if (autoCentreObjRate(dots$effects, dots$prevAns, x))
+	{
+		startEffects <- startObjRate(dots$data, dots$effects, x,
+			nbrNodes=if (useCluster && !length(cl)) nbrNodes else 1)
+		x$centreObjRate <- TRUE
+	}
 	z <- NULL ## z is the object for all control information which may change.
 	## x is designed to be readonly. Only z is returned.
 	z$x <- x
@@ -522,8 +537,17 @@ siena07 <- function(alg, batch = FALSE, verbose = FALSE, silent = FALSE,
 		z$thetaFromFile <- TRUE
 	}
 
-	z <- robmon(z, x, useCluster, nbrNodes, initC, clusterString,
-		clusterIter, clusterType, cl, ...)
+	z <- if (is.null(startEffects))
+	{
+		robmon(z, x, useCluster, nbrNodes, initC, clusterString,
+			clusterIter, clusterType, cl, ...)
+	}
+	else # effects replaced by startEffects
+	{
+		(function(effects, ...) robmon(z, x, useCluster, nbrNodes, initC,
+			clusterString, clusterIter, clusterType, cl,
+			effects=startEffects, ...))(...)
+	}
 
 	time1 <-  proc.time()['elapsed']
 	Report(c("Total computation time", round(time1 - time0, digits=2),

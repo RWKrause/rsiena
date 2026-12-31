@@ -107,6 +107,18 @@ SEXP setupModelOptions(SEXP DATAPTR, SEXP MODELPTR, SEXP MAXDEGREE,
 	SEXP MODELTYPE, SEXP BEHMODELTYPE, SEXP SIMPLERATES, SEXP NORMSETRATES);
 
 /**
+ *  The mean of V_i at the observed waves, per dependent variable with an
+ *  objective-dependent rate (effect objRate)
+ */
+SEXP objectiveRateMeans(SEXP DATAPTR, SEXP MODELPTR, SEXP EFFECTSLIST,
+	SEXP THETA);
+
+/**
+ *  Sets the centres c of objective-dependent rates (named vector)
+ */
+SEXP setObjectiveRateCentres(SEXP MODELPTR, SEXP CENTRES, SEXP NEWWEIGHTS);
+
+/**
  *  Gets target values relative to the input data
  */
 SEXP getTargets(SEXP DATAPTR, SEXP MODELPTR, SEXP EFFECTSLIST,

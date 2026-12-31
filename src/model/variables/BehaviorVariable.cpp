@@ -519,12 +519,124 @@ void BehaviorVariable::calculateProbabilities(int actor)
 		// (no Rprintf: this may run on a worker thread)
 		throw std::runtime_error(this->probabilityFailureMessage(actor, sum));
 	}
+	this->llogSumExp = maxValue + log(sum);
 	if (!((this->behaviorModelTypeABSORB()) && (ismin || ismax)))
 	{
 		this->lprobabilities[0] /= sum;
 		this->lprobabilities[1] /= sum;
 		this->lprobabilities[2] /= sum;
 	}
+}
+
+
+/**
+ * See DependentVariable::stateHash.
+ */
+unsigned long long BehaviorVariable::stateHash()
+{
+	if (this->lmodificationCount != this->lhashModificationCount)
+	{
+		this->lstateHash = 0;
+		for (int i = 0; i < this->n(); i++)
+		{
+			this->lstateHash = hashCode(this->lstateHash + this->lvalues[i]);
+		}
+		this->lhashModificationCount = this->lmodificationCount;
+	}
+	return this->lstateHash;
+}
+
+/**
+ * See DependentVariable::localStateHash. V_i may depend on all actors.
+ */
+unsigned long long BehaviorVariable::localStateHash(int actor) const
+{
+	return this->lstateHash;
+}
+
+/**
+ * See DependentVariable::logMeanExpObjective. The options are a decrease, no
+ * change and an increase. (For the behavior model type ABSORB, at the minimum
+ * and the maximum the option of staying counts twice, as in the choice
+ * probabilities.)
+ */
+double BehaviorVariable::logMeanExpObjective(int actor, double * gradient,
+	double * hessian)
+{
+	this->pSimulation()->pCache()->initialize(actor);
+	this->lego = actor;
+	this->calculateProbabilities(actor);
+	if (this->pSimulation()->pModel()->needChangeContributions())
+	{
+		// made by calculateProbabilities, for a ministep in the chain
+		delete this->lpChangeContribution;
+		this->lpChangeContribution = 0;
+	}
+	if (gradient)
+	{
+		const double down = this->ldownPossible ? this->lprobabilities[0] : 0;
+		const double up = this->lupPossible ? this->lprobabilities[2] : 0;
+		const unsigned evaluationCount =
+			this->pEvaluationFunction()->rEffects().size();
+		const unsigned endowmentCount =
+			this->pEndowmentFunction()->rEffects().size();
+		const unsigned creationCount =
+			this->pCreationFunction()->rEffects().size();
+		int k = 0;
+		// contributions to options that are not possible are NaN
+		for (unsigned i = 0; i < evaluationCount; i++, k++)
+		{
+			gradient[k] =
+				(this->ldownPossible ?
+					down * this->levaluationEffectContribution[0][i] : 0) +
+				(this->lupPossible ?
+					up * this->levaluationEffectContribution[2][i] : 0);
+		}
+		for (unsigned i = 0; i < endowmentCount; i++, k++)
+		{
+			gradient[k] = this->ldownPossible ?
+				down * this->lendowmentEffectContribution[0][i] : 0;
+		}
+		for (unsigned i = 0; i < creationCount; i++, k++)
+		{
+			gradient[k] = this->lupPossible ?
+				up * this->lcreationEffectContribution[2][i] : 0;
+		}
+		if (hessian)
+		{
+			// the contributions to a decrease and to an increase
+			std::vector<double> changeDown(k, 0.0);
+			std::vector<double> changeUp(k, 0.0);
+			for (int e = 0; e < k; e++)
+			{
+				const int endowment = e - (int) evaluationCount;
+				const int creation = endowment - (int) endowmentCount;
+				if (this->ldownPossible && creation < 0)
+				{
+					changeDown[e] = endowment < 0 ?
+						this->levaluationEffectContribution[0][e] :
+						this->lendowmentEffectContribution[0][endowment];
+				}
+				if (this->lupPossible && (endowment < 0 || creation >= 0))
+				{
+					changeUp[e] = endowment < 0 ?
+						this->levaluationEffectContribution[2][e] :
+						this->lcreationEffectContribution[2][creation];
+				}
+			}
+			for (int e1 = 0; e1 < k; e1++)
+			{
+				for (int e2 = 0; e2 < k; e2++)
+				{
+					hessian[e1 * k + e2] =
+						down * changeDown[e1] * changeDown[e2] +
+						up * changeUp[e1] * changeUp[e2] -
+						gradient[e1] * gradient[e2];
+				}
+			}
+		}
+	}
+	return this->llogSumExp - log(3.0);
 }
 
 

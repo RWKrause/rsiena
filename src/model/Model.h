@@ -174,6 +174,26 @@ public:
 	void normalizeSettingRates(bool normalize);
 	bool normalizeSettingRates() const;
 
+	// The statistic for effect objRate, the objective-dependent rate, is
+	// sum_i w_i d_i (for effect objRateSq, the same model, sum_i d_i^2), where
+	// d_i is the amount of change of actor i in the period, and w_i is V_i
+	// (DependentVariable::logMeanExpObjective) at the start of the period for
+	// the initial parameter values. The weights are set once and do not follow
+	// the parameters, so that the targets are constant.
+	bool hasObjectiveRate() const;
+	void setObjectiveRateWeights(Data * pData);
+	// The mean of V_i over the actors and the observed waves (except the last
+	// of each group) for the current parameters, per dependent variable with
+	// an objective-dependent rate
+	std::map<std::string, double> objectiveRateMeans(
+		const std::vector<Data *> & rGroupData);
+	// Changes the centre c. If newWeights, the weights of the statistic are
+	// calculated again (at the next call of setObjectiveRateWeights).
+	void objectiveRateCentre(const std::string & variableName, double centre,
+		bool newWeights);
+	const std::vector<double> & objectiveRateWeights(
+		const LongitudinalData * pDependentData, int period) const;
+
 	// localML
 	void localML(int level);
 	bool localML() const;
@@ -183,7 +203,11 @@ public:
 	bool simpleRates() const;
 	void simpleRates(bool simpleRates);
 
+	// A number that is different for every Model object of this R session
+	unsigned long long serialNumber() const { return this->lserialNumber; }
+
 private:
+	unsigned long long lserialNumber {};
 	// Indicates if conditional simulation has to be carried out
 	bool lconditional {};
 
@@ -215,6 +239,11 @@ private:
 	// (part of the SDE model for continuous variables)
 	std::map<const Data *, double *> lbasicScaleParameters;
 
+
+	// The weights of the statistic for the objective-dependent rate, per
+	// dependent variable and period
+	std::map<const LongitudinalData *, std::vector<std::vector<double> > >
+		lobjectiveRateWeights;
 
 	// A vector of effects other than the basic rate effects.
 	std::vector<EffectInfo *> leffects;

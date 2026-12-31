@@ -831,6 +831,20 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 		pData, pModel, MAXDEGREE, UNIVERSALOFFSET, CONDVAR, CONDTARGET,
 		profileData, z$parallelTesting, MODELTYPE, BEHMODELTYPE,
 		z$simpleRates, x$normSetRates)
+	if (!initC && isTRUE(x$centreObjRate))
+	{
+		## the centre c of objRate: the mean of V_i for the starting values
+		centres <- round(.Call(C_objectiveRateMeans, PACKAGE=pkgname, pData,
+			pModel, myeffects, z$theta), 2)
+		.Call(C_setObjectiveRateCentres, PACKAGE=pkgname, pModel, centres, TRUE)
+		z$effects <- setCentresObjRate(z$effects, centres)
+		z$requestedEffects <- setCentresObjRate(z$requestedEffects, centres)
+		myeffects <- lapply(myeffects, setCentresObjRate, centres=centres)
+		myCompleteEffects <- lapply(myCompleteEffects, setCentresObjRate,
+			centres=centres)
+		f$basicEffects <- lapply(f$basicEffects, setCentresObjRate,
+			centres=centres)
+	}
 	if (!initC)
 	{
 		ans <- .Call(C_getTargets, PACKAGE=pkgname, pData, pModel, myeffects,
@@ -978,6 +992,15 @@ initializeFRAN <- function(z, x, data, effects, prevAns=NULL, initC,
 			if (z$localML & any(local_effects == 0L))
 			{
 				stop("Non-local effect chosen.")
+			}
+			## the rates of all actors contribute to the total rate, which a
+			## local update does not recalculate
+			if (z$localML &&
+				any(effects$shortName[effects$include] %in%
+					c("objRate", "objRateSq")))
+			{
+				stop("localML is not possible with an objective-dependent ",
+					"rate (effect objRate).")
 			}
 			## 1: only local effects; 2: also alter-local effects (C++)
 			if (z$localML)
@@ -2265,6 +2288,10 @@ copyTheta <- function(effects, prevAns, varName=NULL, onestepChanged=integer(0))
 	use <- efflist %in% oldlist
 	effects$initialValue[use] <-
 		prevEffects$initialValue[match(efflist, oldlist)][use]
+	## the basic rates have a meaning only together with the centre of objRate
+	useCentre <- use & isObjRate(effects)
+	effects$parm[useCentre] <-
+		prevEffects$parm[match(efflist, oldlist)][useCentre]
 	## GMoM statistics have no parameter; with varName, the other dependent
 	## variables are left out on purpose
 	missed <- effects$include & effects$type != "gmm" &

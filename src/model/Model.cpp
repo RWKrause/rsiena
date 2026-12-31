@@ -7,6 +7,7 @@
  *
  * Description: This file contains the implementation of the Model class.
  *****************************************************************************/
+#include <atomic>
 #include <stdexcept>
 #include <string>
 #include <R_ext/Print.h>
@@ -19,6 +20,7 @@
 #include "data/NetworkLongitudinalData.h"
 #include "model/EffectInfo.h"
 #include "model/variables/DependentVariable.h"
+#include "model/EpochSimulation.h"
 #include "model/effects/AllEffects.h"
 #include "model/ml/Chain.h"
 #include <Rinternals.h>
@@ -37,6 +39,8 @@ namespace siena
  */
 Model::Model()
 {
+	static std::atomic<unsigned long long> count {0};
+	this->lserialNumber = ++count;
 	this->lconditional = false;
 	this->lGMMModel = false;
 	this->lneedChain = false;
@@ -1058,6 +1062,123 @@ bool Model::localMLSparse() const
     return this->llocalMLSparse;
 }
     
+/**
+ * Returns whether any dependent variable has an objective-dependent rate.
+ */
+bool Model::hasObjectiveRate() const
+{
+	for (const auto & rEntry : this->lrateEffects)
+	{
+		for (const EffectInfo * pInfo : rEntry.second)
+		{
+			if (pInfo->rateType() == "objective")
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Calculates the weights of the statistics for the objective-dependent rates
+ * of the given data, for the current parameters, if they were not set before.
+ */
+void Model::setObjectiveRateWeights(Data * pData)
+{
+	if (!this->hasObjectiveRate())
+	{
+		return;
+	}
+	EpochSimulation simulation(pData, this);
+	for (DependentVariable * pVariable : simulation.rVariables())
+	{
+		if (!pVariable->objectiveRate() ||
+			this->lobjectiveRateWeights.count(pVariable->pData()))
+		{
+			continue;
+		}
+		vector<vector<double> > weights;
+		for (int period = 0; period < pData->observationCount() - 1; period++)
+		{
+			simulation.initialize(period);
+			pVariable->calculateObjectiveRateValues();
+			vector<double> values(pVariable->n());
+			for (int i = 0; i < pVariable->n(); i++)
+			{
+				values[i] = pVariable->objectiveRateValue(i);
+			}
+			weights.push_back(values);
+		}
+		this->lobjectiveRateWeights[pVariable->pData()] = weights;
+	}
+}
+
+/**
+ * See Model.h.
+ */
+std::map<std::string, double> Model::objectiveRateMeans(
+	const std::vector<Data *> & rGroupData)
+{
+	std::map<std::string, double> sums;
+	std::map<std::string, int> counts;
+	for (Data * pData : rGroupData)
+	{
+		EpochSimulation simulation(pData, this);
+		for (int period = 0; period < pData->observationCount() - 1; period++)
+		{
+			simulation.initialize(period);
+			for (DependentVariable * pVariable : simulation.rVariables())
+			{
+				if (pVariable->objectiveRate())
+				{
+					pVariable->addObjectiveRateValues(sums[pVariable->name()],
+						counts[pVariable->name()]);
+				}
+			}
+		}
+	}
+	for (auto & rEntry : sums)
+	{
+		rEntry.second /= std::max(counts[rEntry.first], 1);
+	}
+	return sums;
+}
+
+/**
+ * See Model.h.
+ */
+void Model::objectiveRateCentre(const std::string & variableName,
+	double centre, bool newWeights)
+{
+	for (EffectInfo * pInfo : this->lrateEffects[variableName])
+	{
+		if (pInfo->rateType() == "objective")
+		{
+			pInfo->internalEffectParameter(100 * centre);
+		}
+	}
+	if (newWeights)
+	{
+		this->lobjectiveRateWeights.clear();
+	}
+}
+
+/**
+ * Returns the weights of the statistic for the objective-dependent rate.
+ */
+const vector<double> & Model::objectiveRateWeights(
+	const LongitudinalData * pDependentData, int period) const
+{
+	auto iter = this->lobjectiveRateWeights.find(pDependentData);
+	if (iter == this->lobjectiveRateWeights.end())
+	{
+		throw std::logic_error("The weights for the objective-dependent rate "
+			"were not set.");
+	}
+	return iter->second.at(period);
+}
+
 /**
  * Stores the simpleRates flag for the ML model.
  */

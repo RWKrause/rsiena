@@ -26,6 +26,7 @@ namespace siena
 class Network;
 class NetworkLongitudinalData;
 class NetworkCache;
+class NetworkEffect;
 class PermittedChangeFilter;
 class ITieIterator;
 
@@ -60,6 +61,8 @@ public:
 	virtual bool networkModelTypeB() const;
 	virtual bool networkModelTypeDoubleStep() const;
 	virtual double networkDoubleStepProb() const;
+	virtual int modificationCount() const;
+	virtual unsigned long long stateHash();
 
 	virtual void initialize(int period);
 	virtual bool canMakeChange(int actor) const;
@@ -88,6 +91,14 @@ public:
 	virtual bool structural(const MiniStep * pMiniStep) const;
 
 	const Setting * setting(int i) const;
+
+protected:
+	virtual double logMeanExpObjective(int actor, double * gradient,
+		double * hessian = 0);
+	virtual bool affectedActors(int count, std::vector<char> * pAffected) const;
+	virtual unsigned long long localStateHash(int actor) const;
+	virtual bool updateObjectiveTable(bool othersChanged, double * values,
+		double * gradients, double * hessians);
 
 private:
 	void preprocessEgo(int ego);
@@ -165,6 +176,86 @@ private:
 	// and the evaluation part of the logit, accumulated contiguously
 	std::vector<double> levaluationSigns;
 	std::vector<double> levaluationLogits;
+	// logMeanExpObjective: the choice probabilities of one actor
+	std::vector<double> lobjectiveProbabilities;
+	// stateHash: per actor the exclusive or of the codes of all its incoming
+	// and outgoing ties, the same for all ties, and the modification count of
+	// the network for which these were calculated
+	std::vector<unsigned long long> lactorHashes;
+	unsigned long long ltieHash {};
+	int lhashModificationCount {-1};
+	// updateObjectiveTable: the options of all actors in the current state.
+	// One-mode networks only, so all rows have n options.
+	struct ObjectiveTable
+	{
+		// -1 not yet determined, 0 not possible, 1 in use
+		int status {-1};
+		bool valid {};
+		int effectCount {};
+		int evaluationCount {};
+		int endowmentCount {};
+		// evaluation, endowment and creation effects: the effects, whether a
+		// change for an actor away from the changed ties is possible (0 no,
+		// 1 for the senders and receivers of these ties as alters, 2 the same
+		// and equal for all such actors), and the same for all
+		std::vector<NetworkEffect *> effects;
+		std::vector<int> farChange;
+		bool anyFar {};
+		bool anyFarPerActor {};
+		// See nearAlterEffects; and the smallest value
+		std::vector<int> near;
+		int nearAlters {};
+		// The effects with farChange, without endowment effects
+		std::vector<int> farEffects;
+		std::vector<double> parameters;
+		// The state of the table: the ties, and the modification count of the
+		// network
+		int modificationCount {-1};
+		std::vector<char> ties;
+		// per actor and option: exp(objective function change), 0 if not
+		// permitted, and its logarithm; and the change statistics
+		std::vector<double> terms;
+		std::vector<double> logits;
+		std::vector<double> contributions;
+		// per actor: the sum of the terms; and of the terms times the change
+		// statistics, and times the products of two change statistics
+		std::vector<double> sums;
+		std::vector<double> values;
+		std::vector<double> gradientSums;
+		std::vector<double> hessianSums;
+		bool gradientsValid {};
+		bool hessiansValid {};
+		// per actor: the updates of the sums since they were calculated
+		// (they would accumulate rounding errors)
+		std::vector<int> updates;
+		// per actor: whether the terms are too large for the table
+		std::vector<char> large;
+		int largeCount {};
+		// per actor: whether the results are to be calculated anew
+		std::vector<char> different;
+		// scratch space
+		std::vector<std::pair<int, int> > changes;
+		std::vector<int> all;
+		std::vector<double> farNow;
+		std::vector<double> farDifference;
+		std::vector<double> farFactor;
+		std::vector<int> endpoints;
+		std::vector<char> isEndpoint;
+		std::vector<int> nearActors;
+		std::vector<char> isNear;
+		std::vector<int> subset;
+		std::vector<char> permitted;
+		std::vector<double> buffer;
+	};
+	ObjectiveTable lobjectiveTable;
+	void setUpObjectiveTable();
+	void updateObjectiveRow(int ego, int near);
+	void sumObjectiveRow(int ego);
+	void addObjectiveTerm(int ego, int alter, double factor);
+	bool changedObjectiveTies();
+	void updateFarObjectiveRows();
+	// Whether all effects are local: -1 not yet determined
+	mutable int lallEffectsLocal {-1};
 	// accumulateScores: the scores of the evaluation, endowment and creation
 	// effects (reused, no allocation per ministep)
 	mutable std::vector<double> lscoreBuffer;

@@ -198,6 +198,8 @@ behaviorObjective,total group (no. cent.),xxxxxx total group (no. cent.),totGrou
 behaviorObjective,total group (no. cent. ego excl.),xxxxxx total group (no. cent. ego excl.),totGroup_nc_noEgo,TRUE,,,eval,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,1,objective,NA,NA,0,0,0,0,OK,FALSE
 behaviorRate,rate xxxxxx period 1,Amount of behavioral change,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,1,NA,0,0,0,0,,FALSE
 behaviorRate,rate xxxxxx (period nnnnnn),Amount of behavioral change in period nnnnnn on xxxxxx,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,nnnnnn,NA,0,0,0,0,,FALSE
+behaviorRate,objective function (centre #/100) effect on rate,Amount of behavioral change on xxxxxx x log-mean-exp of objective function changes,objRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
+behaviorRate,objective function (centre #/100; squares) effect on rate,Sum over actors of squared amount of behavioral change on xxxxxx,objRateSq,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
 behaviorOneModeRate,outdegree effect on rate,Amount of change on xxxxxx x outdegree,outRate,NA,yyyyyy,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
 behaviorOneModeRate,indegree effect on rate,Amount of change on xxxxxx x indegree,inRate,NA,yyyyyy,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
 behaviorOneModeRate,reciprocated effect on rate,Amount of change on xxxxxx x reciprocity,recipRate,NA,yyyyyy,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
@@ -255,6 +257,8 @@ nonSymmetricRate,effect ln(reciprocity+1) on rate,Amount of change x ln(reciproc
 nonSymmetricRate,zero outdegree effect on rate,Amount of change x (outdegree=0),outIsoRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,TRUE
 nonSymmetricRate,zero indegree effect on rate,Amount of change x (indegree=0),inIsoRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,TRUE
 nonSymmetricRate,isolate effect on rate,Amount of change x (outdegree=indegree=0),isoRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,TRUE
+nonSymmetricRate,objective function (centre #/100) effect on rate,Amount of change x log-mean-exp of objective function changes,objRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
+nonSymmetricRate,objective function (centre #/100; squares) effect on rate,Sum over actors of squared amount of change,objRateSq,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
 bipartiteRate,basic rate parameter xxxxxx,Amount of network change,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,1,NA,0,0,0,0,,FALSE
 bipartiteRate,constant xxxxxx rate (period nnnnnn),Amount of network change in period nnnnnn,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,nnnnnn,NA,0,0,0,0,,FALSE
 bipartiteRate,outdegree effect on rate,Amount of change x outdegrees,outRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
@@ -263,6 +267,8 @@ bipartiteRate,effect ln(outdegree+1) on rate,Amount of change x ln(outdegrees+1)
 bipartiteRate,zero outdegree effect on rate,Amount of change x (outdegree=0),outIsoRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
 bipartiteRate,effect 1/indegree on rate,Amount of change x (1/indegrees),inRateInv,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
 bipartiteRate,effect ln(indegree+1) on rate,Amount of change x ln(indegrees+1),inRateLog,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,1,rate,NA,structural,0,0,0,0,,FALSE
+bipartiteRate,objective function (centre #/100) effect on rate,Amount of change x log-mean-exp of objective function changes,objRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
+bipartiteRate,objective function (centre #/100; squares) effect on rate,Sum over actors of squared amount of change,objRateSq,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,objective,0,0,0,0,,FALSE
 symmetricRate,basic rate parameter xxxxxx,Amount of network change,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,1,NA,0,0,0,0,,FALSE
 symmetricRate,constant xxxxxx rate (period nnnnnn),Amount of network change in period nnnnnn,Rate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,nnnnnn,NA,0,0,0,0,,FALSE
 symmetricRate,degree effect on rate,Amount of change x outdegrees,outRate,NA,,,rate,FALSE,FALSE,FALSE,FALSE,FALSE,",",0,0,rate,NA,structural,0,0,0,0,,FALSE
